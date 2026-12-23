@@ -1,6 +1,6 @@
 <%- partial('_partial/head') %>
 <body class="loading">
-    <span id="config-title" style="display:none"><%= config.title %></span>
+    <span id="config-title" data-root="<%- url_for('/') %>" style="display:none"><%= config.title %></span>
     <div id="loader"></div>
     <%- body %>
 </body>
