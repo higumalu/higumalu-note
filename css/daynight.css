@@ -18,6 +18,8 @@ html[data-theme=dark] .dn-btn svg{transform:perspective(120px) rotate3d(2,5,0,18
   .bar nav{margin-left:auto}
   .dn-btn{margin:0 -7px 0 calc(clamp(9px,3.3vw,30px)*-1 + 3px)}
 }
+/* 直放的平板：按鈕和「搜尋」的距離跟其他項目一樣 */
+@media (min-width:560px) and (max-aspect-ratio:5/4){html[data-theme] .bar{gap:clamp(12px,4.8vw,34px)}.dn-btn{margin-left:-8px}}
 /* 五個項目要排進最窄的手機：間距跟著縮 */
 @media (max-width:559px){html[data-theme] .bar{gap:clamp(9px,3.3vw,30px)}html[data-theme] .bar nav{gap:clamp(9px,3.3vw,30px)}}
 @media (max-width:350px){html[data-theme] .logo img{width:80px}}
