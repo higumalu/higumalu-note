@@ -9,7 +9,7 @@ mathjax: true
 ---
 
 > **論文標題**：Scaling Embeddings Outperforms Scaling Experts in Language Models  
-> **作者**：Hong Liu, Jiaqi Zhang*, Chao Wang, Xing Hu, Linkun Lyu, Jiaqi Sun, Xurui Yang, Bo Wang, Fengcun Li, Yulei Qian, Lingtong Si, Yerui Sun, Rumei Li, Peng Pei*, Yuchen Xie, Xunliang Cai (*通訊作者: zhangjiaqi39@meituan.com, peipeng@meituan.com)  
+> **作者**：Hong Liu, Jiaqi Zhang\*, Chao Wang, Xing Hu, Linkun Lyu, Jiaqi Sun, Xurui Yang, Bo Wang, Fengcun Li, Yulei Qian, Lingtong Si, Yerui Sun, Rumei Li, Peng Pei\*, Yuchen Xie, Xunliang Cai (\*通訊作者: zhangjiaqi39@meituan.com, peipeng@meituan.com)  
 > **機構**：美團 LongCat 團隊 (Meituan LongCat Team)  
 > **發布日期**：2026 年 1 月 26 日（v2 更新：2026 年 2 月 11 日）  
 > **論文鏈接**：[arXiv:2601.21204](https://arxiv.org/abs/2601.21204)  
