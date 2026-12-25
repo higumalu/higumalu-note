@@ -1,61 +1,89 @@
-
-<!DOCTYPE html>
-<html lang="zh-tw" class="loading">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>pydicomRT｜&#34;Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理&#34; - Higuma&#39;s Note</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="google" content="notranslate" />
-    <meta name="keywords" content="higumalu,"> 
-    <meta name="description" content="✨ Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理Commit: 5794584版本： v0.6.1日期： 2025-10-28
-
-📋 變動內容這次我對 Dose 模組的 bu,"> 
-    <meta name="author" content="Higumalu"> 
-    <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma&#39;s Note" type="application/atom+xml"> 
-    <link rel="icon" href="/higumalu-note/img/favicon.png"> 
-    
-    
-<link rel="stylesheet" href="/higumalu-note/css/diaspora.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pydicomRT｜Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理 | Higuma's Note</title>
+<meta name="description" content="這次我對 Dose 模組的 builder.py 進行了幾項重要的修正和增強：">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-10-28-5794584-Dose-%E6%A8%A1%E7%B5%84%E5%A2%9E%E5%BC%B7/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="pydicomRT｜Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理">
+<meta property="og:description" content="這次我對 Dose 模組的 builder.py 進行了幾項重要的修正和增強：">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-10-28-5794584-Dose-%E6%A8%A1%E7%B5%84%E5%A2%9E%E5%BC%B7/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-02.webp">
+<meta property="article:published_time" content="2025-10-28T04:00:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-a11ba46546.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-354e77d4d2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-2f8dea1d66.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-fdd1b847ea.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-a11ba46546.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-354e77d4d2.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-2f8dea1d66.woff2) format("woff2");unicode-range:U+53d7,U+5f97,U+6a94,U+97ff}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-fdd1b847ea.woff2) format("woff2");unicode-range:U+4e4b,U+4e5f,U+4e9b,U+4ee5,U+4f46,U+4fc2,U+4fdd,U+503c,U+505a,U+514d,U+5152,U+5177,U+51fa,U+51fd,U+5225,U+524d,U+525b,U+53c3,U+554f,U+5730,U+584a,U+5982,U+59cb,U+5b50,U+5b64,U+5b9a,U+5c07,U+5c31,U+5e03,U+5e0c,U+5e38,U+5e6b,U+5e7e,U+5e8a,U+5f88,U+5f8c,U+610f,U+624d,U+6574,U+6578,U+6703,U+6709,U+671b,U+6797,U+679c,U+67d0,U+6839,U+6a94,U+6b04,U+6bd4,U+6c42,U+6c92,U+6e96,U+6eff,U+7136,U+7167,U+7279,U+73fe,U+74b0,U+7522,U+767c,U+76ee,U+7814,U+78ba,U+7a31,U+7a4d,U+7a76,U+7b49,U+7bc0,U+806f,U+80fd,U+81e8,U+81ea,U+81f4,U+884c,U+898b,U+898f,U+8dd1,U+8edf,U+8f03,U+8f38,U+9001,U+907f,U+9084,U+90fd,U+9663,U+96aa,U+96d6,U+9700,U+975e,U+9760,U+9805,U+9ad4}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-8f6ad6bff1.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-c375fd2894.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=64635539">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=f3ed7c1b">
+<script src="/higumalu-note/js/covers.js?v=1a0cf02d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=2547b7ea">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=59c58b51">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=fdefccfe" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=7fbfd85a"></script>
+<script src="/higumalu-note/js/daynight.js?v=e95ac71b"></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
-<body class="loading">
-    <span id="config-title" data-root="/higumalu-note/" style="display:none">Higuma&#39;s Note</span>
-    <div id="loader"></div>
-    <div id="single">
-    <div id="top" style="display: block;">
-    <div class="bar" style="width: 0;"></div>
-    <a class="iconfont icon-home image-icon" href="javascript:;" data-url="https://higumalu.com/higumalu-note"></a>
-    <h3 class="subtitle">pydicomRT｜"Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理"</h3>
-    <div class="social">
-        <div>
-            <div class="share">
-                <a title="獲取QRcode" class="iconfont icon-scan" href="javascript:;"></a>
-            </div>
-            <div id="qr"></div>
-        </div>
-    </div>
-    <div class="scrollbar"></div>
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/#search">搜尋</a>
+</nav>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">Dose</span> <span class="run">模組增強</span></span><span class="t-sep">：</span><span class="t-sub">更新製造商資訊與 RT Plan 序列處理</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/#pydicomrt">pydicomRT 開發日誌</a><time datetime="2025-10-28">2025.10.28</time><span>閱讀約 2 分鐘</span></p>
 </div>
+</div>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
+</header>
 
-    <div class="section">
-        <div class="article">
-    <div class='main'>
-        <h1 class="title">pydicomRT｜"Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理"</h1>
-        <div class="stuff">
-            <span>十月 28, 2025</span>
-            
-  <ul class="post-tags-list" itemprop="keywords"><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/pydicomRT/" rel="tag">pydicomRT</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/" rel="tag">開發日誌</a></li></ul>
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%F0%9F%93%8B-%E8%AE%8A%E5%8B%95%E5%85%A7%E5%AE%B9">📋 變動內容</a></li><li><a href="#%F0%9F%93%81-%E5%8F%97%E5%BD%B1%E9%9F%BF%E6%AA%94%E6%A1%88">📁 受影響檔案</a></li><li><a href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97">💭 熊熊的開發心得</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
 
-
-        </div>
-        <div class="content markdown">
-            <h2 id="✨-Dose-模組增強-—-更新製造商資訊與-RT-Plan-序列處理"><a href="#✨-Dose-模組增強-—-更新製造商資訊與-RT-Plan-序列處理" class="headerlink" title="✨ Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理"></a>✨ Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理</h2><p><strong>Commit:</strong> <code>5794584</code><br><strong>版本：</strong> v0.6.1<br><strong>日期：</strong> 2025-10-28</p>
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/">開發日誌</a></li><li><a href="/higumalu-note/tags/pydicomRT/">pydicomRT</a></li></ul>
+<div class="prose">
+<p><strong>Commit:</strong> <code>5794584</code><br><strong>版本：</strong> v0.6.1<br><strong>日期：</strong> 2025-10-28</p>
 <hr>
-<h3 id="📋-變動內容"><a href="#📋-變動內容" class="headerlink" title="📋 變動內容"></a>📋 變動內容</h3><p>這次我對 Dose 模組的 <code>builder.py</code> 進行了幾項重要的修正和增強：</p>
+<h2 id="📋-變動內容">📋 變動內容</h2><p>這次我對 Dose 模組的 <code>builder.py</code> 進行了幾項重要的修正和增強：</p>
 <ol>
 <li><p><strong>製造商名稱標準化</strong> — 將 <code>Manufacturer</code> 和 <code>InstitutionName</code> 從 <code>&quot;higumalu&quot;</code> 更新為 <code>&quot;pydicomRT&quot;</code>，讓輸出的 DICOM 檔案更具專業性。</p>
 </li>
@@ -64,9 +92,9 @@
 <li><p><strong>PixelRepresentation 修正</strong> — 將 <code>PixelRepresentation</code> 從 <code>True</code>（布林值）改為 <code>1</code>（整數），確保符合 DICOM 標準的規範。</p>
 </li>
 </ol>
-<h3 id="📁-受影響檔案"><a href="#📁-受影響檔案" class="headerlink" title="📁 受影響檔案"></a>📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">src/pydicomrt/dose/builder.py</span><br><span class="line">  - 製造商名稱更新（2處）</span><br><span class="line">  - 新增 RT Plan 參照處理函數（31行）</span><br><span class="line">  - PixelRepresentation 修正（1處）</span><br></pre></td></tr></table></figure>
+<h2 id="📁-受影響檔案">📁 受影響檔案</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">src/pydicomrt/dose/builder.py</span><br><span class="line">  - 製造商名稱更新（2處）</span><br><span class="line">  - 新增 RT Plan 參照處理函數（31行）</span><br><span class="line">  - PixelRepresentation 修正（1處）</span><br></pre></td></tr></table></figure>
 <hr>
-<h3 id="💭-熊熊的開發心得"><a href="#💭-熊熊的開發心得" class="headerlink" title="💭 熊熊的開發心得"></a>💭 熊熊的開發心得</h3><p><strong>Q1: 為什麼 RT Plan 參照序列這麼重要？沒有正確設定會有什麼問題？</strong></p>
+<h2 id="💭-熊熊的開發心得">💭 熊熊的開發心得</h2><p><strong>Q1: 為什麼 RT Plan 參照序列這麼重要？沒有正確設定會有什麼問題？</strong></p>
 <blockquote>
 <p>這個我剛開始也沒特別注意，後來研究 DICOM 標準時才發現，RT Plan 和 Dose 之間的關聯是靠這個參照序列建立起來的。如果沒有正確設定，很多臨床軟體根本讀不出劑量和計畫之間的對應關係，等於這筆劑量資料就變成孤兒了。</p>
 </blockquote>
@@ -80,100 +108,25 @@
 </blockquote>
 <hr>
 <p>📂 <strong>查看完整差異：</strong> <a target="_blank" rel="noopener" href="https://github.com/higumalu/pydicomRT/commit/5794584">GitHub</a></p>
-
-        </div>
-        
-    <div id='gitalk-container' class="comment link"
-		data-enable='false'
-        data-ae='true'
-        data-ci=''
-        data-cs=''
-        data-r=''
-        data-o=''
-        data-a=''
-        data-d='false'
-    >查看留言</div>
-
-
-    </div>
-    
-        <div class='side'>
-			<ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%9C%A8-Dose-%E6%A8%A1%E7%B5%84%E5%A2%9E%E5%BC%B7-%E2%80%94-%E6%9B%B4%E6%96%B0%E8%A3%BD%E9%80%A0%E5%95%86%E8%B3%87%E8%A8%8A%E8%88%87-RT-Plan-%E5%BA%8F%E5%88%97%E8%99%95%E7%90%86"><span class="toc-number">1.</span> <span class="toc-text">✨ Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E8%AE%8A%E5%8B%95%E5%85%A7%E5%AE%B9"><span class="toc-number">1.1.</span> <span class="toc-text">📋 變動內容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%81-%E5%8F%97%E5%BD%B1%E9%9F%BF%E6%AA%94%E6%A1%88"><span class="toc-number">1.2.</span> <span class="toc-text">📁 受影響檔案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97"><span class="toc-number">1.3.</span> <span class="toc-text">💭 熊熊的開發心得</span></a></li></ol></li></ol>	
-        </div>
-    
 </div>
 
-
-    </div>
 </div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>前後幾則</h2>
+<div class="log-list"><ol><li data-q="版本 0.6.2 — registration 模組增強 開發日誌 pydicomrt pydicomrt 開發日誌"><a href="/higumalu-note/pydicomRT-commits/2025-10-30-21fe68a-%E7%89%88%E6%9C%AC-062/" rel="next"><time datetime="2025-10-30">2025.10.30</time><span>版本 0.6.2 — Registration 模組增強</span></a></li><li data-q="版本 0.6.0 — 階段性總結 開發日誌 pydicomrt pydicomrt 開發日誌"><a href="/higumalu-note/pydicomRT-commits/2025-09-26-9b350a1-%E7%89%88%E6%9C%AC-060---%E9%9A%8E%E6%AE%B5%E6%80%A7%E7%B8%BD%E7%B5%90/" rel="prev"><time datetime="2025-09-26">2025.09.26</time><span>版本 0.6.0 — 階段性總結</span></a></li></ol>
+<p class="all"><a href="/higumalu-note/#pydicomrt">看全部pydicomRT 開發日誌</a></p></div>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
 </body>
-
-
-<script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
-<script src="/higumalu-note/js/plugin.js"></script>
-<script src="/higumalu-note/js/typed.js"></script>
-<script src="/higumalu-note/js/quotes.js"></script>
-<script src="/higumalu-note/js/diaspora.js"></script>
-
-
-<link rel="stylesheet" href="/higumalu-note/photoswipe/photoswipe.css">
-<link rel="stylesheet" href="/higumalu-note/photoswipe/default-skin/default-skin.css">
-
-
-<script src="/higumalu-note/photoswipe/photoswipe.min.js"></script>
-<script src="/higumalu-note/photoswipe/photoswipe-ui-default.min.js"></script>
-
-
-<!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-            <div class="pswp__top-bar">
-                <!--  Controls are self-explanatory. Order can be changed. -->
-                <div class="pswp__counter"></div>
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                      <div class="pswp__preloader__cut">
-                        <div class="pswp__preloader__donut"></div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div> 
-            </div>
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
 </html>

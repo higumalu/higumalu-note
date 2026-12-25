@@ -1,0 +1,69 @@
+/* 日夜開關與換場時走過頁面的光。夜晚的顏色在 theme-dark.css，動作在 daynight.js。 */
+
+/* ================= 按鈕：一半亮一半暗的圓，沿著斜線分開；按下去就以那條斜線為軸翻面 ================= */
+.dn-btn{display:none;flex:none;position:relative;align-items:center;justify-content:center;width:40px;height:40px;margin:-4px 0 -4px -17px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html[data-theme] .dn-btn{display:inline-flex} /* 沒有 JavaScript 就沒有 data-theme，按鈕不出現 */
+.dn-btn::before{content:"";position:absolute;inset:-3px -2px} /* 觸控範圍 44 x 46 */
+.dn-btn svg{display:block;width:24px;height:24px;overflow:visible;transform:perspective(120px) rotate3d(2,5,0,0deg);transition:transform .95s cubic-bezier(.45,.05,.2,1)}
+html[data-theme=dark] .dn-btn svg{transform:perspective(120px) rotate3d(2,5,0,180deg)}
+@media (hover:hover){
+  .dn-btn:hover svg{transform:perspective(120px) rotate3d(2,5,0,26deg);transition-duration:.3s}
+  html[data-theme=dark] .dn-btn:hover svg{transform:perspective(120px) rotate3d(2,5,0,206deg)}
+  html.dn-run .dn-btn:hover svg{transform:perspective(120px) rotate3d(2,5,0,0deg);transition-duration:.95s}
+  html.dn-run[data-theme=dark] .dn-btn:hover svg{transform:perspective(120px) rotate3d(2,5,0,180deg)}
+}
+@media (prefers-reduced-motion:reduce){.dn-btn svg{transition:none!important}}
+
+@media (max-width:559px),(max-aspect-ratio:5/4){
+  .bar nav{margin-left:auto}
+  .dn-btn{margin:0 -7px 0 calc(clamp(9px,3.3vw,30px)*-1 + 3px)}
+}
+/* 五個項目要排進最窄的手機：間距跟著縮 */
+@media (max-width:559px){html[data-theme] .bar{gap:clamp(9px,3.3vw,30px)}html[data-theme] .bar nav{gap:clamp(9px,3.3vw,30px)}}
+@media (max-width:350px){html[data-theme] .logo img{width:80px}}
+
+/* 文章頁：捲進內文、頂列離開畫面後，同一顆按鈕停靠在目錄列上，讀到一半也能換 */
+html.dn-docked .bar{z-index:6}
+html.dn-docked .dn-btn:focus-visible{outline-color:var(--accent);outline-offset:-2px}
+html.dn-docked .dn-btn{position:fixed;z-index:6;margin:0;color:var(--ink);top:17px;left:calc(var(--gut) + 236px - 38px)}
+/* 目錄比視窗長時，「目錄」這一列留在最上面，捲動的字才不會跑到按鈕底下 */
+@media (min-width:1000px){html.dn-docked .toc summary{position:sticky;top:0;z-index:1;background:var(--paper)}}
+@media (max-width:999px){
+  html.dn-docked .dn-btn{top:4px;left:auto;right:calc(var(--gut) + 18px)}
+  html.dn-docked .toc summary{padding-right:calc(var(--gut) + 2px)}
+  html.dn-docked .toc summary::after{margin-left:52px}
+  html.dn-docked .toc-now{flex:1}
+}
+
+/* ================= 走過頁面的光：只在換場的一兩秒裡存在，全都不接滑鼠 ================= */
+.dn-stage{position:fixed;left:0;top:0;pointer-events:none;z-index:60;contain:strict}
+.dn-pane{right:0;bottom:0;opacity:1}
+
+/* ---- View Transitions：舊頁與新頁各自成層，新頁那層帶著一道斜的柔邊移進來 ---- */
+html.dn-run{scroll-behavior:auto}
+html.dn-run::view-transition{pointer-events:none}
+html.dn-run::view-transition-group(*),html.dn-run::view-transition-image-pair(*),html.dn-run::view-transition-old(*),html.dn-run::view-transition-new(*){animation:none}
+html.dn-run::view-transition-old(dn-old){opacity:1}
+/* 由下到上：舊頁、玻璃、光、暮色、新頁、字、按鈕 */
+html.dn-run::view-transition-group(dn-p1),html.dn-run::view-transition-group(dn-p2),html.dn-run::view-transition-group(dn-p3){z-index:1;opacity:0}
+html.dn-run::view-transition-group(dn-glow){z-index:2;mix-blend-mode:hard-light}
+html.dn-run::view-transition-group(dn-dusk){z-index:3;mix-blend-mode:multiply}
+html.dn-run::view-transition-group(dn-new){z-index:4}
+html.dn-run::view-transition-group(dn-w1),html.dn-run::view-transition-group(dn-w2),html.dn-run::view-transition-group(dn-w3),html.dn-run::view-transition-group(dn-w4){z-index:7}
+html.dn-run::view-transition-group(dn-n1),html.dn-run::view-transition-group(dn-n2),html.dn-run::view-transition-group(dn-n3),html.dn-run::view-transition-group(dn-n4){z-index:8}
+html.dn-run::view-transition-group(dn-btn){z-index:9}
+html.dn-run::view-transition-old(dn-btn){display:none}
+/* 天亮：光和玻璃都疊在新的白天上 */
+html.dn-rise::view-transition-group(dn-p1),html.dn-rise::view-transition-group(dn-p2),html.dn-rise::view-transition-group(dn-p3){z-index:5}
+html.dn-rise::view-transition-group(dn-dusk){z-index:5}
+html.dn-rise::view-transition-group(dn-glow){z-index:6;mix-blend-mode:overlay}
+
+/* ---- 沒有 View Transitions 的瀏覽器：同樣的光直接疊在頁面上，用正片疊底把頁面壓暗，再換景 ---- */
+.dn-plain.dn-glow{mix-blend-mode:hard-light}html[data-theme=light] .dn-plain.dn-glow.dawn{mix-blend-mode:overlay}
+.dn-plain.dn-dusk,.dn-plain.dn-night{mix-blend-mode:multiply}
+@keyframes dn-words{from{opacity:0}}
+html.dn-snap .film i,html.dn-snap .picbar::before,html.dn-snap .bar::before{transition:none}
+html.dn-words :is(.bar nav,.logo,.hero .text,.hero .foot,.picbar,main>:not(.hero)){animation:dn-words .45s ease-out}
+
+/* 短版（減少動態效果、系統設定自己切換時）：單純淡入 */
+html.dn-fade::view-transition-old(*),html.dn-fade::view-transition-new(*){animation-duration:.18s}

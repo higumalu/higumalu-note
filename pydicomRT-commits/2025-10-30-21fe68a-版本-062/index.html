@@ -1,65 +1,93 @@
-
-<!DOCTYPE html>
-<html lang="zh-tw" class="loading">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>pydicomRT｜&#34;版本 0.6.2 — Registration 模組增強&#34; - Higuma&#39;s Note</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="google" content="notranslate" />
-    <meta name="keywords" content="higumalu,"> 
-    <meta name="description" content="✨ 版本 0.6.2 — Spatial Registration 處理增強Commit: 21fe68a版本： v0.6.2日期： 2025-10-30
-
-📋 變動內容版本 0.6.2 我專注於,"> 
-    <meta name="author" content="Higumalu"> 
-    <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma&#39;s Note" type="application/atom+xml"> 
-    <link rel="icon" href="/higumalu-note/img/favicon.png"> 
-    
-    
-<link rel="stylesheet" href="/higumalu-note/css/diaspora.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pydicomRT｜版本 0.6.2 — Registration 模組增強 | Higuma's Note</title>
+<meta name="description" content="版本 0.6.2 我專注於 Spatial Registration 功能的增強，讓影像對位處理更加完善。">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-10-30-21fe68a-%E7%89%88%E6%9C%AC-062/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="pydicomRT｜版本 0.6.2 — Registration 模組增強">
+<meta property="og:description" content="版本 0.6.2 我專注於 Spatial Registration 功能的增強，讓影像對位處理更加完善。">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-10-30-21fe68a-%E7%89%88%E6%9C%AC-062/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-b-summer.webp">
+<meta property="article:published_time" content="2025-10-30T04:00:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-a11ba46546.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-354e77d4d2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-2f8dea1d66.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-e811db9fa5.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-a11ba46546.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-354e77d4d2.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-2f8dea1d66.woff2) format("woff2");unicode-range:U+53d7,U+5f97,U+6a94,U+97ff}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-e811db9fa5.woff2) format("woff2");unicode-range:U+2192,U+4e4b,U+4e82,U+4f55,U+4fc2,U+4fdd,U+5011,U+5065,U+5132,U+5143,U+5206,U+524d,U+529f,U+53c3,U+5404,U+540c,U+54ea,U+5543,U+554f,U+5584,U+55ae,U+5668,U+5920,U+5982,U+5b58,U+5b83,U+5b9a,U+5c31,U+5df2,U+5e73,U+5e7e,U+5ea7,U+5fc5,U+6162,U+624d,U+626e,U+6389,U+63cf,U+6574,U+65cb,U+6703,U+679c,U+6846,U+695a,U+6a5f,U+6bd4,U+6d41,U+6e05,U+6e4a,U+6e96,U+6f14,U+7576,U+76f8,U+77e5,U+78ba,U+7a2e,U+7a69,U+7ba1,U+7c21,U+7d93,U+7fa9,U+80fd,U+88ab,U+89d2,U+8aaa,U+8ab0,U+8f2f,U+8ff0,U+904e,U+9053,U+9084,U+908f,U+9700,U+9808,U+9f4a}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-826ac152b1.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-5f2a88d07a.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=64635539">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=f3ed7c1b">
+<script src="/higumalu-note/js/covers.js?v=1a0cf02d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=2547b7ea">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=59c58b51">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=fdefccfe" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=7fbfd85a"></script>
+<script src="/higumalu-note/js/daynight.js?v=e95ac71b"></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
-<body class="loading">
-    <span id="config-title" data-root="/higumalu-note/" style="display:none">Higuma&#39;s Note</span>
-    <div id="loader"></div>
-    <div id="single">
-    <div id="top" style="display: block;">
-    <div class="bar" style="width: 0;"></div>
-    <a class="iconfont icon-home image-icon" href="javascript:;" data-url="https://higumalu.com/higumalu-note"></a>
-    <h3 class="subtitle">pydicomRT｜"版本 0.6.2 — Registration 模組增強"</h3>
-    <div class="social">
-        <div>
-            <div class="share">
-                <a title="獲取QRcode" class="iconfont icon-scan" href="javascript:;"></a>
-            </div>
-            <div id="qr"></div>
-        </div>
-    </div>
-    <div class="scrollbar"></div>
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/#search">搜尋</a>
+</nav>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">版本</span> <span class="run">0.6.2</span></span><span class="t-sep">：</span><span class="t-sub">Registration 模組增強</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/#pydicomrt">pydicomRT 開發日誌</a><time datetime="2025-10-30">2025.10.30</time><span>閱讀約 2 分鐘</span></p>
 </div>
+</div>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
+</header>
 
-    <div class="section">
-        <div class="article">
-    <div class='main'>
-        <h1 class="title">pydicomRT｜"版本 0.6.2 — Registration 模組增強"</h1>
-        <div class="stuff">
-            <span>十月 30, 2025</span>
-            
-  <ul class="post-tags-list" itemprop="keywords"><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/pydicomRT/" rel="tag">pydicomRT</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/" rel="tag">開發日誌</a></li></ul>
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%E2%9C%A8-%E7%89%88%E6%9C%AC-0-6-2-%E2%80%94-Spatial-Registration-%E8%99%95%E7%90%86%E5%A2%9E%E5%BC%B7">✨ 版本 0.6.2 — Spatial Registration 處理增強</a><ol><li><a href="#%F0%9F%93%8B-%E8%AE%8A%E5%8B%95%E5%85%A7%E5%AE%B9">📋 變動內容</a></li><li><a href="#%F0%9F%93%81-%E5%8F%97%E5%BD%B1%E9%9F%BF%E6%AA%94%E6%A1%88">📁 受影響檔案</a></li><li><a href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97">💭 熊熊的開發心得</a></li></ol></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
 
-
-        </div>
-        <div class="content markdown">
-            <h2 id="✨-版本-0-6-2-—-Spatial-Registration-處理增強"><a href="#✨-版本-0-6-2-—-Spatial-Registration-處理增強" class="headerlink" title="✨ 版本 0.6.2 — Spatial Registration 處理增強"></a>✨ 版本 0.6.2 — Spatial Registration 處理增強</h2><p><strong>Commit:</strong> <code>21fe68a</code><br><strong>版本：</strong> v0.6.2<br><strong>日期：</strong> 2025-10-30</p>
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/">開發日誌</a></li><li><a href="/higumalu-note/tags/pydicomRT/">pydicomRT</a></li></ul>
+<div class="prose">
+<h2 id="✨-版本-0-6-2-—-Spatial-Registration-處理增強">✨ 版本 0.6.2 — Spatial Registration 處理增強</h2><p><strong>Commit:</strong> <code>21fe68a</code><br><strong>版本：</strong> v0.6.2<br><strong>日期：</strong> 2025-10-30</p>
 <hr>
-<h3 id="📋-變動內容"><a href="#📋-變動內容" class="headerlink" title="📋 變動內容"></a>📋 變動內容</h3><p>版本 0.6.2 我專注於 Spatial Registration 功能的增強，讓影像對位處理更加完善。</p>
+<h3 id="📋-變動內容">📋 變動內容</h3><p>版本 0.6.2 我專注於 Spatial Registration 功能的增強，讓影像對位處理更加完善。</p>
 <p>這次更新我改進了空間對位的處理邏輯，確保不同影像之間的幾何關係能夠被正確解析和應用。Spatial Registration 在放射治療中扮演關鍵角色，它定義了不同參考框架之間的轉換關係。</p>
-<h3 id="📁-受影響檔案"><a href="#📁-受影響檔案" class="headerlink" title="📁 受影響檔案"></a>📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pyproject.toml</span><br><span class="line">  - 版本號更新：0.6.1 → 0.6.2</span><br></pre></td></tr></table></figure>
+<h3 id="📁-受影響檔案">📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pyproject.toml</span><br><span class="line">  - 版本號更新：0.6.1 → 0.6.2</span><br></pre></td></tr></table></figure>
 <hr>
-<h3 id="💭-熊熊的開發心得"><a href="#💭-熊熊的開發心得" class="headerlink" title="💭 熊熊的開發心得"></a>💭 熊熊的開發心得</h3><p><strong>Q1: Spatial Registration 具體處理的是什麼問題？</strong></p>
+<h3 id="💭-熊熊的開發心得">💭 熊熊的開發心得</h3><p><strong>Q1: Spatial Registration 具體處理的是什麼問題？</strong></p>
 <blockquote>
 <p>簡單說，就是記錄「誰在哪裡」的問題。當我們把不同時間、不同機器、不同參考框架的影像湊在一起時，必須知道它們之間的幾何關係才能正確對齊。Spatial Registration 就是用來描述這個轉換關係的。</p>
 </blockquote>
@@ -73,100 +101,25 @@
 </blockquote>
 <hr>
 <p>📂 <strong>查看完整差異：</strong> <a target="_blank" rel="noopener" href="https://github.com/higumalu/pydicomRT/commit/21fe68a">GitHub</a></p>
-
-        </div>
-        
-    <div id='gitalk-container' class="comment link"
-		data-enable='false'
-        data-ae='true'
-        data-ci=''
-        data-cs=''
-        data-r=''
-        data-o=''
-        data-a=''
-        data-d='false'
-    >查看留言</div>
-
-
-    </div>
-    
-        <div class='side'>
-			<ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%9C%A8-%E7%89%88%E6%9C%AC-0-6-2-%E2%80%94-Spatial-Registration-%E8%99%95%E7%90%86%E5%A2%9E%E5%BC%B7"><span class="toc-number">1.</span> <span class="toc-text">✨ 版本 0.6.2 — Spatial Registration 處理增強</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%8B-%E8%AE%8A%E5%8B%95%E5%85%A7%E5%AE%B9"><span class="toc-number">1.1.</span> <span class="toc-text">📋 變動內容</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%93%81-%E5%8F%97%E5%BD%B1%E9%9F%BF%E6%AA%94%E6%A1%88"><span class="toc-number">1.2.</span> <span class="toc-text">📁 受影響檔案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97"><span class="toc-number">1.3.</span> <span class="toc-text">💭 熊熊的開發心得</span></a></li></ol></li></ol>	
-        </div>
-    
 </div>
 
-
-    </div>
 </div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>前後幾則</h2>
+<div class="log-list"><ol><li data-q="readme 更新 — rtstruct 轉換範例加入 affine 映射 開發日誌 pydicomrt pydicomrt 開發日誌"><a href="/higumalu-note/pydicomRT-commits/2025-11-21-d551280-README-%E6%9B%B4%E6%96%B0-RTSTRUCT-%E7%AF%84%E4%BE%8B/" rel="next"><time datetime="2025-11-21">2025.11.21</time><span>README 更新 — RTSTRUCT 轉換範例加入 Affine 映射</span></a></li><li data-q="dose 模組增強 — 更新製造商資訊與 rt plan 序列處理 開發日誌 pydicomrt pydicomrt 開發日誌"><a href="/higumalu-note/pydicomRT-commits/2025-10-28-5794584-Dose-%E6%A8%A1%E7%B5%84%E5%A2%9E%E5%BC%B7/" rel="prev"><time datetime="2025-10-28">2025.10.28</time><span>Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理</span></a></li></ol>
+<p class="all"><a href="/higumalu-note/#pydicomrt">看全部pydicomRT 開發日誌</a></p></div>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
 </body>
-
-
-<script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
-<script src="/higumalu-note/js/plugin.js"></script>
-<script src="/higumalu-note/js/typed.js"></script>
-<script src="/higumalu-note/js/quotes.js"></script>
-<script src="/higumalu-note/js/diaspora.js"></script>
-
-
-<link rel="stylesheet" href="/higumalu-note/photoswipe/photoswipe.css">
-<link rel="stylesheet" href="/higumalu-note/photoswipe/default-skin/default-skin.css">
-
-
-<script src="/higumalu-note/photoswipe/photoswipe.min.js"></script>
-<script src="/higumalu-note/photoswipe/photoswipe-ui-default.min.js"></script>
-
-
-<!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-            <div class="pswp__top-bar">
-                <!--  Controls are self-explanatory. Order can be changed. -->
-                <div class="pswp__counter"></div>
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                      <div class="pswp__preloader__cut">
-                        <div class="pswp__preloader__donut"></div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div> 
-            </div>
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
 </html>

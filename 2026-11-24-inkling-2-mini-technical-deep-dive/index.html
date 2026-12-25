@@ -1,62 +1,91 @@
-
-<!DOCTYPE html>
-<html lang="zh-tw" class="loading">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練 - Higuma&#39;s Note</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="google" content="notranslate" />
-    <meta name="keywords" content="higumalu,"> 
-    <meta name="description" content="
-模型名稱：Inkling 2 Mini（model_type: &amp;quot;inkling2_loop&amp;quot;）發布機構：Thinking Machines Lab (TML)發布日期：202,"> 
-    <meta name="author" content="Higumalu"> 
-    <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma&#39;s Note" type="application/atom+xml"> 
-    <link rel="icon" href="/higumalu-note/img/favicon.png"> 
-    
-    
-<link rel="stylesheet" href="/higumalu-note/css/diaspora.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練 | Higuma's Note</title>
+<meta name="description" content="綜合 Hugging Face config.json、safetensors 權重形狀、NVIDIA NeMo AutoModel 文件與 Goodfire 可解釋性報告，完整拆解 Inkling 2 Mini 的中間…">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2026-11-24-inkling-2-mini-technical-deep-dive/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練">
+<meta property="og:description" content="綜合 Hugging Face config.json、safetensors 權重形狀、NVIDIA NeMo AutoModel 文件與 Goodfire 可解釋性報告，完整拆解 Inkling 2 Mini 的中間…">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/2026-11-24-inkling-2-mini-technical-deep-dive/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-06.webp">
+<meta property="article:published_time" content="2026-11-24T06:15:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-a11ba46546.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-354e77d4d2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-50a03f07d7.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-48962faa18.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-a11ba46546.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-354e77d4d2.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-50a03f07d7.woff2) format("woff2");unicode-range:U+2013,U+2192,U+4e03,U+4e26,U+4e5d,U+4f30,U+4f4e,U+4f55,U+503c,U+5132,U+5143,U+516b-516c,U+521d,U+5225,U+5236,U+526a,U+529b,U+52d9,U+5340,U+5354,U+53c3,U+53e3,U+5410,U+541e,U+55ae,U+56e0,U+56fa,U+5708,U+57fa,U+584a,U+59cb,U+5b50,U+5b58,U+5b9a,U+5bc6,U+5c0f,U+5c1a,U+5fa9,U+606f,U+610f,U+62c6,U+6368,U+6389,U+63a7,U+64da,U+653e,U+6548,U+6578,U+6599,U+660e,U+672a,U+679d,U+67e5,U+6982,U+6a94,U+6aa2,U+6b04,U+6b0a,U+6bcf,U+6ce8,U+6d3b,U+6d41,U+6e2c,U+6e96,U+6fc0,U+7167,U+72c0,U+7368,U+7387,U+754c,U+76e3,U+77e5,U+786c,U+7aef,U+7ba1,U+7bc0,U+7d20,U+7d30,U+7dad,U+7e2e,U+7f3a,U+81f4,U+8457,U+84b8,U+884c,U+898f,U+8a55,U+8aaa,U+8b49,U+8b58,U+8b70,U+8f2a,U+8ff0,U+8ff4,U+901f,U+9078,U+908a,U+914d,U+91cb,U+9580,U+9598,U+9650,U+96c6,U+9805,U+993e,U+9ad4,U+9f4a,U+ff0f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-48962faa18.woff2) format("woff2");unicode-range:U+b1,U+394,U+2013,U+2192,U+2299,U+4e14,U+4e26,U+4e32,U+4e4b,U+4e4e,U+4e58,U+4e5f,U+4e8b,U+4ea4,U+4eab,U+4ecd,U+4ee4-4ee5,U+4efd,U+4f30,U+4f3c,U+4f46,U+4f48,U+4f4e,U+4f54,U+4f75,U+4f9b,U+4f9d,U+4fdd,U+4fe1,U+5009,U+500d,U+503c,U+504f,U+505a,U+50b3,U+50c5,U+50f9,U+5104,U+512a,U+5143,U+5148,U+514d,U+516c,U+5176-5177,U+517c,U+518d,U+51aa,U+51fa,U+51fd,U+5206,U+521d,U+5225,U+522a,U+5236,U+524d,U+5269-526a,U+5283,U+529b,U+529f,U+52d9,U+52e2,U+52f5,U+5305,U+5340,U+5347,U+534a,U+5361,U+5373,U+5377,U+53c3,U+53ca,U+53cd,U+53d7,U+53e3,U+53e6,U+53eb,U+5403-5404,U+540c,U+542b,U+5438,U+543b,U+5448,U+547c,U+54c1,U+552f,U+554f,U+555f,U+55ae,U+5668,U+56de,U+56e0,U+56fa,U+5708,U+570d,U+5747,U+57df,U+57f7,U+57fa,U+584a,U+586b,U+58d3,U+58de,U+5916,U+592a,U+5951,U+5982,U+59cb,U+5a6a,U+5b50,U+5b58,U+5b9a,U+5ba3,U+5bc6,U+5bdf,U+5bec,U+5c01,U+5c07,U+5c0e-5c0f,U+5c11,U+5c16,U+5c1a,U+5c24,U+5c3e,U+5cf0,U+5d29,U+5dee,U+5df1,U+5e36,U+5e38,U+5e40,U+5e73,U+5e79,U+5e7b,U+5e7e,U+5eab,U+5ef6,U+5f15,U+5f31,U+5f8b-5f8c,U+5f91,U+5fa9-5faa,U+5fb5,U+5fc5,U+5feb,U+6046,U+606f,U+60e1,U+610f,U+6162,U+6216,U+622a,U+6236,U+6240,U+624d,U+6253,U+626e,U+6295,U+62bd,U+62c6,U+62c9,U+6301,U+6368,U+6383,U+6389,U+6392,U+63a1,U+63a7,U+63aa,U+63cf-63d0,U+640d,U+642d,U+64c7,U+64ec,U+6536,U+6548,U+6574,U+6578,U+65b7,U+65bd,U+65e2,U+65e5,U+660e,U+6613,U+66ab,U+6703,U+6709,U+671f,U+672a-672b,U+679c-679d,U+67e5,U+6821,U+6846,U+689d,U+68af,U+68cb,U+695a,U+6a23,U+6a5f,U+6a94,U+6aa2,U+6b0a,U+6b62,U+6b64-6b65,U+6b78,U+6b98,U+6bcd,U+6bd4,U+6c42,U+6c7a,U+6c92,U+6cbf,U+6cd5,U+6d29,U+6d3b,U+6d41,U+6d88-6d89,U+6df7,U+6e05,U+6e2c,U+6e4a,U+6e96,U+6ea2,U+6ed1,U+6f0f,U+6f14,U+6f5b,U+6f70,U+6fc0,U+7121,U+7167,U+7279,U+72c0,U+734e,U+7368,U+737b,U+7387,U+73fe,U+7522,U+7531,U+754c,U+7559,U+7565,U+7570,U+7576,U+758f,U+767c,U+7686,U+76ca,U+76e3-76e4,U+76ee,U+76f8,U+7701,U+771f,U+77e5,U+7814,U+7834,U+78ba,U+790e,U+793a,U+79d2,U+7a00,U+7a20,U+7a2e,U+7a4d,U+7a76,U+7a97,U+7b2c,U+7b49,U+7b56,U+7ba1,U+7bc0,U+7c21,U+7c97,U+7cbe,U+7d00,U+7d04,U+7d1a,U+7d20,U+7d2f-7d30,U+7d55,U+7d66,U+7d93,U+7d9c,U+7dad,U+7db4,U+7dca,U+7e2e,U+7e8c,U+7f3a,U+8001,U+8005,U+800c,U+8017,U+80fd,U+8139,U+81a8,U+81ea,U+81f3-81f4,U+822c,U+826f,U+82e5,U+82f1,U+843d,U+8457,U+84b8,U+85a6,U+85cf,U+865b,U+878d,U+884c,U+8877,U+88ab,U+88dc,U+8907,U+898b,U+898f,U+89c0,U+89f8,U+8a2a,U+8a55,U+8a5e,U+8a62,U+8a71,U+8a8d,U+8aaa,U+8acb,U+8b49,U+8b58,U+8b70,U+8c61,U+8ca0,U+8ca2,U+8caa,U+8cac,U+8cbb,U+8cea,U+8cf4,U+8d70,U+8da8,U+8db3,U+8dd1,U+8ddd,U+8de1,U+8def,U+8e8d,U+8ecc,U+8ef8,U+8f03,U+8f09,U+8f2a,U+8f2f,U+8f38,U+8fad,U+8ff4,U+8ffd,U+9000,U+900f-9010,U+9014,U+904b,U+904e,U+9054,U+905e,U+9069,U+9072,U+9075,U+9078,U+907f,U+9084,U+908a,U+908f,U+914d,U+91cb,U+91dd,U+92b7,U+9396,U+9418,U+9580,U+9598,U+9632,U+9644,U+964d,U+9650,U+9664,U+9677,U+96a8,U+96b1,U+96c6,U+96d6,U+96dc,U+96e2,U+9700,U+975c,U+975e,U+9801,U+9805,U+9808,U+9810,U+982d,U+983b,U+984d,U+986f,U+98fd,U+9918,U+993e,U+994b,U+9996,U+9a5f,U+9aa8,U+9ad4,U+9ad8,U+9f4a,U+ff1b}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-a7d4a0889a.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-6b658b0c86.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=64635539">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=f3ed7c1b">
+<script src="/higumalu-note/js/covers.js?v=1a0cf02d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=2547b7ea">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=59c58b51">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=fdefccfe" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=7fbfd85a"></script>
+<script src="/higumalu-note/js/daynight.js?v=e95ac71b"></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
-<body class="loading">
-    <span id="config-title" data-root="/higumalu-note/" style="display:none">Higuma&#39;s Note</span>
-    <div id="loader"></div>
-    <div id="single">
-    <div id="top" style="display: block;">
-    <div class="bar" style="width: 0;"></div>
-    <a class="iconfont icon-home image-icon" href="javascript:;" data-url="https://higumalu.com/higumalu-note"></a>
-    <h3 class="subtitle">Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</h3>
-    <div class="social">
-        <div>
-            <div class="share">
-                <a title="獲取QRcode" class="iconfont icon-scan" href="javascript:;"></a>
-            </div>
-            <div id="qr"></div>
-        </div>
-    </div>
-    <div class="scrollbar"></div>
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/#search">搜尋</a>
+</nav>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">Inkling 2 Mini</span> <span class="run">架構與工程實作解析</span></span><span class="t-sep">：</span><span class="t-sub">Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/?topic=papers#topics">論文與模型</a><time datetime="2026-11-24">2026.11.24</time><span>閱讀約 39 分鐘</span></p>
 </div>
+</div>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
+</header>
 
-    <div class="section">
-        <div class="article">
-    <div class='main'>
-        <h1 class="title">Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</h1>
-        <div class="stuff">
-            <span>十一月 24, 2026</span>
-            
-  <ul class="post-tags-list" itemprop="keywords"><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/Attention-Residuals/" rel="tag">Attention Residuals</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/DSpark/" rel="tag">DSpark</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/Four-Over-Six/" rel="tag">Four Over Six</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/Inkling-2-Mini/" rel="tag">Inkling-2-Mini</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/Looped-Transformer/" rel="tag">Looped Transformer</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/MoE/" rel="tag">MoE</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/NVFP4/" rel="tag">NVFP4</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/SGLang/" rel="tag">SGLang</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/Thinking-Machines-Lab/" rel="tag">Thinking Machines Lab</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/vLLM/" rel="tag">vLLM</a></li></ul>
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%E6%A6%82%E8%BF%B0%EF%BC%9A%E5%AE%9A%E4%BD%8D%E8%88%87%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%A7%8B%E5%8F%96%E6%8D%A8">概述：定位與核心架構取捨</a></li><li><a href="#%E4%B8%80%E3%80%81%E6%9E%B6%E6%A7%8B%E8%A6%8F%E6%A0%BC%E3%80%81config-json-%E8%88%87%E5%8F%83%E6%95%B8%E6%8B%86%E8%A7%A3">一、架構規格、<code>config.json</code> 與參數拆解</a><ol><li><a href="#1-1-config-json-%E6%A0%B8%E5%BF%83%E6%AC%84%E4%BD%8D%E9%A9%97%E8%AD%89">1.1 <code>config.json</code> 核心欄位驗證</a></li><li><a href="#1-2-%E5%8F%83%E6%95%B8%E9%87%8F%E6%8B%86%E8%A7%A3%E8%88%87%E5%AD%98%E5%84%B2%E7%B2%BE%E5%BA%A6">1.2 參數量拆解與存儲精度</a></li><li><a href="#1-3-%E5%8E%9F%E7%94%9F%E8%A7%A3%E6%9E%90%E5%BA%A6-ViT-%E7%AE%A1%E7%B7%9A%E8%88%87-Tokenizer-%E5%8D%94%E8%AD%B0">1.3 原生解析度 ViT 管線與 Tokenizer 協議</a></li></ol></li><li><a href="#%E4%BA%8C%E3%80%81Looped-Transformer%EF%BC%9A%E4%B8%AD%E9%96%93-12-%E5%B1%A4%E8%BF%B4%E5%9C%88%E8%88%87-Rank-64-%E8%B7%A8%E8%BC%AA%E9%96%98%E9%96%80">二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</a><ol><li><a href="#2-1-%E8%88%87-Huginn%E3%80%81Ouro-LoopLM-%E7%9A%84%E7%B5%90%E6%A7%8B%E5%B0%8D%E7%85%A7">2.1 與 Huginn、Ouro / LoopLM 的結構對照</a></li><li><a href="#2-2-%E8%B7%A8%E8%BC%AA%E8%A8%8A%E6%81%AF%E8%88%87%E3%80%8C%E5%88%9D%E5%A7%8B%E5%85%A8%E9%97%9C%E3%80%8DRank-64-%E9%96%98%E9%96%80">2.2 跨輪訊息與「初始全關」Rank-64 閘門</a></li><li><a href="#2-3-%E8%BF%B4%E5%9C%88%E7%9A%84%E8%83%BD%E5%8A%9B%E9%82%8A%E7%95%8C%EF%BC%9A%E5%A2%9E%E6%8E%A8%E7%90%86%E3%80%81%E4%B8%8D%E5%A2%9E%E7%9F%A5%E8%AD%98%E5%AE%B9%E9%87%8F">2.3 迴圈的能力邊界：增推理、不增知識容量</a></li></ol></li><li><a href="#%E4%B8%89%E3%80%81Block-Attention-Residuals%EF%BC%9A%E5%8F%96%E4%BB%A3%E5%96%AE%E4%B8%80-Residual-Stream">三、Block Attention Residuals：取代單一 Residual Stream</a></li><li><a href="#%E5%9B%9B%E3%80%81%E5%96%AE%E5%B1%A4%E5%89%8D%E5%90%91%E8%B3%87%E6%96%99%E6%B5%81%E8%88%87-1M-%E4%B8%8A%E4%B8%8B%E6%96%87%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%A8%AD%E8%A8%88">四、單層前向資料流與 1M 上下文注意力設計</a><ol><li><a href="#4-1-%E5%96%AE%E5%B1%A4%E5%89%8D%E5%90%91%E8%A8%88%E7%AE%97%EF%BC%88%E4%BE%9D%E6%AC%8A%E9%87%8D%E5%BD%A2%E7%8B%80%E8%88%87-NeMo-%E6%96%87%E4%BB%B6%E9%87%8D%E5%BB%BA%EF%BC%89">4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</a></li><li><a href="#4-2-%E4%BA%94%E9%A0%85%E9%97%9C%E9%8D%B5%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%B5%84%E4%BB%B6%E8%88%87-KV-Cache-VRAM-%E4%BC%B0%E7%AE%97">4.2 五項關鍵注意力組件與 KV Cache VRAM 估算</a></li></ol></li><li><a href="#%E4%BA%94%E3%80%81MoE-%E5%89%AA%E6%9E%9D%E3%80%811T-%E8%92%B8%E9%A4%BE%E4%BF%AE%E5%BE%A9%E8%88%87-On-Policy-%E5%BE%8C%E8%A8%93%E7%B7%B4">五、MoE 剪枝、1T 蒸餾修復與 On-Policy 後訓練</a><ol><li><a href="#5-1-MoE-%E5%AF%A6%E4%BD%9C%E7%B4%B0%E7%AF%80">5.1 MoE 實作細節</a></li><li><a href="#5-2-%E7%82%BA%E4%BD%95%E8%83%BD%E5%9C%A8%E4%B8%AD%E6%9C%9F%E5%89%AA%E6%8E%89-2-3-%E5%B0%88%E5%AE%B6%EF%BC%88384-%E2%86%92-128%EF%BC%89">5.2 為何能在中期剪掉 2/3 專家（384 → 128）</a></li><li><a href="#5-3-%E5%BE%8C%E8%A8%93%E7%B7%B4%E7%AE%A1%E7%B7%9A%EF%BC%9ASFT-%E2%86%92-2-2T-RL-%E2%86%92-On-Policy-%E8%92%B8%E9%A4%BE%E5%B0%8D%E9%BD%8A">5.3 後訓練管線：SFT → 2.2T RL → On-Policy 蒸餾對齊</a></li></ol></li><li><a href="#%E5%85%AD%E3%80%81%E7%AB%AF%E5%88%B0%E7%AB%AF-NVFP4-%E8%A8%93%E7%B7%B4%E8%88%87-Four-Over-Six-%E9%87%8F%E5%8C%96">六、端到端 NVFP4 訓練與 Four Over Six 量化</a><ol><li><a href="#6-1-%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%A0%BC%E5%BC%8F%E8%88%87-TML-vs-NVIDIA-%E9%85%8D%E6%96%B9%E5%B0%8D%E7%85%A7">6.1 低精度格式與 TML vs NVIDIA 配方對照</a></li><li><a href="#6-2-Four-Over-Six%EF%BC%884-6%EF%BC%89%E6%BF%80%E6%B4%BB%E9%87%8F%E5%8C%96%E5%8E%9F%E7%90%86">6.2 Four Over Six（4/6）激活量化原理</a></li></ol></li><li><a href="#%E4%B8%83%E3%80%81DSpark-%E6%8E%A8%E6%B8%AC%E8%A7%A3%E7%A2%BC%E8%88%87%E5%A4%9A%E6%A1%86%E6%9E%B6-VRAM-%E5%90%9E%E5%90%90%E5%AF%A6%E6%B8%AC">七、DSpark 推測解碼與多框架 VRAM / 吞吐實測</a><ol><li><a href="#7-1-DSpark-Drafter-%E7%B5%90%E6%A7%8B">7.1 DSpark Drafter 結構</a></li><li><a href="#7-2-%E4%B8%BB%E6%B5%81%E6%A1%86%E6%9E%B6%E9%83%A8%E7%BD%B2%E9%99%90%E5%88%B6%E8%88%87%E5%AF%A6%E6%B8%AC%E9%80%9F%E5%BA%A6">7.2 主流框架部署限制與實測速度</a></li></ol></li><li><a href="#%E5%85%AB%E3%80%81%E5%8F%AF%E8%A7%A3%E9%87%8B%E6%80%A7%EF%BC%88Goodfire%EF%BC%89%E8%88%87-CoT-%E5%8F%AF%E7%9B%A3%E6%8E%A7%E6%80%A7">八、可解釋性（Goodfire）與 CoT 可監控性</a><ol><li><a href="#8-1-Goodfire-%E6%AC%8A%E9%87%8D%E7%A9%BA%E9%96%93%E8%88%87%E8%B3%87%E8%A8%8A%E6%B5%81%E5%88%86%E6%9E%90">8.1 Goodfire 權重空間與資訊流分析</a></li><li><a href="#8-2-CoT-%E5%8F%AF%E7%9B%A3%E6%8E%A7%E6%80%A7%E6%AA%A2%E6%9F%A5">8.2 CoT 可監控性檢查</a></li></ol></li><li><a href="#%E4%B9%9D%E3%80%81%E8%A9%95%E6%B8%AC%E5%9F%BA%E6%BA%96%E3%80%81%E7%A1%AC%E9%AB%94%E6%95%88%E7%8E%87%E8%88%87%E5%B0%9A%E6%9C%AA%E5%85%AC%E9%96%8B%E7%9A%84%E7%BC%BA%E5%8F%A3">九、評測基準、硬體效率與尚未公開的缺口</a><ol><li><a href="#9-1-%E5%AE%98%E6%96%B9%E8%A9%95%E6%B8%AC%EF%BC%88%E7%AF%80%E9%81%B8%EF%BC%89%E8%88%87-Artificial-Analysis-%E7%8D%A8%E7%AB%8B%E5%AF%A6%E6%B8%AC">9.1 官方評測（節選）與 Artificial Analysis 獨立實測</a></li><li><a href="#9-2-%E5%AF%A6%E5%8B%99%E9%99%90%E5%88%B6%E8%88%87%E5%B0%9A%E6%9C%AA%E5%85%AC%E9%96%8B%EF%BC%8F%E4%B8%8D%E4%B8%80%E8%87%B4%E7%9A%84%E7%B4%B0%E7%AF%80">9.2 實務限制與尚未公開／不一致的細節</a></li></ol></li><li><a href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99">參考資料</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
 
-
-        </div>
-        <div class="content markdown">
-            <blockquote>
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/MoE/">MoE</a></li><li><a href="/higumalu-note/tags/Inkling-2-Mini/">Inkling-2-Mini</a></li><li><a href="/higumalu-note/tags/Thinking-Machines-Lab/">Thinking Machines Lab</a></li><li><a href="/higumalu-note/tags/Looped-Transformer/">Looped Transformer</a></li><li><a href="/higumalu-note/tags/Attention-Residuals/">Attention Residuals</a></li><li><a href="/higumalu-note/tags/NVFP4/">NVFP4</a></li><li><a href="/higumalu-note/tags/Four-Over-Six/">Four Over Six</a></li><li><a href="/higumalu-note/tags/DSpark/">DSpark</a></li><li><a href="/higumalu-note/tags/vLLM/">vLLM</a></li><li><a href="/higumalu-note/tags/SGLang/">SGLang</a></li></ul>
+<div class="prose">
+<blockquote>
 <p><strong>模型名稱</strong>：Inkling 2 Mini（<code>model_type: &quot;inkling2_loop&quot;</code>）<br><strong>發布機構</strong>：Thinking Machines Lab (TML)<br><strong>發布日期</strong>：2026-11-20<br><strong>授權</strong>：Apache 2.0（另附 <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/model-acceptable-use-policy/">Acceptable Use Policy</a>）<br><strong>主要來源</strong>：<a target="_blank" rel="noopener" href="https://thinkingmachines.ai/news/inkling-2-mini/">TML 官方部落格</a> / <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/model-card/inkling-2-mini/">TML 模型卡</a> / <a target="_blank" rel="noopener" href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">HF 倉庫與 config.json</a> / <a target="_blank" rel="noopener" href="https://www.goodfire.com/research/interpreting-inkling-2-mini/">Goodfire 可解釋性報告</a></p>
 </blockquote>
 <hr>
-<h2 id="概述：定位與核心架構取捨"><a href="#概述：定位與核心架構取捨" class="headerlink" title="概述：定位與核心架構取捨"></a>概述：定位與核心架構取捨</h2><p>Thinking Machines Lab（TML）於 2026 年 11 月 20 日釋出的 <strong>Inkling 2 Mini</strong> 是一個多模態（文字＋圖片）稀疏 MoE 迴圈 Transformer。官方目前<strong>沒有發表正式技術論文</strong>，本文綜合 TML 部落格、模型卡、Hugging Face <code>config.json</code> 與 <code>safetensors</code> header 張量形狀、NVIDIA NeMo AutoModel <code>inkling2</code> 文件、vLLM/SGLang/Unsloth 部署文件以及 Goodfire 的可解釋性研究，還原其架構設計、數學形式與系統工程細節。</p>
+<h2 id="概述：定位與核心架構取捨">概述：定位與核心架構取捨</h2><p>Thinking Machines Lab（TML）於 2026 年 11 月 20 日釋出的 <strong>Inkling 2 Mini</strong> 是一個多模態（文字＋圖片）稀疏 MoE 迴圈 Transformer。官方目前<strong>沒有發表正式技術論文</strong>，本文綜合 TML 部落格、模型卡、Hugging Face <code>config.json</code> 與 <code>safetensors</code> header 張量形狀、NVIDIA NeMo AutoModel <code>inkling2</code> 文件、vLLM/SGLang/Unsloth 部署文件以及 Goodfire 的可解釋性研究，還原其架構設計、數學形式與系統工程細節。</p>
 <p>從 VRAM 佔用與計算量的折衷來看，Inkling 2 Mini 將主權重體積壓在 <strong>18.2 GiB（19.5 GB）</strong>（另附 636 MB 的 <code>mtp.safetensors</code> drafter），使其可完整載入單張 32 GB VRAM GPU（如 RTX 5090）、NVIDIA DGX Spark 或 32 GB 以上統一記憶體的 Apple Silicon，並透過三個正交的工程手段拉高推理與長程代理能力：</p>
 <ol>
 <li><strong>以重複計算換取有效深度</strong>：24 層實體解碼層切為 Prelude（0–5）、Core（6–17）、Coda（18–23），中間 12 層共用權重執行 3 輪，每個 token 實際經過 48 次層運算，以 26.4B 總參數、3.4B 單輪活躍參數換取 5.4B 有效活躍計算量。</li>
@@ -66,8 +95,8 @@
 <span id="more"></span>
 <p>本文依序拆解：<code>config.json</code> 與張量形狀、Looped Transformer 與跨輪閘門、Block Attention Residuals、單層前向資料流與 1M KV Cache VRAM 估算、MoE 剪枝與 On-Policy 後訓練、NVFP4 + Four Over Six 低精度訓練、DSpark 推測解碼與框架實測，最後整理 Goodfire 可解釋性發現、評測對照與尚未公開的實作缺口。</p>
 <hr>
-<h2 id="一、架構規格、config-json-與參數拆解"><a href="#一、架構規格、config-json-與參數拆解" class="headerlink" title="一、架構規格、config.json 與參數拆解"></a>一、架構規格、<code>config.json</code> 與參數拆解</h2><p><img src="/higumalu-note/images/inkling-2-mini/architecture.png" alt="Inkling 2 Mini 架構：中間 12 層共用權重執行 3 輪"></p>
-<h3 id="1-1-config-json-核心欄位驗證"><a href="#1-1-config-json-核心欄位驗證" class="headerlink" title="1.1 config.json 核心欄位驗證"></a>1.1 <code>config.json</code> 核心欄位驗證</h3><p>從 HF 倉庫的 <code>config.json</code>（<code>architectures: [&quot;Inkling2LoopForConditionalGeneration&quot;]</code>、<code>dtype: bfloat16</code>、<code>eos_token_id: 200006</code>）可直接驗證全部結構超參數：</p>
+<h2 id="一、架構規格、config-json-與參數拆解">一、架構規格、<code>config.json</code> 與參數拆解</h2><p><a href="/higumalu-note/images/inkling-2-mini/architecture.png" data-zoom><img src="/higumalu-note/images/inkling-2-mini/architecture.png" alt="Inkling 2 Mini 架構：中間 12 層共用權重執行 3 輪" loading="lazy" decoding="async" width="1344" height="912"></a></p>
+<h3 id="1-1-config-json-核心欄位驗證">1.1 <code>config.json</code> 核心欄位驗證</h3><p>從 HF 倉庫的 <code>config.json</code>（<code>architectures: [&quot;Inkling2LoopForConditionalGeneration&quot;]</code>、<code>dtype: bfloat16</code>、<code>eos_token_id: 200006</code>）可直接驗證全部結構超參數：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -132,7 +161,7 @@
 </tbody>
 </table>
 </div>
-<h3 id="1-2-參數量拆解與存儲精度"><a href="#1-2-參數量拆解與存儲精度" class="headerlink" title="1.2 參數量拆解與存儲精度"></a>1.2 參數量拆解與存儲精度</h3><p>依 <code>safetensors</code> header 張量形狀逐項加總，26.389B 總參數中有 <strong>92.7%</strong> 集中在 MoE 專家權重：</p>
+<h3 id="1-2-參數量拆解與存儲精度">1.2 參數量拆解與存儲精度</h3><p>依 <code>safetensors</code> header 張量形狀逐項加總，26.389B 總參數中有 <strong>92.7%</strong> 集中在 MoE 專家權重：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -177,12 +206,12 @@
 </table>
 </div>
 <p>每多一輪 Core 迴圈涉及 12 層的（8/128 專家＋注意力）運算，約增加 <strong>1.09B</strong> 活躍參數，因此 1 / 3 / 5 輪對應的有效活躍參數分別為 <strong>3.4B / 5.4B / 7.4B</strong>（Artificial Analysis 另統計單文字 token 觸及的唯一權重為 3.1B）。</p>
-<h3 id="1-3-原生解析度-ViT-管線與-Tokenizer-協議"><a href="#1-3-原生解析度-ViT-管線與-Tokenizer-協議" class="headerlink" title="1.3 原生解析度 ViT 管線與 Tokenizer 協議"></a>1.3 原生解析度 ViT 管線與 Tokenizer 協議</h3><ul>
+<h3 id="1-3-原生解析度-ViT-管線與-Tokenizer-協議">1.3 原生解析度 ViT 管線與 Tokenizer 協議</h3><ul>
 <li><strong>不強制縮放的視覺編碼</strong>：圖片不預先 resize（RGBA 先合成至棋盤格、padding 填 <code>-1</code>、mean/std 0.5、建議邊長 40–4,096 px），切為 <code>20×20</code> patch 並沿時間軸複製成 2 幀以兼容影片，經 patch embedding（<code>1200 → 1024</code>）與 <code>32×32</code> 可學絕對位置網格（插值）+ 2D RoPE 進入 23 層 ViT（16 頭、GELU MLP 4096、pre-LN、LayerScale、CLS）。輸出經 <code>2×2</code> 空間合併（<code>4096</code>）與無 bias Projector（<code>4096 → 4096 → 2304</code>），直接插入 <code>embed_norm</code> 之後且<strong>不再做正規化</strong>（NeMo 文件確認）。每 <strong>40×40 像素對應 1 個 token</strong>（token 數 <script type="math/tex">\approx \lceil H/40 \rceil \times \lceil W/40 \rceil</script>），每張圖在 ViT 內獨立做注意力，圖片間不混算。</li>
 <li><strong>Tokenizer 與推理強度協議</strong>：<code>PreTrainedTokenizerFast</code> + tiktoken 格式（<code>199999</code> 為 <code>&lt;|endoftext|&gt;</code>，推論為 <code>o200k</code> 系列），有效詞表 200,058，padding 至 201,024。<code>chat_template.jinja</code> 在首則非 system 訊息前插入 <code>Thinking effort level: X</code>（<code>none=0</code>, <code>minimal=0.1</code>, <code>low=0.2</code>, <code>medium=0.7</code>, <code>high=0.9</code> 預設, <code>xhigh/max=0.99</code>，或直接給 0–0.99 數值）。工具宣告走 <code>&lt;|message_system|&gt;tool_declare&lt;|content_xml|&gt;</code> + 排序緊湊 JSON，工具呼叫走 <code>&lt;|content_invoke_tool_json|&gt;</code>（args 必須為 dict），不接受音訊且只有 user/tool 訊息可含圖片。</li>
 </ul>
 <hr>
-<h2 id="二、Looped-Transformer：中間-12-層迴圈與-Rank-64-跨輪閘門"><a href="#二、Looped-Transformer：中間-12-層迴圈與-Rank-64-跨輪閘門" class="headerlink" title="二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門"></a>二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</h2><h3 id="2-1-與-Huginn、Ouro-LoopLM-的結構對照"><a href="#2-1-與-Huginn、Ouro-LoopLM-的結構對照" class="headerlink" title="2.1 與 Huginn、Ouro / LoopLM 的結構對照"></a>2.1 與 Huginn、Ouro / LoopLM 的結構對照</h3><p>遞迴深度（Recurrent Depth）架構從 2018 年 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1807.03819">Universal Transformers</a> 演進至 2025–2026 年，主要形成三種實作範式：</p>
+<h2 id="二、Looped-Transformer：中間-12-層迴圈與-Rank-64-跨輪閘門">二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</h2><h3 id="2-1-與-Huginn、Ouro-LoopLM-的結構對照">2.1 與 Huginn、Ouro / LoopLM 的結構對照</h3><p>遞迴深度（Recurrent Depth）架構從 2018 年 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1807.03819">Universal Transformers</a> 演進至 2025–2026 年，主要形成三種實作範式：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -244,10 +273,10 @@
 <li><strong>中間層 vs 最後層</strong>：TML 消融實驗顯示，迴圈中間 12 層在 28 項評測中有 <strong>27 項</strong>優於迴圈最後 12 層。訓練至第 2,000 步時，非迴圈基線需要 <strong>1.51–1.91×</strong> 計算量才能追平中間迴圈的 loss（對最後層迴圈僅 1.24–1.36×）。在未剪枝對照中，非迴圈模型訓練算力雖少 7.5%，但在 512K-token 代理軌跡上需多耗費 <strong>140%</strong> 推論算力才能達到同等 loss。保留 6 層 Coda 讓模型在潛空間迴圈演算完後，有專屬層數將表徵映射回詞表空間。</li>
 <li><strong>固定 3 輪 vs 動態退出</strong>：Ouro 論文記錄其 DAPO/GRPO RL 階段未能超過 SFT，主因是逐 token 動態深度與 vLLM 固定執行圖不相容。Inkling 採用固定 3 輪，使 48 次層訪問可視為一般靜態計算圖，完整相容 RL 訓練管線、CUDA graph 與 prefix caching。</li>
 </ul>
-<h3 id="2-2-跨輪訊息與「初始全關」Rank-64-閘門"><a href="#2-2-跨輪訊息與「初始全關」Rank-64-閘門" class="headerlink" title="2.2 跨輪訊息與「初始全關」Rank-64 閘門"></a>2.2 跨輪訊息與「初始全關」Rank-64 閘門</h3><p>跨輪機制僅在第 2、3 輪的 Core 層（第 6–17 層）啟用，每層針對 <script type="math/tex">s \in \{Q, K, V, \text{MoE}\}</script> 四個讀取點各配一組參數（權重 <code>middle_cycle_cross_pass_queries</code> 與 <code>middle_cycle_cross_pass_kv_queries</code>，各 <code>[24, 2304]</code>）。先以可學查詢 <script type="math/tex">u_s</script> 對上一輪區塊 2（第 6–11 層）與區塊 3（第 12–17 層）的輸出總和做加權讀取：</p>
+<h3 id="2-2-跨輪訊息與「初始全關」Rank-64-閘門">2.2 跨輪訊息與「初始全關」Rank-64 閘門</h3><p>跨輪機制僅在第 2、3 輪的 Core 層（第 6–17 層）啟用，每層針對 <script type="math/tex">s \in \{Q, K, V, \text{MoE}\}</script> 四個讀取點各配一組參數（權重 <code>middle_cycle_cross_pass_queries</code> 與 <code>middle_cycle_cross_pass_kv_queries</code>，各 <code>[24, 2304]</code>）。先以可學查詢 <script type="math/tex">u_s</script> 對上一輪區塊 2（第 6–11 層）與區塊 3（第 12–17 層）的輸出總和做加權讀取：</p>
 <script type="math/tex; mode=display">m_s = \sum_{j \in \{2,3\}} \beta_j \hat{v}_j^{(t-1)}, \qquad \beta_j = \mathrm{softmax}_j\!\left(\frac{u_s^\top \hat{v}_j^{(t-1)}}{\sqrt{d}}\right), \qquad \hat{v} = \frac{v}{\mathrm{RMS}(v)}</script><p>再透過 Rank-64 控制器（<code>controllers.&#123;attn,k,v,mlp&#125;</code>：<code>down_weight</code> <code>[64, 4608]</code>、<code>forget_weight</code> <code>[2304, 64]</code>、<code>gain_weight</code> <code>[2304, 64]</code>）混合當前輸入 <script type="math/tex">x</script> 與跨輪訊息 <script type="math/tex">m_s</script>（Goodfire 依權重重建）：</p>
 <script type="math/tex; mode=display">z = P\,[\mathrm{RMSNorm}(x);\ \mathrm{RMSNorm}(m_s)], \qquad P \in \mathbb{R}^{64 \times 2d}</script><script type="math/tex; mode=display">\kappa = 1 - \tanh(Fz) \in (0, 2), \qquad \gamma = \tanh(Gz) \in (-1, 1), \qquad x' = \kappa \odot x + \gamma \odot m_s</script><p>這個設計的工程關鍵在於<strong>初始化使 <script type="math/tex">\gamma \approx 0,\ \kappa \approx 1</script></strong>：在訓練中途將非迴圈模型切換為迴圈模型時，閘門完全封鎖跨輪訊息，每輪初始行為等價於原非迴圈模型，避免破壞既有特徵分佈，再隨梯度更新逐步打開。</p>
-<h3 id="2-3-迴圈的能力邊界：增推理、不增知識容量"><a href="#2-3-迴圈的能力邊界：增推理、不增知識容量" class="headerlink" title="2.3 迴圈的能力邊界：增推理、不增知識容量"></a>2.3 迴圈的能力邊界：增推理、不增知識容量</h3><p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.17416">Saunshi 等人 (2025)</a> 與 Ouro 的控制實驗清楚劃出迴圈架構的邊界：</p>
+<h3 id="2-3-迴圈的能力邊界：增推理、不增知識容量">2.3 迴圈的能力邊界：增推理、不增知識容量</h3><p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.17416">Saunshi 等人 (2025)</a> 與 Ouro 的控制實驗清楚劃出迴圈架構的邊界：</p>
 <ul>
 <li><strong>知識容量不隨迴圈增加</strong>：Ouro Capo 實驗中，loop-1 與 loop-4 皆維持約 <strong>2 bits/param</strong>；Saunshi 等人的 1B 對照中，24×1 閉卷 QA 為 11.2，而 4×6 迴圈反降至 6.7。</li>
 <li><strong>知識操作與多步推理顯著受益</strong>：Ouro Mano（<script type="math/tex">\mathbb{F}_{23}</script> 無中間步驟前序表達式）中，2 層迴圈 6 次達 <strong>98.1%</strong>（<script type="math/tex">L=10</script>），同 2 層不迴圈僅 <strong>21.5%</strong>；MMLU 中基礎數學 +155.6%、形式邏輯 +143.3%，而 global facts 僅 +8.3%。</li>
@@ -305,7 +334,7 @@
 </div>
 <p>1 輪到 3 輪收益最大，3 輪後趨於飽和；同時增加迴圈可將顯式 CoT 長度壓縮超過一半（3,703 → 1,731 tokens），並將 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2606.07157">Think Fast</a> 的無 CoT 時間視界由 16 秒拉長至 37 秒。</p>
 <hr>
-<h2 id="三、Block-Attention-Residuals：取代單一-Residual-Stream"><a href="#三、Block-Attention-Residuals：取代單一-Residual-Stream" class="headerlink" title="三、Block Attention Residuals：取代單一 Residual Stream"></a>三、Block Attention Residuals：取代單一 Residual Stream</h2><p>傳統 PreNorm 殘差 <script type="math/tex">h_{l+1} = h_l + f_l(h_l)</script> 以固定權重 1 累加，深度增加時隱藏狀態範數膨脹、單層貢獻被稀釋。Inkling 2 Mini 採用 Kimi Team 於 2026 年 3 月提出的 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.15031">Block Attention Residuals</a>：</p>
+<h2 id="三、Block-Attention-Residuals：取代單一-Residual-Stream">三、Block Attention Residuals：取代單一 Residual Stream</h2><p>傳統 PreNorm 殘差 <script type="math/tex">h_{l+1} = h_l + f_l(h_l)</script> 以固定權重 1 累加，深度增加時隱藏狀態範數膨脹、單層貢獻被稀釋。Inkling 2 Mini 採用 Kimi Team 於 2026 年 3 月提出的 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.15031">Block Attention Residuals</a>：</p>
 <ul>
 <li><strong>機制</strong>：將 <script type="math/tex">L</script> 層切為 <script type="math/tex">N</script> 個 block（Inkling 為每 6 層一個 block，<script type="math/tex">v_0 = \mathrm{RMSNorm}(\mathrm{embed}(x))</script>），block 內各子層輸出累加為區塊和 <script type="math/tex">v_j</script> 與當前部分和。每個讀取點以一個<strong>與輸入無關、初始化為 0、在 FP32 運算</strong>的可學查詢向量 <script type="math/tex">q \in \mathbb{R}^d</script> 做深度加權：</li>
 </ul>
@@ -314,8 +343,8 @@
 <li><strong>Inkling 2 Mini 的 56 個讀取點</strong>：權重包含 <code>attn_queries.0..22</code>（其中第 4、10、16、22 組形狀為 <code>[3, 2304]</code>，對應 4 個全域層的 Q/K/V <strong>各自獨立查詢</strong>，其餘為 <code>[2304]</code>，共 31 個）+ <code>mlp_queries.0..23</code>（24 個，讀取區塊和＋注意力輸出）+ <code>output_query</code>（1 個）= <strong>56 個讀取點</strong>。全域層 Q/K/V 分開讀取是 Inkling 在原論文基礎上的架構變體。</li>
 </ul>
 <hr>
-<h2 id="四、單層前向資料流與-1M-上下文注意力設計"><a href="#四、單層前向資料流與-1M-上下文注意力設計" class="headerlink" title="四、單層前向資料流與 1M 上下文注意力設計"></a>四、單層前向資料流與 1M 上下文注意力設計</h2><h3 id="4-1-單層前向計算（依權重形狀與-NeMo-文件重建）"><a href="#4-1-單層前向計算（依權重形狀與-NeMo-文件重建）" class="headerlink" title="4.1 單層前向計算（依權重形狀與 NeMo 文件重建）"></a>4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">[Attention Sublayer]</span><br><span class="line">  1. AttnRes 深度混合（全域層 Q/K/V 各自獨立混合）</span><br><span class="line">  2. (Core 層第 2、3 輪) Rank-64 閘門混入跨輪訊息 m_s</span><br><span class="line">  3. RMSNorm（滑動層單一 attn_norm；全域層 q/k/v_input_norm 各自 norm）</span><br><span class="line">  4. 線性投影：</span><br><span class="line">       q = wq_du(x)   [3072, 2304]  (24 heads x 128)</span><br><span class="line">       k = wk_dv(x)   [1024, 2304]  (8 KV heads x 128)</span><br><span class="line">       v = wv_dv(x)   [1024, 2304]  (8 KV heads x 128)</span><br><span class="line">       r = wr_du(x)   [384,  2304]  (24 heads x d_rel=16)</span><br><span class="line">  5. K/V 短卷積 (kernel=4)：滑動層靜態 k_sconv/v_sconv；全域層靜態 static_w + 動態 weight_proj</span><br><span class="line">  6. 範數截斷與正規化：</span><br><span class="line">       q 乘可學 q_l2_clip.scale [24, 128] 後與 k 皆截斷 L2 至 sqrt(512) ≈ 22.63</span><br><span class="line">       r 截斷 L2 至 8.0；V 做無 gamma 的 RMSNorm</span><br><span class="line">  7. logits = (q · k) / sqrt(128) + rel_profile(r, Δ) + sink_logit(attn_sink_proj)</span><br><span class="line">  8. softmax（滑動層 window=1024；全域層含 log_scaling）</span><br><span class="line">  9. y = SDPA ⊙ gate_attn(x) [3072, 2304]  --&gt;  wo_ud [2304, 3072]  --&gt;  attn_sconv [2304, 1, 4]</span><br><span class="line"> 10. 累加進當前 block 總和</span><br><span class="line"></span><br><span class="line">[MoE Sublayer]</span><br><span class="line">  1. AttnRes 深度混合（讀區塊和 + Attention 輸出）</span><br><span class="line">  2. (Core 層第 2、3 輪) Rank-64 閘門混入跨輪訊息 m_moe</span><br><span class="line">  3. mlp_norm --&gt; Router (128 選 8, F32 bias, 正規化 x 8.0)</span><br><span class="line">  4. 8 個 capped SwiGLU 專家加權求和 --&gt; mlp_sconv [2304, 1, 4]</span><br><span class="line">  5. 累加進當前 block 總和</span><br><span class="line"></span><br><span class="line">[Output]</span><br><span class="line">  output_query 深度混合 --&gt; final RMSNorm --&gt; FP32 unembed --&gt; 30*tanh(z/30) (id &gt;= 200058 填 -inf)</span><br></pre></td></tr></table></figure>
-<h3 id="4-2-五項關鍵注意力組件與-KV-Cache-VRAM-估算"><a href="#4-2-五項關鍵注意力組件與-KV-Cache-VRAM-估算" class="headerlink" title="4.2 五項關鍵注意力組件與 KV Cache VRAM 估算"></a>4.2 五項關鍵注意力組件與 KV Cache VRAM 估算</h3><ol>
+<h2 id="四、單層前向資料流與-1M-上下文注意力設計">四、單層前向資料流與 1M 上下文注意力設計</h2><h3 id="4-1-單層前向計算（依權重形狀與-NeMo-文件重建）">4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">[Attention Sublayer]</span><br><span class="line">  1. AttnRes 深度混合（全域層 Q/K/V 各自獨立混合）</span><br><span class="line">  2. (Core 層第 2、3 輪) Rank-64 閘門混入跨輪訊息 m_s</span><br><span class="line">  3. RMSNorm（滑動層單一 attn_norm；全域層 q/k/v_input_norm 各自 norm）</span><br><span class="line">  4. 線性投影：</span><br><span class="line">       q = wq_du(x)   [3072, 2304]  (24 heads x 128)</span><br><span class="line">       k = wk_dv(x)   [1024, 2304]  (8 KV heads x 128)</span><br><span class="line">       v = wv_dv(x)   [1024, 2304]  (8 KV heads x 128)</span><br><span class="line">       r = wr_du(x)   [384,  2304]  (24 heads x d_rel=16)</span><br><span class="line">  5. K/V 短卷積 (kernel=4)：滑動層靜態 k_sconv/v_sconv；全域層靜態 static_w + 動態 weight_proj</span><br><span class="line">  6. 範數截斷與正規化：</span><br><span class="line">       q 乘可學 q_l2_clip.scale [24, 128] 後與 k 皆截斷 L2 至 sqrt(512) ≈ 22.63</span><br><span class="line">       r 截斷 L2 至 8.0；V 做無 gamma 的 RMSNorm</span><br><span class="line">  7. logits = (q · k) / sqrt(128) + rel_profile(r, Δ) + sink_logit(attn_sink_proj)</span><br><span class="line">  8. softmax（滑動層 window=1024；全域層含 log_scaling）</span><br><span class="line">  9. y = SDPA ⊙ gate_attn(x) [3072, 2304]  --&gt;  wo_ud [2304, 3072]  --&gt;  attn_sconv [2304, 1, 4]</span><br><span class="line"> 10. 累加進當前 block 總和</span><br><span class="line"></span><br><span class="line">[MoE Sublayer]</span><br><span class="line">  1. AttnRes 深度混合（讀區塊和 + Attention 輸出）</span><br><span class="line">  2. (Core 層第 2、3 輪) Rank-64 閘門混入跨輪訊息 m_moe</span><br><span class="line">  3. mlp_norm --&gt; Router (128 選 8, F32 bias, 正規化 x 8.0)</span><br><span class="line">  4. 8 個 capped SwiGLU 專家加權求和 --&gt; mlp_sconv [2304, 1, 4]</span><br><span class="line">  5. 累加進當前 block 總和</span><br><span class="line"></span><br><span class="line">[Output]</span><br><span class="line">  output_query 深度混合 --&gt; final RMSNorm --&gt; FP32 unembed --&gt; 30*tanh(z/30) (id &gt;= 200058 填 -inf)</span><br></pre></td></tr></table></figure>
+<h3 id="4-2-五項關鍵注意力組件與-KV-Cache-VRAM-估算">4.2 五項關鍵注意力組件與 KV Cache VRAM 估算</h3><ol>
 <li><strong>5:1 滑動視窗＋GQA（24Q / 8KV）與 KV Cache VRAM 計算</strong>：<br>每 6 層為 5 層 SWA（<code>window=1024</code>）+ 1 層全域（與 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2503.19786">Gemma 3</a> 完全一致）。因 48 次層訪問各自保有獨立 KV cache，若全為全域層，BF16 KV 需要 <script type="math/tex">48 \times 2 \times 8 \times 128 \times 2\text{ B} = 192\text{ KiB/token}</script>（1M tokens 約 192 GiB）。實際隨長度線性增長的只有 <strong>8 次全域訪問</strong>（第 5 層 1 次＋第 11、17 層各 3 次＋第 23 層 1 次），約 <strong>32 KiB/token</strong>（1M tokens 約 32 GiB）；其餘 40 次滑動視窗訪問每條序列固定約 <strong>160 MiB</strong>，整體 KV 節省約 6 倍。<br><em>註：此理論估算與 vLLM recipe 所寫「單張 GB200 約可同時 1.8 個 1M 請求」不完全吻合，框架額外開銷尚未查明。</em></li>
 <li><strong>以 Learned Relative Position Logits 取代 RoPE</strong>：<br>語言骨幹完全不用 RoPE，而是由 <code>wr_du</code> <code>[384, 2304]</code> 產生每頭 <code>d_rel=16</code> 的相對位置特徵 <script type="math/tex">r_{i,h}</script>，截斷 L2 至 8.0 後與 <code>rel_logits_proj.proj</code> <script type="math/tex">T \in \mathbb{R}^{16 \times 1024}</script> 內積得到距離 <script type="math/tex">\Delta < 1024</script> 的偏置表（vLLM 為此專門實作 sheared-bias FlashAttention-4 kernel）。</li>
 <li><strong>依輸入產生的 Zero-Valued Virtual Sink</strong>：<br>相較 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2309.17453">StreamingLLM</a> 保留前 4 個真實 token，或 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2508.10925">gpt-oss</a> 在 softmax 分母加常數項 <script type="math/tex">e^{b_h}</script>，Inkling 以 <code>attn_sink_proj</code> <code>[24, 2304]</code> 由當前 token 動態算出每頭 sink logit，對應 value 恆為 0 的虛擬 token，只吸收多餘機率質量。</li>
@@ -328,20 +357,20 @@
 </li>
 </ol>
 <hr>
-<h2 id="五、MoE-剪枝、1T-蒸餾修復與-On-Policy-後訓練"><a href="#五、MoE-剪枝、1T-蒸餾修復與-On-Policy-後訓練" class="headerlink" title="五、MoE 剪枝、1T 蒸餾修復與 On-Policy 後訓練"></a>五、MoE 剪枝、1T 蒸餾修復與 On-Policy 後訓練</h2><h3 id="5-1-MoE-實作細節"><a href="#5-1-MoE-實作細節" class="headerlink" title="5.1 MoE 實作細節"></a>5.1 MoE 實作細節</h3><ul>
+<h2 id="五、MoE-剪枝、1T-蒸餾修復與-On-Policy-後訓練">五、MoE 剪枝、1T 蒸餾修復與 On-Policy 後訓練</h2><h3 id="5-1-MoE-實作細節">5.1 MoE 實作細節</h3><ul>
 <li><strong>路由與負載平衡</strong>：128 個路由專家、top-8、<code>n_shared_experts=0</code>、專家中間寬度 1,152。Router 含 BF16 <code>gate.weight</code> <code>[128, 2304]</code> 與 F32 <code>gate.bias</code> <code>[128]</code>（NeMo 強制 F32 計算，對選中分數正規化後乘 <code>route_scale=8.0</code>）。</li>
 <li><strong>Capped SwiGLU</strong>：<code>mlp_gate_softcap=4.0</code>、<code>mlp_up_softcap=25.0</code>，推論形式為 <script type="math/tex">4\tanh(g/4)\cdot \sigma(g)\cdot 25\tanh(u/25)</script>（sigmoid 吃未截斷的 <script type="math/tex">g</script>），routing 權重在 down 投影前乘上。</li>
 </ul>
-<h3 id="5-2-為何能在中期剪掉-2-3-專家（384-→-128）"><a href="#5-2-為何能在中期剪掉-2-3-專家（384-→-128）" class="headerlink" title="5.2 為何能在中期剪掉 2/3 專家（384 → 128）"></a>5.2 為何能在中期剪掉 2/3 專家（384 → 128）</h3><p>將 MoE 壓縮進 ~20 GB 預算有「合併專家」與「剪枝專家」兩條路。<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.13999">REAP (2025)</a> 從數學上證明合併專家會導致 <strong>functional subspace collapse</strong>：設 router 對兩專家的混合比例 <script type="math/tex">r(x) = g_i / (g_i + g_j)</script>，合併成 <script type="math/tex">\tilde{f} = \alpha f_i + (1-\alpha) f_j</script> 的最小誤差為：</p>
+<h3 id="5-2-為何能在中期剪掉-2-3-專家（384-→-128）">5.2 為何能在中期剪掉 2/3 專家（384 → 128）</h3><p>將 MoE 壓縮進 ~20 GB 預算有「合併專家」與「剪枝專家」兩條路。<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.13999">REAP (2025)</a> 從數學上證明合併專家會導致 <strong>functional subspace collapse</strong>：設 router 對兩專家的混合比例 <script type="math/tex">r(x) = g_i / (g_i + g_j)</script>，合併成 <script type="math/tex">\tilde{f} = \alpha f_i + (1-\alpha) f_j</script> 的最小誤差為：</p>
 <script type="math/tex; mode=display">\mathbb{E}\big[(g_i+g_j)^2 (r-\alpha^\star)^2 \lVert f_i - f_j\rVert^2\big] \approx \mathbb{E}[(g_i+g_j)^2]\cdot \mathrm{Var}[r]\cdot G_{ij}</script><p>只要 <script type="math/tex">\mathrm{Var}[r] > 0</script> 誤差即無法消除，實證中合併後專家輸出分佈範圍最多縮小 100×。但另一方面，REAP 也證實<strong>不重訓的 one-shot 頻率剪枝</strong>在 50% 壓縮率下會直接崩潰（Qwen3-Coder-480B 程式分數 0.636 → 0.010、Kimi-K2 0.631 → 0.056）。</p>
 <p>Inkling 2 Mini 採用頻率準則一次剪掉 <strong>66.7%</strong>（384 → 128），其成立前提在於剪枝發生在訓練中途，並緊接著以更大的內部 Inkling 老師模型執行 <strong>1T tokens 蒸餾修復（healing）</strong>——這是 NVIDIA <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2407.14679">Minitron</a> 修復規模（94B tokens）的約 10 倍，足以讓剩餘 128 個專家重新吸收被刪專家的表徵功能。</p>
-<h3 id="5-3-後訓練管線：SFT-→-2-2T-RL-→-On-Policy-蒸餾對齊"><a href="#5-3-後訓練管線：SFT-→-2-2T-RL-→-On-Policy-蒸餾對齊" class="headerlink" title="5.3 後訓練管線：SFT → 2.2T RL → On-Policy 蒸餾對齊"></a>5.3 後訓練管線：SFT → 2.2T RL → On-Policy 蒸餾對齊</h3><ul>
+<h3 id="5-3-後訓練管線：SFT-→-2-2T-RL-→-On-Policy-蒸餾對齊">5.3 後訓練管線：SFT → 2.2T RL → On-Policy 蒸餾對齊</h3><ul>
 <li><strong>RL 階段</strong>：2,000 步、約 2.2T tokens（平均每步 1.1B tokens），負責拉高程式與長程代理能力。</li>
 <li><strong>On-Policy 蒸餾對齊</strong>：源於 Google DeepMind <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2306.13649">GKD (ICLR 2024)</a>。TML 版本固定 <script type="math/tex">\lambda = 1</script> 完全由學生採樣軌跡、<code>discount = 0</code>，老師僅對學生生成的 token 做一次前向算 logprob，直接把 RL advantage 設為負的逐 token reverse KL：</li>
 </ul>
 <script type="math/tex; mode=display">\mathrm{advantage}_t = -\Big(\log \pi_\theta(y_t \mid x, y_{<t}) - \log \pi_{\text{teacher}}(y_t \mid x, y_{<t})\Big)</script><p>RL 每個 episode 僅提供 <script type="math/tex">O(1)</script> bits 稀疏獎勵，逐 token 蒸餾則提供 <script type="math/tex">O(N)</script> bits 密集回饋，且可直接沿用既有 RL importance-sampling loss 基礎設施（TML 引 Qwen3 對照：AIME’24 跑 RL 需 17,920 GPU-hr 得 67.6%，On-policy 蒸餾僅 1,800 GPU-hr 得 74.4%）。</p>
 <hr>
-<h2 id="六、端到端-NVFP4-訓練與-Four-Over-Six-量化"><a href="#六、端到端-NVFP4-訓練與-Four-Over-Six-量化" class="headerlink" title="六、端到端 NVFP4 訓練與 Four Over Six 量化"></a>六、端到端 NVFP4 訓練與 Four Over Six 量化</h2><h3 id="6-1-低精度格式與-TML-vs-NVIDIA-配方對照"><a href="#6-1-低精度格式與-TML-vs-NVIDIA-配方對照" class="headerlink" title="6.1 低精度格式與 TML vs NVIDIA 配方對照"></a>6.1 低精度格式與 TML vs NVIDIA 配方對照</h3><div class="table-container">
+<h2 id="六、端到端-NVFP4-訓練與-Four-Over-Six-量化">六、端到端 NVFP4 訓練與 Four Over Six 量化</h2><h3 id="6-1-低精度格式與-TML-vs-NVIDIA-配方對照">6.1 低精度格式與 TML vs NVIDIA 配方對照</h3><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -434,15 +463,15 @@
 </table>
 </div>
 <p>在 GB300 NVL72 上，TML 配方預訓練比全 MXFP8 快 <strong>8%</strong>、RL 快 <strong>20%</strong>、算力效率損失約 2%，且無訓練與推論的數值落差。</p>
-<h3 id="6-2-Four-Over-Six（4-6）激活量化原理"><a href="#6-2-Four-Over-Six（4-6）激活量化原理" class="headerlink" title="6.2 Four Over Six（4/6）激活量化原理"></a>6.2 Four Over Six（4/6）激活量化原理</h3><p>NVFP4 的 E2M1 僅能表示 <script type="math/tex">\pm\{0, 0.5, 1, 1.5, 2, 3, 4, 6\}</script>。若固定將 16 元素區塊的最大值縮放到 6，由於 4 與 6 之間沒有可表示點，落在最大值 66.6%–100%（約 5 附近）的數值誤差最大。<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2512.02010">Four Over Six (2025)</a> 對每個區塊同時試算縮放到 <script type="math/tex">M=4</script> 與 <script type="math/tex">M=6</script>，擇誤差較小者：</p>
+<h3 id="6-2-Four-Over-Six（4-6）激活量化原理">6.2 Four Over Six（4/6）激活量化原理</h3><p>NVFP4 的 E2M1 僅能表示 <script type="math/tex">\pm\{0, 0.5, 1, 1.5, 2, 3, 4, 6\}</script>。若固定將 16 元素區塊的最大值縮放到 6，由於 4 與 6 之間沒有可表示點，落在最大值 66.6%–100%（約 5 附近）的數值誤差最大。<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2512.02010">Four Over Six (2025)</a> 對每個區塊同時試算縮放到 <script type="math/tex">M=4</script> 與 <script type="math/tex">M=6</script>，擇誤差較小者：</p>
 <script type="math/tex; mode=display">\Delta^{(M)} = \mathrm{fp8}\!\left(\frac{\max|X|}{M}\right), \qquad E^{(M)} = \frac{1}{n}\sum_i\big(\bar{X}^{(M)}_i\Delta^{(M)} - X_i\big)^2, \qquad M \in \{4, 6\}</script><p>例如 <code>[10, 20, 30, 40]</code> 縮放到 6 得 <code>[1.5, 3, 4, 6]</code>（MSE 4.33），縮放到 4 得 <code>[1, 2, 3, 4]</code>（MSE 0）。實作須將 tensor scale 上限由 448 降至 256（避免選 4 時 scale 達 672 溢出 E4M3）；在 Blackwell 上以 PTX <code>cvt</code> 留在暫存器，量化 kernel 額外開銷 &lt;15%。論文消融顯示<strong>僅對激活值套用 4/6 即拿回幾乎全部收益</strong>（且 MXFP4 因 E8M0 無法表示 1.5× scale 而不適用）。</p>
 <hr>
-<h2 id="七、DSpark-推測解碼與多框架-VRAM-吞吐實測"><a href="#七、DSpark-推測解碼與多框架-VRAM-吞吐實測" class="headerlink" title="七、DSpark 推測解碼與多框架 VRAM / 吞吐實測"></a>七、DSpark 推測解碼與多框架 VRAM / 吞吐實測</h2><h3 id="7-1-DSpark-Drafter-結構"><a href="#7-1-DSpark-Drafter-結構" class="headerlink" title="7.1 DSpark Drafter 結構"></a>7.1 DSpark Drafter 結構</h3><p>倉庫附帶的 <code>mtp.safetensors</code>（636 MB）為 3 層 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.05147">DSpark (2026-07)</a> 半自迴歸 drafter（全模型唯一使用 RoPE 的模組，<code>rope_theta=1e6</code>，第 0、2 層為 SWA）：</p>
+<h2 id="七、DSpark-推測解碼與多框架-VRAM-吞吐實測">七、DSpark 推測解碼與多框架 VRAM / 吞吐實測</h2><h3 id="7-1-DSpark-Drafter-結構">7.1 DSpark Drafter 結構</h3><p>倉庫附帶的 <code>mtp.safetensors</code>（636 MB）為 3 層 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.05147">DSpark (2026-07)</a> 半自迴歸 drafter（全模型唯一使用 RoPE 的模組，<code>rope_theta=1e6</code>，第 0、2 層為 SWA）：</p>
 <ul>
 <li><strong>跨迴圈特徵融合</strong>：讀取目標模型 <code>target_layer_ids=[5, 23, 41, 48]</code>——依序對應 Prelude 末層（5）、Core 第 2 輪第 11 層（23）、Core 第 3 輪第 17 層（41）三個全域層訪問點與最終狀態（48），經 <code>fuse_weight</code> <code>[4, 4]</code> 融合後以 <code>k_proj_ctx</code>/<code>v_proj_ctx</code> 注入 drafter 的 K/V。</li>
 <li><strong>半自迴歸與信心排程</strong>：平行 backbone 一次產出 <code>block_size=8</code> 個基礎 logits <script type="math/tex">U_k</script> 與隱狀態 <script type="math/tex">h_k</script>，再由 rank-256 的 GRU 式 <code>markov_head</code>（<code>markov_w1</code> <code>[201024, 256]</code>、<code>rnn_proj</code> <code>[768, 5120]</code>、<code>hidden_out</code> <code>[2304, 256]</code>）補回 block 內前綴依賴；Confidence head 預測前綴存活機率 <script type="math/tex">a_{r,j} = \prod_{i \le j} c_{r,i}</script>，全域貪婪排程最大化 <script type="math/tex">\Theta = \tau \cdot \mathrm{SPS}(B)</script>。</li>
 </ul>
-<h3 id="7-2-主流框架部署限制與實測速度"><a href="#7-2-主流框架部署限制與實測速度" class="headerlink" title="7.2 主流框架部署限制與實測速度"></a>7.2 主流框架部署限制與實測速度</h3><div class="table-container">
+<h3 id="7-2-主流框架部署限制與實測速度">7.2 主流框架部署限制與實測速度</h3><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -522,19 +551,19 @@
 </table>
 </div>
 <hr>
-<h2 id="八、可解釋性（Goodfire）與-CoT-可監控性"><a href="#八、可解釋性（Goodfire）與-CoT-可監控性" class="headerlink" title="八、可解釋性（Goodfire）與 CoT 可監控性"></a>八、可解釋性（Goodfire）與 CoT 可監控性</h2><h3 id="8-1-Goodfire-權重空間與資訊流分析"><a href="#8-1-Goodfire-權重空間與資訊流分析" class="headerlink" title="8.1 Goodfire 權重空間與資訊流分析"></a>8.1 Goodfire 權重空間與資訊流分析</h3><p>Goodfire 掃描 3.5M 個 writer × 104 個 reader（約 3.68 億對，<script type="math/tex">|\cos| > 0.30</script> 有 3,490 對），觀察到三個明確現象：</p>
+<h2 id="八、可解釋性（Goodfire）與-CoT-可監控性">八、可解釋性（Goodfire）與 CoT 可監控性</h2><h3 id="8-1-Goodfire-權重空間與資訊流分析">8.1 Goodfire 權重空間與資訊流分析</h3><p>Goodfire 掃描 3.5M 個 writer × 104 個 reader（約 3.68 億對，<script type="math/tex">|\cos| > 0.30</script> 有 3,490 對），觀察到三個明確現象：</p>
 <ol>
 <li><strong>Writer 集中在 Block 末層</strong>：深度方向的 writer 集中在第 6、12、18 層（1 起算）；跨迴圈 writer 集中在區塊 3，尤其第 18 層寫入第 13 層，為激活打標籤以供 AttnRes 讀取。區塊 3 幾乎總是讀取自己上一輪的輸出。</li>
 <li><strong>離群通道 <script type="math/tex">d_{2027}</script> 的跨輪反轉</strong>：RMS 正規化後平均 +32.4，佔平方範數 46%。第 18 層在第 1、2 輪呈正向尖峰，第 3 輪反轉為負向尖峰，扮演最後一輪的收尾清理。</li>
 <li><strong>Logit-lens 失效與 Coda-lens 有效</strong>：傳統 logit-lens 只在每輪末層有效，但 tuned-lens 與 coda-lens 效果良好（1,250 份 FineWeb 文件），顯示中間迴圈確實在非詞表的潛空間內演算。</li>
 </ol>
-<h3 id="8-2-CoT-可監控性檢查"><a href="#8-2-CoT-可監控性檢查" class="headerlink" title="8.2 CoT 可監控性檢查"></a>8.2 CoT 可監控性檢查</h3><p>由於部分推理移入不可見的迴圈隱狀態，TML 執行了兩項測試：</p>
+<h3 id="8-2-CoT-可監控性檢查">8.2 CoT 可監控性檢查</h3><p>由於部分推理移入不可見的迴圈隱狀態，TML 執行了兩項測試：</p>
 <ul>
 <li><strong><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.05706">CoT-Control-QA</a></strong>（CoT 750–1,250 tokens）：遵循率最多 <strong>0.1%</strong>（Inkling 2 Small 0.3%、Qwen3.8-27B 1.3%）。</li>
 <li><strong>LinuxArena 隱蔽任務</strong>（Qwen3.6-35B-A3B 監控器、1% 誤報率）：只看工具呼叫成功率 3.9%，含思考內容降至 <strong>1.3%</strong>（Qwen3.8-27B 為 20.5% / 0.4%；varloop 1–5 輪含思考為 0.3% / 0.4% / 0.6% / 0.3% / 0.0%，無隨迴圈惡化趨勢）。</li>
 </ul>
 <hr>
-<h2 id="九、評測基準、硬體效率與尚未公開的缺口"><a href="#九、評測基準、硬體效率與尚未公開的缺口" class="headerlink" title="九、評測基準、硬體效率與尚未公開的缺口"></a>九、評測基準、硬體效率與尚未公開的缺口</h2><h3 id="9-1-官方評測（節選）與-Artificial-Analysis-獨立實測"><a href="#9-1-官方評測（節選）與-Artificial-Analysis-獨立實測" class="headerlink" title="9.1 官方評測（節選）與 Artificial Analysis 獨立實測"></a>9.1 官方評測（節選）與 Artificial Analysis 獨立實測</h3><div class="table-container">
+<h2 id="九、評測基準、硬體效率與尚未公開的缺口">九、評測基準、硬體效率與尚未公開的缺口</h2><h3 id="9-1-官方評測（節選）與-Artificial-Analysis-獨立實測">9.1 官方評測（節選）與 Artificial Analysis 獨立實測</h3><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -687,16 +716,16 @@
 </table>
 </div>
 <ul>
-<li><strong>Artificial Analysis 獨立評測</strong>：Intelligence Index 20.1 與 Qwen3.8-27B (xhigh) 打平。Inkling 2 Mini 每題平均輸出 <strong>152K tokens</strong>（比 Qwen3.8-27B 的 110K 多 38%），但因活躍參數少約 5 倍，「活躍參數 × tokens」總計算量仍少 <strong>2.8×</strong>；每題成本 <strong><script type="math/tex"></script>0.59 / 9.0 分鐘</strong>（Qwen3.8-27B 為 <script type="math/tex"></script>3.53 / 38.2 分鐘）。</li>
+<li><strong>Artificial Analysis 獨立評測</strong>：Intelligence Index 20.1 與 Qwen3.8-27B (xhigh) 打平。Inkling 2 Mini 每題平均輸出 <strong>152K tokens</strong>（比 Qwen3.8-27B 的 110K 多 38%），但因活躍參數少約 5 倍，「活躍參數 × tokens」總計算量仍少 <strong>2.8×</strong>；每題成本 <strong>&#36;0.59 / 9.0 分鐘</strong>（Qwen3.8-27B 為 &#36;3.53 / 38.2 分鐘）。</li>
 <li><strong>Intelligence per Watt（Stanford, DGX Spark）</strong>：Inkling 2 Mini（MXFP8, low effort）<strong>0.703</strong> vs Qwen3.6-35B-A3B（NVFP4）0.430 vs Gemma-4-26B-A4B（NVFP4）0.159。</li>
 </ul>
-<h3 id="9-2-實務限制與尚未公開／不一致的細節"><a href="#9-2-實務限制與尚未公開／不一致的細節" class="headerlink" title="9.2 實務限制與尚未公開／不一致的細節"></a>9.2 實務限制與尚未公開／不一致的細節</h3><ul>
+<h3 id="9-2-實務限制與尚未公開／不一致的細節">9.2 實務限制與尚未公開／不一致的細節</h3><ul>
 <li><strong>官方自述限制</strong>：事實知識回憶落後同級稠密模型且易自信說錯；多輪對話（MultiChallenge 50.0%）與複雜指令（ComplexConstraints 33.4%）較弱；除錯時可能陷入長推理迴圈（即使 <code>effort=none</code> 也無法完全關閉），實務必須設 token 與回合上限；Agent 有未確認即刪改檔案的紀錄；中文輸出會出現措辭簡略與中英混雜。</li>
 <li><strong>未公開資訊</strong>：預訓練總 token 數、資料配比、知識截止日、1M 長上下文延展策略、RL 獎勵設計與總訓練算力。</li>
 <li><strong>尚未從原始碼驗證的公式與口徑差異</strong>：<code>log_scaling_alpha=0.1</code> 的確切縮放式、<code>gate_attn</code> 激活函數、Router 分數函數（sigmoid vs softmax）、sink 進入 softmax 的確切實作，以及研究版與 Mini 在 <code>ARC-AGI-2</code>（49.3 vs 51.3）與 <code>MRCR 512K-1M</code>（81.4 vs 37.7）上的口徑差異。後續可直接檢視 SGLang PR #51926、llama.cpp PR #30817 或 <code>transformers</code> 的 <code>inkling2_loop</code> 實作補齊。</li>
 </ul>
 <hr>
-<h2 id="參考資料"><a href="#參考資料" class="headerlink" title="參考資料"></a>參考資料</h2><ul>
+<h2 id="參考資料">參考資料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://thinkingmachines.ai/news/inkling-2-mini/">Introducing Inkling 2 Mini（Thinking Machines Lab）</a> / <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/model-card/inkling-2-mini/">TML Model Card</a> / <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/model-card/tml-d24-varloop-research/">TML-d24-varloop-research</a></li>
 <li><a target="_blank" rel="noopener" href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">Hugging Face Repo &amp; config.json</a> / <a target="_blank" rel="noopener" href="https://huggingface.co/blog/inkling2mini">Welcome Inkling 2 Mini（HF Blog）</a></li>
 <li><a target="_blank" rel="noopener" href="https://thinkingmachines.ai/blog/end-to-end-4-bit-training/">TML: End-to-End 4-Bit Training</a> / <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/blog/on-policy-distillation/">TML: On-Policy Distillation</a></li>
@@ -705,32 +734,29 @@
 <li><a target="_blank" rel="noopener" href="https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini">vLLM Recipe</a> / <a target="_blank" rel="noopener" href="https://docs.sglang.io/cookbook/autoregressive/ThinkingMachines/Inkling-2-Mini">SGLang Cookbook</a> / <a target="_blank" rel="noopener" href="https://unsloth.ai/docs/models/inkling-2-mini">Unsloth Docs</a></li>
 <li>相關論文：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/1807.03819">Universal Transformers (1807.03819)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.05171">Huginn (2502.05171)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.17416">Reasoning with Latent Thoughts (2502.17416)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.25741">Ouro / LoopLM (2510.25741)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.15031">Attention Residuals (2603.15031)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2505.06708">Gated Attention (2505.06708)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2606.03825">Dynamic Short Convolutions (2606.03825)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.13999">REAP (2510.13999)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2407.14679">Minitron (2407.14679)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2306.13649">GKD (2306.13649)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2509.25149">NVFP4 Pretraining (2509.25149)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2512.02010">Four Over Six (2512.02010)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2607.05147">DSpark (2607.05147)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2606.07157">Think Fast (2606.07157)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.05706">CoT-Control (2603.05706)</a>、<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2511.07885">Intelligence per Watt (2511.07885)</a></li>
 </ul>
-
-        </div>
-        
-    <div id='gitalk-container' class="comment link"
-		data-enable='false'
-        data-ae='true'
-        data-ci=''
-        data-cs=''
-        data-r=''
-        data-o=''
-        data-a=''
-        data-d='false'
-    >查看留言</div>
-
-
-    </div>
-    
-        <div class='side'>
-			<ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0%EF%BC%9A%E5%AE%9A%E4%BD%8D%E8%88%87%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%A7%8B%E5%8F%96%E6%8D%A8"><span class="toc-number">1.</span> <span class="toc-text">概述：定位與核心架構取捨</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%9E%B6%E6%A7%8B%E8%A6%8F%E6%A0%BC%E3%80%81config-json-%E8%88%87%E5%8F%83%E6%95%B8%E6%8B%86%E8%A7%A3"><span class="toc-number">2.</span> <span class="toc-text">一、架構規格、config.json 與參數拆解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-config-json-%E6%A0%B8%E5%BF%83%E6%AC%84%E4%BD%8D%E9%A9%97%E8%AD%89"><span class="toc-number">2.1.</span> <span class="toc-text">1.1 config.json 核心欄位驗證</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%8F%83%E6%95%B8%E9%87%8F%E6%8B%86%E8%A7%A3%E8%88%87%E5%AD%98%E5%84%B2%E7%B2%BE%E5%BA%A6"><span class="toc-number">2.2.</span> <span class="toc-text">1.2 參數量拆解與存儲精度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E5%8E%9F%E7%94%9F%E8%A7%A3%E6%9E%90%E5%BA%A6-ViT-%E7%AE%A1%E7%B7%9A%E8%88%87-Tokenizer-%E5%8D%94%E8%AD%B0"><span class="toc-number">2.3.</span> <span class="toc-text">1.3 原生解析度 ViT 管線與 Tokenizer 協議</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81Looped-Transformer%EF%BC%9A%E4%B8%AD%E9%96%93-12-%E5%B1%A4%E8%BF%B4%E5%9C%88%E8%88%87-Rank-64-%E8%B7%A8%E8%BC%AA%E9%96%98%E9%96%80"><span class="toc-number">3.</span> <span class="toc-text">二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E8%88%87-Huginn%E3%80%81Ouro-LoopLM-%E7%9A%84%E7%B5%90%E6%A7%8B%E5%B0%8D%E7%85%A7"><span class="toc-number">3.1.</span> <span class="toc-text">2.1 與 Huginn、Ouro &#x2F; LoopLM 的結構對照</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E8%B7%A8%E8%BC%AA%E8%A8%8A%E6%81%AF%E8%88%87%E3%80%8C%E5%88%9D%E5%A7%8B%E5%85%A8%E9%97%9C%E3%80%8DRank-64-%E9%96%98%E9%96%80"><span class="toc-number">3.2.</span> <span class="toc-text">2.2 跨輪訊息與「初始全關」Rank-64 閘門</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E8%BF%B4%E5%9C%88%E7%9A%84%E8%83%BD%E5%8A%9B%E9%82%8A%E7%95%8C%EF%BC%9A%E5%A2%9E%E6%8E%A8%E7%90%86%E3%80%81%E4%B8%8D%E5%A2%9E%E7%9F%A5%E8%AD%98%E5%AE%B9%E9%87%8F"><span class="toc-number">3.3.</span> <span class="toc-text">2.3 迴圈的能力邊界：增推理、不增知識容量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81Block-Attention-Residuals%EF%BC%9A%E5%8F%96%E4%BB%A3%E5%96%AE%E4%B8%80-Residual-Stream"><span class="toc-number">4.</span> <span class="toc-text">三、Block Attention Residuals：取代單一 Residual Stream</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%96%AE%E5%B1%A4%E5%89%8D%E5%90%91%E8%B3%87%E6%96%99%E6%B5%81%E8%88%87-1M-%E4%B8%8A%E4%B8%8B%E6%96%87%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%A8%AD%E8%A8%88"><span class="toc-number">5.</span> <span class="toc-text">四、單層前向資料流與 1M 上下文注意力設計</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%96%AE%E5%B1%A4%E5%89%8D%E5%90%91%E8%A8%88%E7%AE%97%EF%BC%88%E4%BE%9D%E6%AC%8A%E9%87%8D%E5%BD%A2%E7%8B%80%E8%88%87-NeMo-%E6%96%87%E4%BB%B6%E9%87%8D%E5%BB%BA%EF%BC%89"><span class="toc-number">5.1.</span> <span class="toc-text">4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E4%BA%94%E9%A0%85%E9%97%9C%E9%8D%B5%E6%B3%A8%E6%84%8F%E5%8A%9B%E7%B5%84%E4%BB%B6%E8%88%87-KV-Cache-VRAM-%E4%BC%B0%E7%AE%97"><span class="toc-number">5.2.</span> <span class="toc-text">4.2 五項關鍵注意力組件與 KV Cache VRAM 估算</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81MoE-%E5%89%AA%E6%9E%9D%E3%80%811T-%E8%92%B8%E9%A4%BE%E4%BF%AE%E5%BE%A9%E8%88%87-On-Policy-%E5%BE%8C%E8%A8%93%E7%B7%B4"><span class="toc-number">6.</span> <span class="toc-text">五、MoE 剪枝、1T 蒸餾修復與 On-Policy 後訓練</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-MoE-%E5%AF%A6%E4%BD%9C%E7%B4%B0%E7%AF%80"><span class="toc-number">6.1.</span> <span class="toc-text">5.1 MoE 實作細節</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E7%82%BA%E4%BD%95%E8%83%BD%E5%9C%A8%E4%B8%AD%E6%9C%9F%E5%89%AA%E6%8E%89-2-3-%E5%B0%88%E5%AE%B6%EF%BC%88384-%E2%86%92-128%EF%BC%89"><span class="toc-number">6.2.</span> <span class="toc-text">5.2 為何能在中期剪掉 2&#x2F;3 專家（384 → 128）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%BE%8C%E8%A8%93%E7%B7%B4%E7%AE%A1%E7%B7%9A%EF%BC%9ASFT-%E2%86%92-2-2T-RL-%E2%86%92-On-Policy-%E8%92%B8%E9%A4%BE%E5%B0%8D%E9%BD%8A"><span class="toc-number">6.3.</span> <span class="toc-text">5.3 後訓練管線：SFT → 2.2T RL → On-Policy 蒸餾對齊</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E7%AB%AF%E5%88%B0%E7%AB%AF-NVFP4-%E8%A8%93%E7%B7%B4%E8%88%87-Four-Over-Six-%E9%87%8F%E5%8C%96"><span class="toc-number">7.</span> <span class="toc-text">六、端到端 NVFP4 訓練與 Four Over Six 量化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E4%BD%8E%E7%B2%BE%E5%BA%A6%E6%A0%BC%E5%BC%8F%E8%88%87-TML-vs-NVIDIA-%E9%85%8D%E6%96%B9%E5%B0%8D%E7%85%A7"><span class="toc-number">7.1.</span> <span class="toc-text">6.1 低精度格式與 TML vs NVIDIA 配方對照</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-Four-Over-Six%EF%BC%884-6%EF%BC%89%E6%BF%80%E6%B4%BB%E9%87%8F%E5%8C%96%E5%8E%9F%E7%90%86"><span class="toc-number">7.2.</span> <span class="toc-text">6.2 Four Over Six（4&#x2F;6）激活量化原理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81DSpark-%E6%8E%A8%E6%B8%AC%E8%A7%A3%E7%A2%BC%E8%88%87%E5%A4%9A%E6%A1%86%E6%9E%B6-VRAM-%E5%90%9E%E5%90%90%E5%AF%A6%E6%B8%AC"><span class="toc-number">8.</span> <span class="toc-text">七、DSpark 推測解碼與多框架 VRAM &#x2F; 吞吐實測</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-DSpark-Drafter-%E7%B5%90%E6%A7%8B"><span class="toc-number">8.1.</span> <span class="toc-text">7.1 DSpark Drafter 結構</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E4%B8%BB%E6%B5%81%E6%A1%86%E6%9E%B6%E9%83%A8%E7%BD%B2%E9%99%90%E5%88%B6%E8%88%87%E5%AF%A6%E6%B8%AC%E9%80%9F%E5%BA%A6"><span class="toc-number">8.2.</span> <span class="toc-text">7.2 主流框架部署限制與實測速度</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E5%8F%AF%E8%A7%A3%E9%87%8B%E6%80%A7%EF%BC%88Goodfire%EF%BC%89%E8%88%87-CoT-%E5%8F%AF%E7%9B%A3%E6%8E%A7%E6%80%A7"><span class="toc-number">9.</span> <span class="toc-text">八、可解釋性（Goodfire）與 CoT 可監控性</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-Goodfire-%E6%AC%8A%E9%87%8D%E7%A9%BA%E9%96%93%E8%88%87%E8%B3%87%E8%A8%8A%E6%B5%81%E5%88%86%E6%9E%90"><span class="toc-number">9.1.</span> <span class="toc-text">8.1 Goodfire 權重空間與資訊流分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-CoT-%E5%8F%AF%E7%9B%A3%E6%8E%A7%E6%80%A7%E6%AA%A2%E6%9F%A5"><span class="toc-number">9.2.</span> <span class="toc-text">8.2 CoT 可監控性檢查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E8%A9%95%E6%B8%AC%E5%9F%BA%E6%BA%96%E3%80%81%E7%A1%AC%E9%AB%94%E6%95%88%E7%8E%87%E8%88%87%E5%B0%9A%E6%9C%AA%E5%85%AC%E9%96%8B%E7%9A%84%E7%BC%BA%E5%8F%A3"><span class="toc-number">10.</span> <span class="toc-text">九、評測基準、硬體效率與尚未公開的缺口</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E5%AE%98%E6%96%B9%E8%A9%95%E6%B8%AC%EF%BC%88%E7%AF%80%E9%81%B8%EF%BC%89%E8%88%87-Artificial-Analysis-%E7%8D%A8%E7%AB%8B%E5%AF%A6%E6%B8%AC"><span class="toc-number">10.1.</span> <span class="toc-text">9.1 官方評測（節選）與 Artificial Analysis 獨立實測</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E5%AF%A6%E5%8B%99%E9%99%90%E5%88%B6%E8%88%87%E5%B0%9A%E6%9C%AA%E5%85%AC%E9%96%8B%EF%BC%8F%E4%B8%8D%E4%B8%80%E8%87%B4%E7%9A%84%E7%B4%B0%E7%AF%80"><span class="toc-number">10.2.</span> <span class="toc-text">9.2 實務限制與尚未公開／不一致的細節</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%83%E8%80%83%E8%B3%87%E6%96%99"><span class="toc-number">11.</span> <span class="toc-text">參考資料</span></a></li></ol>	
-        </div>
-    
 </div>
 
-
-    </div>
 </div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>接著讀</h2>
+<ol class="rows">
+<li class="row " data-art="g-green" data-spare="06" data-t="papers" data-q="ucla 開源 openvlharness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 mllm 跨越「純內部思考」瓶頸 agent openvlharness ucla 多模態 mllm 視覺推理 具身智能 論文解讀 論文與模型"><div class="words"><h3><a href="/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"><span class="t-main">UCLA 開源 OpenVLHarness 深度解析</span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-22">2026.10.22</time><span>12 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-g-green.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="welcome" data-spare="06" data-t="papers" data-q="美團 longcat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（scaling embeddings outperforms scaling experts in language models） moe 美團 longcat n-gram embedding 稀疏架構 投機解碼 論文翻譯 論文與模型"><div class="words"><h3><a href="/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+</ol>
+<script>Covers.below()</script>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({
   tex2jax: {
@@ -744,73 +770,4 @@ MathJax.Hub.Config({
 });
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_CHTML" id="MathJax-script"></script></body>
-
-
-<script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
-<script src="/higumalu-note/js/plugin.js"></script>
-<script src="/higumalu-note/js/typed.js"></script>
-<script src="/higumalu-note/js/quotes.js"></script>
-<script src="/higumalu-note/js/diaspora.js"></script>
-
-
-<link rel="stylesheet" href="/higumalu-note/photoswipe/photoswipe.css">
-<link rel="stylesheet" href="/higumalu-note/photoswipe/default-skin/default-skin.css">
-
-
-<script src="/higumalu-note/photoswipe/photoswipe.min.js"></script>
-<script src="/higumalu-note/photoswipe/photoswipe-ui-default.min.js"></script>
-
-
-<!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-            <div class="pswp__top-bar">
-                <!--  Controls are self-explanatory. Order can be changed. -->
-                <div class="pswp__counter"></div>
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                      <div class="pswp__preloader__cut">
-                        <div class="pswp__preloader__donut"></div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div> 
-            </div>
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
 </html>

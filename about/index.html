@@ -1,117 +1,110 @@
-
-<!DOCTYPE html>
-<html lang="zh-tw" class="loading">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Higuma&#39;s Note</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="google" content="notranslate" />
-    <meta name="keywords" content="higumalu,"> 
-    
-    <meta name="author" content="Higumalu"> 
-    <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma&#39;s Note" type="application/atom+xml"> 
-    <link rel="icon" href="/higumalu-note/img/favicon.png"> 
-    
-    
-<link rel="stylesheet" href="/higumalu-note/css/diaspora.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>關於 | Higuma's Note</title>
+<meta name="description" content="我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。這裡放我讀論文的筆記，和自己動手做的筆記。">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/about/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="website">
+<meta property="og:title" content="關於">
+<meta property="og:description" content="我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。這裡放我讀論文的筆記，和自己動手做的筆記。">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/about/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-06.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-a11ba46546.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-354e77d4d2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-dfcd534bfc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-72569c073f.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-a11ba46546.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-354e77d4d2.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-dfcd534bfc.woff2) format("woff2");unicode-range:U+6771,U+7ad9,U+897f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-72569c073f.woff2) format("woff2");unicode-range:U+4ea4,U+4ee5,U+4fe1,U+505a,U+5100,U+516c,U+52a9,U+53f0,U+540c-540d,U+5668,U+5973,U+5c11,U+5df1,U+5e73,U+5ed3,U+6293,U+65e5,U+6613,U+6750,U+677f,U+6a94,U+700f,U+767c,U+76e4,U+77ed,U+7814,U+7a76,U+7ad9,U+7bb1,U+7d00,U+8033,U+80a1,U+81ea,U+89bd,U+8a8c,U+8edf,U+8f2a,U+904e,U+9801,U+9ad4,U+9aee}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-ef8f26e175.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=64635539">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=f3ed7c1b">
+<script src="/higumalu-note/js/covers.js?v=1a0cf02d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=2547b7ea">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=59c58b51">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=fdefccfe" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=7fbfd85a"></script>
+<script src="/higumalu-note/js/daynight.js?v=e95ac71b"></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
-<body class="loading">
-    <span id="config-title" data-root="/higumalu-note/" style="display:none">Higuma&#39;s Note</span>
-    <div id="loader"></div>
-    <div id="single" class="page">
-    <div id="top">
-        <a class="iconfont icon-left image-icon" href="javascript:history.back()"></a>
-    </div>
-    <div class="section">
-        <div class="article">
-            <div class="main">
-                <div class="content">
-                
-                        <h1 id="About"><a href="#About" class="headerlink" title="About"></a>About</h1><p><img src="/higumalu-note/images/notes/hsOlDej.png" alt="Imgur"><br><em>毫無反應，只是隻熊</em></p>
-<h2 id="學生族，熱愛機械學習，Python使用者。"><a href="#學生族，熱愛機械學習，Python使用者。" class="headerlink" title="學生族，熱愛機械學習，Python使用者。"></a>學生族，熱愛機械學習，Python使用者。</h2><h2 id="Solcials"><a href="#Solcials" class="headerlink" title="Solcials"></a>Solcials</h2><p>email：hello@higumalu.com<br>github：<a target="_blank" rel="noopener" href="https://github.com/higumalu">higumalu</a><br>speakerdeck：<a target="_blank" rel="noopener" href="https://speakerdeck.com/higumalu">higumalu</a></p>
-<h2 id="youtube：滷棕熊Record"><a href="#youtube：滷棕熊Record" class="headerlink" title="youtube：滷棕熊Record"></a>youtube：<a target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCrD9BABoyMUrn2EzCRtVdjA">滷棕熊Record</a></h2><h2 id="Personal-message"><a href="#Personal-message" class="headerlink" title="Personal message"></a>Personal message</h2><p>age：23<br>sex：male</p>
-<h2 id="location：Chiayi-Taiwan"><a href="#location：Chiayi-Taiwan" class="headerlink" title="location：Chiayi, Taiwan"></a>location：Chiayi, Taiwan</h2><h2 id="Website"><a href="#Website" class="headerlink" title="Website"></a>Website</h2><p>Author：higumalu<br>Cover Design：<a target="_blank" rel="noopener" href="https://www.facebook.com/Nina031510814/">Nina(Nena)</a><br>&emsp;<br>&emsp;<br>&emsp;<br>&emsp;<br><em>做這個只是想寫寫筆記</em><br>&emsp;<br>&emsp;</p>
+<body class="plain">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/about/" aria-current="page">關於</a>
+<a href="/higumalu-note/search/#search">搜尋</a>
+</nav>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+</header>
 
-                
-                </div>
-            </div>
-        </div>
-    </div>
+<main id="main">
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">關於</span></span></h1>
+</div>
+</div>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
+</header>
+
+<article class="page no-toc">
+<aside class="side" hidden><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+
+<div class="body">
+<div class="prose">
+<p>我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。</p>
+<p>這個網站放我讀論文的筆記，和自己動手做的筆記。</p>
+<h2 id="我在做的東西">我在做的東西</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/higumalu/RT-Gaia">RT-Gaia</a>：在瀏覽器裡使用的放射治療研究平台。影像、輪廓、劑量和計畫放在同一個 3D 空間。這是開源的研究軟體，不是醫療器材。</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/higumalu/pydicomRT">pydicomRT</a>：處理放射治療 DICOM 檔案的 Python 套件，可以用 pip 安裝。每次改版的紀錄在<a href="/higumalu-note/#pydicomrt">開發日誌</a>。</li>
+<li><a href="https://higumalu.com/taiex-pulse/">taiex-pulse</a>：台股大盤指標儀表板。每個交易日自動抓公開資料、計算指標、更新網頁。</li>
+<li><a href="/higumalu-note/tags/Hermes/">Hermes Agent 筆記</a>：我用開源的 Hermes Agent 架了自己的 AI 助理，過程寫在這裡。</li>
+</ul>
+<h2 id="聯絡我">聯絡我</h2><ul>
+<li>信箱：<a href="mailto:hello@higumalu.com">hello@higumalu.com</a></li>
+<li>合作接案：<a target="_blank" rel="noopener" href="https://work.higumalu.com">work.higumalu.com</a></li>
+<li>名片：<a href="https://higumalu.com">higumalu.com</a></li>
+<li>程式碼：<a target="_blank" rel="noopener" href="https://github.com/higumalu">github.com/higumalu</a></li>
+</ul>
+<h2 id="站上的插畫">站上的插畫</h2><p>插畫是 Nina(Nena) 畫的。短髮的熊耳少女和大熊是 AI 繪製。</p>
 </div>
 
+</div>
+</article>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
 </body>
-
-
-<script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
-<script src="/higumalu-note/js/plugin.js"></script>
-<script src="/higumalu-note/js/typed.js"></script>
-<script src="/higumalu-note/js/quotes.js"></script>
-<script src="/higumalu-note/js/diaspora.js"></script>
-
-
-<link rel="stylesheet" href="/higumalu-note/photoswipe/photoswipe.css">
-<link rel="stylesheet" href="/higumalu-note/photoswipe/default-skin/default-skin.css">
-
-
-<script src="/higumalu-note/photoswipe/photoswipe.min.js"></script>
-<script src="/higumalu-note/photoswipe/photoswipe-ui-default.min.js"></script>
-
-
-<!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-            <div class="pswp__top-bar">
-                <!--  Controls are self-explanatory. Order can be changed. -->
-                <div class="pswp__counter"></div>
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                      <div class="pswp__preloader__cut">
-                        <div class="pswp__preloader__donut"></div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div> 
-            </div>
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
 </html>

@@ -1,0 +1,61 @@
+/* 自動產生，內容和 theme-dark.css 相同，給沒有 JavaScript 的讀者。 */
+/* Higuma's Note 的夜晚。只在 <html data-theme="dark"> 時生效，白天一行都不影響。
+   顏色分兩層：每張圖自己的（--n-*，由 covers-dark.js 設定），加上從色相 --n-h 推出來的紙面與文字色。
+   沒有 JavaScript 時用 theme-dark-nojs.css（由 _build/nojs.sh 從這個檔產生，不要手改那一份）。 */
+html:root{
+  color-scheme:dark;
+  /* 預設＝g-winter */
+  --nh:var(--n-h,272);
+  --paper:oklch(.232 .034 var(--nh));--ink:oklch(.925 .012 var(--nh));--ink-2:oklch(.805 .026 var(--nh));--line:oklch(.93 .02 var(--nh)/.17);--up:oklch(.345 .044 var(--nh));
+  --tint:oklch(.282 .04 var(--nh))!important;
+  --on:#f6f3ec!important;--accent:var(--n-accent,color-mix(in oklab,#f0b777 92%,white))!important;
+  --f1:var(--n-f1,rgb(30 40 92/.25))!important;--f2:var(--n-f2,rgb(44 58 120/.22))!important;--f3:var(--n-f3,rgb(104 124 190/.145))!important;--tame:none!important;--shade:transparent!important; /* 夜裡每張圖的色片本來就夠暗，不必再墊影子 */
+  --bar:var(--n-bar,rgb(20 26 54/.7))!important;--btn:var(--n-btn,#f0b84c)!important;--btn-on:var(--n-btn-on,#2b1a08)!important;
+  --edge:rgb(226 232 255/.2);
+  scrollbar-color:oklch(.46 .04 var(--nh)) var(--paper);
+}
+html:root ::selection{background:color-mix(in oklab,var(--accent) 34%,var(--paper));color:#fff}
+html:root .skip{background:var(--up);color:var(--ink)}
+
+/* ---- 畫：同一間房間，天黑之後。用正片疊底的濾片，臉附近留一點光；圖檔不動 ---- */
+html:root .pic{isolation:isolate}
+html:root .hero,html:root .pic,html:root .pic::before,html:root .colophon{background-color:var(--up)} /* 網路慢、畫還沒到時，先是一片深色，不會閃一下淺紫 */
+html:root .pic img{filter:saturate(.9)}
+html:root .pic::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;
+  background:radial-gradient(ellipse 44% 60% at var(--n-at,72% 38%),var(--n-near,rgb(246 235 246)) 0,color-mix(in oklab,var(--n-near,rgb(246 235 246)) 62%,var(--n-far,rgb(136 140 205))) 45%,var(--n-far,rgb(136 140 205)) 100%)}
+html:root .film i,html:root .picbar::before{border-color:var(--edge)}
+html:root .hero .film i:nth-child(3){background-image:linear-gradient(196deg,rgb(196 210 255/.17) 0,rgb(196 210 255/.06) 34%,transparent 62%)} /* 最裡面那片玻璃上緣留一點光，不讓它變成一整塊純色 */
+html:root .logo img{filter:invert(1) brightness(.96)}
+
+/* ---- 列表 ---- */
+/* 首屏那張畫的光往下漏一點，慢慢淡進夜色，列表就不是一整片死黑 */
+html:root .list{background:linear-gradient(color-mix(in srgb,var(--paper) 87%,transparent),color-mix(in srgb,var(--paper) 95%,transparent) 45%,var(--paper) 97%),var(--wash) 50% 0/100% 100%}
+html:root .list::before,html:root .list::after{background:color-mix(in srgb,var(--ink) 2.5%,transparent);border-right-color:rgb(226 232 255/.09)}
+html:root .topics button[aria-pressed=true]{color:color-mix(in oklab,var(--accent) 52%,white)}
+html:root .search input{background:var(--tint);border-color:oklch(.62 .035 var(--nh))}
+html:root .search input::placeholder{color:var(--ink-2)}
+html:root .shot img{filter:brightness(.92) saturate(.95);transition:filter .3s}
+html:root .shot::after{background:linear-gradient(to top right,color-mix(in srgb,var(--paper) 84%,transparent) 0 30%,color-mix(in srgb,var(--paper) 50%,transparent) 30.5% 49.6%,transparent 50%)}
+@media (hover:hover){html:root .row:not(.series):hover .shot img{filter:none}}
+html:root .row:has(h3 a:focus-visible) .shot img{filter:none}
+html:root .log-list a{border-bottom-color:var(--line)}
+
+/* ---- 頁尾：同一張畫的光，也入夜 ---- */
+html:root .colophon{background:var(--wash) center/cover var(--up)}
+html:root .colophon::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--n-far,rgb(136 140 205));mix-blend-mode:multiply}
+
+/* ---- 文章 ---- */
+html:root .prose blockquote code{background:var(--up)}
+/* 圖片不反相，只稍微調暗，白底的圖才不刺眼。文章裡的圖都不透明，不必加襯紙；白底只鋪在框線以內，深色的圖才不會多一圈亮邊 */
+html:root .prose img{background:#fff padding-box;color:#1d2030;filter:brightness(.84)}
+html:root .zoom-view img{filter:brightness(.92)}
+html:root .prose figure.highlight .gutter pre{color:oklch(.68 .03 var(--nh))}
+html:root .prose figure.highlight :is(.string,.number){color:#b4d99b}
+html:root .prose figure.highlight :is(.comment,.meta){color:oklch(.72 .03 var(--nh))}
+html:root .prose figure.highlight :is(.title,.attr){color:#f3b1d6}
+
+/* 手機：畫從 .pic 頂端開始，一路鋪到色片和下面的標題底下（.pic 只是色片上方的空位），夜色也要跟著鋪滿。
+   條件和 style.css 的手機版一樣；高度就是 .pic::before 那片底色的高度。多出來的部分由 .hero 的 clip-path 裁掉 */
+@media (max-width:559px),(max-aspect-ratio:5/4){html:root .pic::after{inset:0 0 auto;height:max(130svh,1300px);background:radial-gradient(ellipse 82vw 74vw at var(--n-atm,38% 26%),var(--n-near,rgb(246 235 246)) 0,color-mix(in oklab,var(--n-near,rgb(246 235 246)) 62%,var(--n-far,rgb(136 140 205))) 50%,var(--n-far,rgb(136 140 205)) 100%) 0 0/100% 100svh no-repeat,var(--n-far,rgb(136 140 205))}}
+/* 手機：最上面那行小字（最新文章）緊貼著色片的邊，底下常是畫裡最亮的地方，只在它後面墊一點很柔的暗，色片本身保持通透 */
+@media (max-width:559px),(max-aspect-ratio:5/4){html:root .wedge{--shade:oklch(.2 .05 var(--nh)/.34)}html:root .hero .wedge::after,html:root[data-ink] .hero.is-short .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64vw 96px at 12vw 76px,var(--shade) 20%,transparent)}}

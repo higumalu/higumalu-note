@@ -1,62 +1,91 @@
-
-<!DOCTYPE html>
-<html lang="zh-tw" class="loading">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸 - Higuma&#39;s Note</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="google" content="notranslate" />
-    <meta name="keywords" content="higumalu,"> 
-    <meta name="description" content="
-論文標題：OpenVLHarness: Real World Visual Agentic Tool-Use with Multimodal Memory作者：Yu Zhou, Cheng-Fu ,"> 
-    <meta name="author" content="Higumalu"> 
-    <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma&#39;s Note" type="application/atom+xml"> 
-    <link rel="icon" href="/higumalu-note/img/favicon.png"> 
-    
-    
-<link rel="stylesheet" href="/higumalu-note/css/diaspora.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸 | Higuma's Note</title>
+<meta name="description" content="UCLA NLP 與合作團隊最新開源的 OpenVLHarness（arXiv:2610.26860）證明了一項關鍵事實：面對複雜視覺任務，盲目增加 MLLM 的思考預算（Reasoning Tokens）邊際效益極低。">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸">
+<meta property="og:description" content="UCLA NLP 與合作團隊最新開源的 OpenVLHarness（arXiv:2610.26860）證明了一項關鍵事實：面對複雜視覺任務，盲目增加 MLLM 的思考預算（Reasoning Tokens）邊際效益極低。">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-g-green.webp">
+<meta property="article:published_time" content="2026-10-22T07:30:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-a11ba46546.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-354e77d4d2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-d46ff7052e.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-2567aa1942.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-a11ba46546.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-354e77d4d2.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-d46ff7052e.woff2) format("woff2");unicode-range:U+4e45,U+4ea4,U+4ed8,U+5011,U+514d,U+529b,U+529f,U+52d9,U+5347,U+555f,U+5747,U+57fa,U+5806,U+5883,U+59cb,U+5e36,U+5e45,U+5e73,U+5e79,U+5f97,U+5fae,U+611f,U+6301,U+63d0,U+64ca,U+652f,U+6703,U+670d,U+679c,U+67f1,U+6b62,U+6bd4,U+6de8,U+6e2c,U+6e96,U+6f14,U+6f70,U+7121,U+7570,U+7576,U+758a,U+76f2,U+77e5,U+7aef,U+7bc0,U+7d30,U+7d66,U+8457,U+8a55,U+8abf,U+8b49,U+8cea,U+8e10,U+9810,U+9aa8,U+9ad4,U+ff1f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-2567aa1942.woff2) format("woff2");unicode-range:U+4e14,U+4e16,U+4e1f,U+4e26,U+4e32,U+4e4b,U+4e4e,U+4e5f,U+4e88,U+4e8b,U+4e9b,U+4ea4,U+4ecb,U+4ed6,U+4ee5,U+4efb,U+4f30,U+4f3c,U+4f46,U+4f55,U+4f9b,U+4f9d,U+4fbf,U+4fdd,U+5011,U+503c,U+5065,U+5074,U+507d,U+5099,U+50b3,U+50b7,U+50f9,U+512a,U+5148,U+516c,U+5176-5177,U+518d,U+51fa,U+5206,U+5225,U+5236,U+524d,U+5272,U+529b,U+52a9,U+52d9,U+5340-5341,U+5347,U+5354,U+5361,U+5373,U+537b,U+53bb,U+53c3,U+53cd,U+53d7,U+53e2-53e3,U+53eb,U+540d,U+5410,U+541e,U+547c,U+54ea,U+554f,U+555f,U+55ae,U+56b4,U+56de,U+56e0,U+5708,U+5730,U+57df,U+57f7,U+57fa,U+5806,U+5883,U+58de,U+5916,U+5929,U+5982,U+59cb,U+59ff,U+5a01,U+5b50,U+5b58,U+5b9a,U+5c07,U+5c0e-5c0f,U+5c11,U+5c16,U+5c31,U+5c3a,U+5c40,U+5de8,U+5dee,U+5df1-5df2,U+5e36,U+5e38,U+5e45,U+5e79,U+5e7b,U+5e7e,U+5e95,U+5ea7,U+5eab,U+5eb7,U+5f15,U+5f69,U+5f80,U+5f8b-5f8c,U+5fae,U+5fb9,U+5fc5,U+610f,U+611f,U+61c2,U+6216,U+622a,U+6240,U+6254,U+62d3,U+6389,U+6392,U+639b,U+63a1,U+63a7,U+63d0,U+63ed-63ee,U+63f4,U+642c,U+6458,U+6490,U+64bc,U+64c5,U+64c7,U+64da,U+652f,U+6574,U+6578,U+65b7,U+6602,U+660e,U+6613,U+6670,U+667a,U+6703,U+6709,U+670d,U+672a,U+675f,U+679c,U+67d3,U+67e5,U+6813,U+6846,U+689d,U+68b0,U+6905,U+6975,U+69a8,U+6a23,U+6a5f,U+6a6b,U+6aa2,U+6b0a,U+6b20,U+6b64-6b65,U+6b77,U+6bd4,U+6c38,U+6c42,U+6c61,U+6c7a,U+6c92,U+6cd5,U+6cdb,U+6d3b,U+6d41,U+6d6e,U+6db5,U+6e05,U+6e2c,U+6e32,U+6e96,U+6f0f,U+6f5b,U+7121,U+7136,U+71b1,U+722c,U+7269,U+7279,U+72c0,U+7368,U+73fe,U+7463,U+74b0,U+751a,U+7522,U+7531,U+754c,U+7559,U+7576,U+758a,U+767c,U+767e,U+76ee,U+76f8,U+7701,U+771f,U+773c,U+77e5,U+77e9,U+77ed,U+7814,U+7834,U+786c,U+78ba,U+78c5,U+793a,U+795e,U+79d1,U+7a2e,U+7a31,U+7a3f,U+7a76,U+7a81,U+7aef,U+7b49,U+7b54,U+7ba1,U+7bc0,U+7c21,U+7cbe,U+7cca,U+7d04,U+7d1a,U+7d20,U+7d2e,U+7d30,U+7d61,U+7d66,U+7d81,U+7d93,U+7de8,U+7e41,U+7e7c,U+7e8c,U+7f3a,U+7f55,U+7f69,U+8005,U+800c,U+8017,U+8026,U+805e,U+806f,U+80cc,U+80fd,U+8173,U+81ea,U+81f3,U+8208,U+820a,U+8349,U+8403,U+843d,U+84cb,U+85a6,U+865f,U+87ba,U+87f2,U+884c,U+88ab,U+88c1,U+898b,U+898f,U+89c0,U+89d2,U+8a31,U+8a55,U+8a71-8a72,U+8a8d,U+8aaa,U+8ab0,U+8abf,U+8acb,U+8b39,U+8b49,U+8b58,U+8b66,U+8ca0,U+8cac,U+8cb4,U+8cbb,U+8ce6,U+8cea,U+8cf4,U+8ddd,U+8de1,U+8def,U+8eab,U+8eca,U+8ecc,U+8f09,U+8f14-8f15,U+8f1b,U+8f2a,U+8f38,U+8fa8,U+8ff4,U+9006,U+900f,U+901a,U+9047,U+904b,U+904e,U+9053,U+9060,U+906e,U+9078,U+908a,U+90a3,U+914d,U+91dd,U+93c8,U+9418,U+964d,U+9650,U+9663-9664,U+9677,U+9694,U+96a8,U+96c5-96c6,U+96dc,U+96e2,U+96f6,U+9707,U+9748,U+975e,U+9801-9802,U+9805,U+9808,U+9810,U+9818,U+9846,U+986f,U+9aa8,U+9ad4,U+9ad8,U+ff01,U+ff1b,U+ff1f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-06f1a01720.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-3d3e7517ed.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=64635539">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=f3ed7c1b">
+<script src="/higumalu-note/js/covers.js?v=1a0cf02d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=2547b7ea">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=59c58b51">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=fdefccfe" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=7fbfd85a"></script>
+<script src="/higumalu-note/js/daynight.js?v=e95ac71b"></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
-<body class="loading">
-    <span id="config-title" data-root="/higumalu-note/" style="display:none">Higuma&#39;s Note</span>
-    <div id="loader"></div>
-    <div id="single">
-    <div id="top" style="display: block;">
-    <div class="bar" style="width: 0;"></div>
-    <a class="iconfont icon-home image-icon" href="javascript:;" data-url="https://higumalu.com/higumalu-note"></a>
-    <h3 class="subtitle">UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</h3>
-    <div class="social">
-        <div>
-            <div class="share">
-                <a title="獲取QRcode" class="iconfont icon-scan" href="javascript:;"></a>
-            </div>
-            <div id="qr"></div>
-        </div>
-    </div>
-    <div class="scrollbar"></div>
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/#search">搜尋</a>
+</nav>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">UCLA</span> <span class="run">開源</span> <span class="run">OpenVLHarness</span> <span class="run">深度解析</span></span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/?topic=papers#topics">論文與模型</a><time datetime="2026-10-22">2026.10.22</time><span>閱讀約 12 分鐘</span></p>
 </div>
+</div>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
+</header>
 
-    <div class="section">
-        <div class="article">
-    <div class='main'>
-        <h1 class="title">UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</h1>
-        <div class="stuff">
-            <span>十月 22, 2026</span>
-            
-  <ul class="post-tags-list" itemprop="keywords"><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/Agent/" rel="tag">Agent</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/MLLM/" rel="tag">MLLM</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/OpenVLHarness/" rel="tag">OpenVLHarness</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/UCLA/" rel="tag">UCLA</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/" rel="tag">具身智能</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/%E5%A4%9A%E6%A8%A1%E6%85%8B/" rel="tag">多模態</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/%E8%A6%96%E8%A6%BA%E6%8E%A8%E7%90%86/" rel="tag">視覺推理</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/%E8%AB%96%E6%96%87%E8%A7%A3%E8%AE%80/" rel="tag">論文解讀</a></li></ul>
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%E5%89%8D%E8%A8%80%EF%BC%9A%E7%95%B6%E6%88%91%E5%80%91%E6%8A%8A%E3%80%8C%E6%80%9D%E8%80%83%E7%AE%97%E5%8A%9B%E3%80%8D%E7%84%A1%E6%AD%A2%E5%A2%83%E5%A0%86%E7%B5%A6%E8%A6%96%E8%A6%BA%E6%A8%A1%E5%9E%8B%EF%BC%8C%E6%9C%83%E7%99%BC%E7%94%9F%E4%BB%80%E9%BA%BC%EF%BC%9F">前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？</a></li><li><a href="#%E4%B8%80%E3%80%81%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%A7%8B%EF%BC%9AOpenVLHarness-%E7%9A%84%E4%B8%89%E5%A4%A7%E6%94%AF%E6%9F%B1">一、核心架構：OpenVLHarness 的三大支柱</a><ol><li><a href="#1-%E8%83%BD%E5%8A%9B%E5%B1%A4%EF%BC%88Capability-Layer%EF%BC%89%E8%88%87-9-%E5%A4%A7%E7%95%B0%E8%B3%AA%E6%84%9F%E7%9F%A5%E5%B7%A5%E5%85%B7">1. 能力層（Capability Layer）與 9 大異質感知工具</a></li><li><a href="#2-%E6%8C%81%E4%B9%85%E5%8C%96%E5%A4%9A%E6%A8%A1%E6%85%8B%E8%A8%98%E6%86%B6%EF%BC%88Persistent-Multimodal-Memory%EF%BC%89">2. 持久化多模態記憶（Persistent Multimodal Memory）</a></li><li><a href="#3-%E8%A6%96%E8%A6%BA%E7%A9%BA%E9%96%93%E4%BB%A3%E7%A2%BC%E5%8C%96%E6%8E%A8%E7%90%86%EF%BC%88Coding-in-Visual-Space%EF%BC%89">3. 視覺空間代碼化推理（Coding in Visual Space）</a></li></ol></li><li><a href="#%E4%BA%8C%E3%80%81%E5%AF%A6%E8%AD%89%E6%88%90%E6%9E%9C%EF%BC%9A%E5%85%8D%E5%BE%AE%E8%AA%BF%E5%B8%B6%E4%BE%86%E5%85%A8%E9%9D%A2%E6%8F%90%E5%8D%87%EF%BC%8C%E6%93%8A%E6%BD%B0%E7%9B%B2%E7%9B%AE%E6%93%B4%E5%B1%95%E6%8E%A8%E7%90%86">二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</a><ol><li><a href="#1-%E5%85%A8%E6%A8%A1%E5%9E%8B%E5%9F%BA%E6%BA%96%E8%A9%95%E6%B8%AC%E6%8F%90%E5%8D%87%EF%BC%8822-Benchmark-%E5%B9%B3%E5%9D%87%E5%88%86%EF%BC%89">1. 全模型基準評測提升（22 Benchmark 平均分）</a></li><li><a href="#2-%E9%97%9C%E9%8D%B5%E5%B0%8D%E6%AF%94%EF%BC%9A%E5%B7%A5%E5%85%B7%E5%A2%9E%E5%BC%B7-vs-%E7%9B%B2%E7%9B%AE%E5%A0%86%E7%96%8A%E6%80%9D%E8%80%83%E9%A0%90%E7%AE%97%EF%BC%88Thinking-Tokens%EF%BC%89">2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</a></li></ol></li><li><a href="#%E4%B8%89%E3%80%81%E6%9E%B6%E6%A7%8B%E9%83%A8%E7%BD%B2%E8%88%87%E5%B7%A5%E7%A8%8B%E5%AF%A6%E8%B8%90%E7%B4%B0%E7%AF%80">三、架構部署與工程實踐細節</a><ol><li><a href="#1-%E6%A0%B8%E5%BF%83%E7%B5%84%E4%BB%B6%E5%88%87%E5%88%86">1. 核心組件切分</a></li></ol></li><li><a href="#%E5%9B%9B%E3%80%81%E5%80%8B%E4%BA%BA%E6%80%9D%E8%80%83%E8%88%87%E7%B8%BD%E7%B5%90%EF%BC%9A%E5%B0%8D-Agent-%E6%BC%94%E9%80%B2%E7%9A%84%E5%95%9F%E7%99%BC">四、個人思考與總結：對 Agent 演進的啟發</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
 
-
-        </div>
-        <div class="content markdown">
-            <blockquote>
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/Agent/">Agent</a></li><li><a href="/higumalu-note/tags/OpenVLHarness/">OpenVLHarness</a></li><li><a href="/higumalu-note/tags/UCLA/">UCLA</a></li><li><a href="/higumalu-note/tags/%E5%A4%9A%E6%A8%A1%E6%85%8B/">多模態</a></li><li><a href="/higumalu-note/tags/MLLM/">MLLM</a></li><li><a href="/higumalu-note/tags/%E8%A6%96%E8%A6%BA%E6%8E%A8%E7%90%86/">視覺推理</a></li><li><a href="/higumalu-note/tags/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/">具身智能</a></li><li><a href="/higumalu-note/tags/%E8%AB%96%E6%96%87%E8%A7%A3%E8%AE%80/">論文解讀</a></li></ul>
+<div class="prose">
+<blockquote>
 <p><strong>論文標題</strong>：OpenVLHarness: Real World Visual Agentic Tool-Use with Multimodal Memory<br><strong>作者</strong>：Yu Zhou, Cheng-Fu Yang, Rui Sun, Di Wu, Sibo Peng, Mingyang Zhang, Zhen Yang, Ruiyi Zhang, Nanyun Peng, Zhe Gan, Kai-Wei Chang<br><strong>機構</strong>：UCLA NLP 等研究團隊<br><strong>發布日期</strong>：2026 年 10 月<br><strong>論文連結</strong>：<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2610.26860">arXiv:2610.26860</a><br><strong>開源專案</strong>：<a target="_blank" rel="noopener" href="https://github.com/uclanlp/OpenVLHarness">GitHub - uclanlp/OpenVLHarness</a><br><strong>專案首頁</strong>：<a target="_blank" rel="noopener" href="https://openvlharness.github.io/">openvlharness.github.io</a><br><strong>線上體驗與資料集</strong>：<a target="_blank" rel="noopener" href="https://huggingface.co/spaces/uclanlp/OpenVLHarness">Hugging Face Space</a> / <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/uclanlp/OpenVLHarness-Evaluation-Datasets">Evaluation Datasets</a></p>
 </blockquote>
 <hr>
-<h2 id="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？"><a href="#前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？" class="headerlink" title="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？"></a>前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？</h2><p>在大型語言模型（LLM）的世界中，自從具備長鏈條反思（Test-Time Compute / Reasoning Effort）的推測架構問世以來，「遇事不決開 High Thinking」似乎成了通用解法。</p>
+<h2 id="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？">前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？</h2><p>在大型語言模型（LLM）的世界中，自從具備長鏈條反思（Test-Time Compute / Reasoning Effort）的推測架構問世以來，「遇事不決開 High Thinking」似乎成了通用解法。</p>
 <p>然而，當這套思路直接搬到<strong>多模態視覺推理（Multimodal Visual Reasoning）</strong>時，現實卻給了我們一記警鐘。</p>
 <p>在現實真實世界的視覺任務中：</p>
 <ul>
@@ -72,9 +101,9 @@
 </blockquote>
 <p>為此，他們開源了 <strong>OpenVLHarness</strong>——一個<strong>完全免微調（Training-free）</strong>、即插即用、賦予任何 MLLM 具備多模態記憶與代碼化空間推理能力的強大視覺 Agent 框架。</p>
 <hr>
-<h2 id="一、核心架構：OpenVLHarness-的三大支柱"><a href="#一、核心架構：OpenVLHarness-的三大支柱" class="headerlink" title="一、核心架構：OpenVLHarness 的三大支柱"></a>一、核心架構：OpenVLHarness 的三大支柱</h2><p>OpenVLHarness 的核心理念，是將多模態大模型從一個「被動的看圖說話者」，轉變為一個<strong>能夠在視覺空間中思考、量測、求證與編程的「視覺偵探」</strong>。</p>
+<h2 id="一、核心架構：OpenVLHarness-的三大支柱">一、核心架構：OpenVLHarness 的三大支柱</h2><p>OpenVLHarness 的核心理念，是將多模態大模型從一個「被動的看圖說話者」，轉變為一個<strong>能夠在視覺空間中思考、量測、求證與編程的「視覺偵探」</strong>。</p>
 <p>架構主要由三大核心層次構成：</p>
-<h3 id="1-能力層（Capability-Layer）與-9-大異質感知工具"><a href="#1-能力層（Capability-Layer）與-9-大異質感知工具" class="headerlink" title="1. 能力層（Capability Layer）與 9 大異質感知工具"></a>1. 能力層（Capability Layer）與 9 大異質感知工具</h3><p>OpenVLHarness 整合了當前開源界與業界頂尖的感知模組，並透過任務級（Task-level）介面將其輸出轉換成 MLLM「讀得懂、用得上」的結構化證據（Rendered Evidence、標註疊加圖、精簡數值）：</p>
+<h3 id="1-能力層（Capability-Layer）與-9-大異質感知工具">1. 能力層（Capability Layer）與 9 大異質感知工具</h3><p>OpenVLHarness 整合了當前開源界與業界頂尖的感知模組，並透過任務級（Task-level）介面將其輸出轉換成 MLLM「讀得懂、用得上」的結構化證據（Rendered Evidence、標註疊加圖、精簡數值）：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -137,7 +166,7 @@
 <p><strong>亮點設計：解耦輔助模型（Auxiliary Model）</strong><br>所有搜尋工具的文字摘要、以圖搜圖比對與網頁萃取，預設一律交由輕量級的 <strong>Qwen3-VL-8B-Instruct</strong> 獨立並行處理。這使得昂貴的主推理模型（如 GPT-6 Astra 或 32B/235B 大模型）不會被繁瑣的網頁爬蟲雜訊污染上下文，大幅節省 Token 並提升吞吐量。</p>
 </blockquote>
 <hr>
-<h3 id="2-持久化多模態記憶（Persistent-Multimodal-Memory）"><a href="#2-持久化多模態記憶（Persistent-Multimodal-Memory）" class="headerlink" title="2. 持久化多模態記憶（Persistent Multimodal Memory）"></a>2. 持久化多模態記憶（Persistent Multimodal Memory）</h3><p>過去的許多視覺工具系統最大的硬傷就是「<strong>無狀態（Stateless）</strong>」——工具調用完，模型看了一眼圖片輸出，下一步就把原始數值扔了；或是工具生成的圖片無法在後續幾輪繼續引用。</p>
+<h3 id="2-持久化多模態記憶（Persistent-Multimodal-Memory）">2. 持久化多模態記憶（Persistent Multimodal Memory）</h3><p>過去的許多視覺工具系統最大的硬傷就是「<strong>無狀態（Stateless）</strong>」——工具調用完，模型看了一眼圖片輸出，下一步就把原始數值扔了；或是工具生成的圖片無法在後續幾輪繼續引用。</p>
 <p>OpenVLHarness 設計了嚴謹的<strong>跨步驟多模態記憶庫</strong>：</p>
 <ul>
 <li><strong>全域唯一控制代碼（Handles）</strong>：<ul>
@@ -156,7 +185,7 @@
 </li>
 </ul>
 <hr>
-<h3 id="3-視覺空間代碼化推理（Coding-in-Visual-Space）"><a href="#3-視覺空間代碼化推理（Coding-in-Visual-Space）" class="headerlink" title="3. 視覺空間代碼化推理（Coding in Visual Space）"></a>3. 視覺空間代碼化推理（Coding in Visual Space）</h3><p>這也是 OpenVLHarness 最具啟發性的設計。傳統視覺模型被問到「這兩張椅子誰更高？中間隔了幾公尺？」時，往往只能依賴神經網路的直覺估計。</p>
+<h3 id="3-視覺空間代碼化推理（Coding-in-Visual-Space）">3. 視覺空間代碼化推理（Coding in Visual Space）</h3><p>這也是 OpenVLHarness 最具啟發性的設計。傳統視覺模型被問到「這兩張椅子誰更高？中間隔了幾公尺？」時，往往只能依賴神經網路的直覺估計。</p>
 <p>但在 OpenVLHarness 裡，模型可以選擇<strong>調用 Python Coding Agent</strong>：</p>
 <ol>
 <li>先調用 <code>Visual Grounding</code> 取得兩張椅子的 Bounding Box 與 Mask。</li>
@@ -166,8 +195,8 @@
 </ol>
 <p>這種「<strong>感知工具獲取度量原始資料 ➔ 代碼代理解析幾何數學 ➔ MLLM 作出審判</strong>」的閉環，徹底突破了神經網絡不擅長精確浮點數值計算的先天缺陷。</p>
 <hr>
-<h2 id="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理"><a href="#二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理" class="headerlink" title="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理"></a>二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</h2><p>論文在涵蓋 <strong>物體計數與定位（Counting &amp; Grounding）</strong>、<strong>多模態搜尋（Multimodal Search）</strong>、<strong>通用 VQA 與防幻覺（General VQA &amp; Hallucination）</strong>、<strong>空間理解（Spatial Understanding）</strong> 等 22 個權威 Benchmark 上，對 7 種開源與閉源頂級骨幹模型進行了全面評測：</p>
-<h3 id="1-全模型基準評測提升（22-Benchmark-平均分）"><a href="#1-全模型基準評測提升（22-Benchmark-平均分）" class="headerlink" title="1. 全模型基準評測提升（22 Benchmark 平均分）"></a>1. 全模型基準評測提升（22 Benchmark 平均分）</h3><div class="table-container">
+<h2 id="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理">二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</h2><p>論文在涵蓋 <strong>物體計數與定位（Counting &amp; Grounding）</strong>、<strong>多模態搜尋（Multimodal Search）</strong>、<strong>通用 VQA 與防幻覺（General VQA &amp; Hallucination）</strong>、<strong>空間理解（Spatial Understanding）</strong> 等 22 個權威 Benchmark 上，對 7 種開源與閉源頂級骨幹模型進行了全面評測：</p>
+<h3 id="1-全模型基準評測提升（22-Benchmark-平均分）">1. 全模型基準評測提升（22 Benchmark 平均分）</h3><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -225,7 +254,7 @@
 </div>
 <p>所有模型<strong>在不經過任何監督微調（SFT）或強化學習（RL）的情況下，全線提升約 10~12.6 個百分點</strong>！特別是 8B/32B 開源端側模型，裝載 Harness 之後甚至能直接超越許多原本未掛工具的閉源大模型。</p>
 <hr>
-<h3 id="2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）"><a href="#2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）" class="headerlink" title="2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）"></a>2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</h3><p>論文中一組極具震撼力的對比數據：<strong>GPT-6 Luna 在不同推理算力下的性價比測試</strong>：</p>
+<h3 id="2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）">2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</h3><p>論文中一組極具震撼力的對比數據：<strong>GPT-6 Luna 在不同推理算力下的性價比測試</strong>：</p>
 <ul>
 <li><strong>GPT-6 Luna (Max Effort)</strong>：耗費最大思考 Token 預算，得分依舊在 48 分上下。</li>
 <li><strong>Visual Sketchpad / Codex (Max Effort)</strong>：傳統視覺草稿/代碼基線，約 48~49 分。</li>
@@ -239,8 +268,8 @@
 <p><strong>核心啟示</strong>：在多模態領域，<strong>「高質量的外部感知證據 + 結構化代碼驗證」的智慧槓桿，遠遠高於「在漆黑的房間裡自我冥想（純內部推理）」</strong>。</p>
 </blockquote>
 <hr>
-<h2 id="三、架構部署與工程實踐細節"><a href="#三、架構部署與工程實踐細節" class="headerlink" title="三、架構部署與工程實踐細節"></a>三、架構部署與工程實踐細節</h2><p>OpenVLHarness 的代碼架構非常清晰模組化，採用了生產級微服務解耦：</p>
-<h3 id="1-核心組件切分"><a href="#1-核心組件切分" class="headerlink" title="1. 核心組件切分"></a>1. 核心組件切分</h3><ol>
+<h2 id="三、架構部署與工程實踐細節">三、架構部署與工程實踐細節</h2><p>OpenVLHarness 的代碼架構非常清晰模組化，採用了生產級微服務解耦：</p>
+<h3 id="1-核心組件切分">1. 核心組件切分</h3><ol>
 <li><strong>Tool Router (<code>openvlharness.services.server</code>)</strong>：<ul>
 <li>統一對外提供 HTTP 端口（預設 <code>8101</code>），路由管理所有工具請求。</li>
 <li>具備自動重試（Exponential Backoff）、超時降級、工具呼叫健康檢查機制。</li>
@@ -260,107 +289,35 @@
 </li>
 </ol>
 <hr>
-<h2 id="四、個人思考與總結：對-Agent-演進的啟發"><a href="#四、個人思考與總結：對-Agent-演進的啟發" class="headerlink" title="四、個人思考與總結：對 Agent 演進的啟發"></a>四、個人思考與總結：對 Agent 演進的啟發</h2><p>精讀完 OpenVLHarness 的架構與代碼實現後，我認為這項研究對未來具身智能（Embodied AI）與多模態編程 Agent（如 Hermes、自主視覺工作流）帶來了三個極有價值的方向指引：</p>
+<h2 id="四、個人思考與總結：對-Agent-演進的啟發">四、個人思考與總結：對 Agent 演進的啟發</h2><p>精讀完 OpenVLHarness 的架構與代碼實現後，我認為這項研究對未來具身智能（Embodied AI）與多模態編程 Agent（如 Hermes、自主視覺工作流）帶來了三個極有價值的方向指引：</p>
 <ol>
 <li><strong>記憶體不能只有文字，必須有「多模態句柄（Handles）」</strong>：<br>傳統 LLM Agent 的記憶往往是一堆對話歷程字串或 Markdown。但視覺任務的本質是空間與矩陣，Agent 框架必須具備管理原生 Float32 矩陣、3D 姿態、圖像多版本的狀態機能力。</li>
 <li><strong>不要指望多模態模型做精確幾何算術，讓 Python 來</strong>：<br>MLLM 的長處是「語意理解」與「意圖編排」，短處是「像素級座標運算與空間度量」。將幾何計算交給 Python 腳本（NumPy/SciPy），讓模型只當指揮官，是當前最優的工程解。</li>
 <li><strong>免微調工具鏈架構具備極高的實用生命力</strong>：<br>微調一個 70B+ 的多模態模型成本高昂且容易破壞通用泛化力；OpenVLHarness 用優雅的 API 協定與證據渲染（Evidence Rendering），證明了不用動底層權重，就能榨出模型巨大的未開拓潛能。</li>
 </ol>
 <p>這是一篇理論紮實、工程落地性極強的開源力作，非常推薦關注多模態、視覺推理與 Agent 系統的開發者深入研讀！</p>
-
-        </div>
-        
-    <div id='gitalk-container' class="comment link"
-		data-enable='false'
-        data-ae='true'
-        data-ci=''
-        data-cs=''
-        data-r=''
-        data-o=''
-        data-a=''
-        data-d='false'
-    >查看留言</div>
-
-
-    </div>
-    
-        <div class='side'>
-			<ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80%EF%BC%9A%E7%95%B6%E6%88%91%E5%80%91%E6%8A%8A%E3%80%8C%E6%80%9D%E8%80%83%E7%AE%97%E5%8A%9B%E3%80%8D%E7%84%A1%E6%AD%A2%E5%A2%83%E5%A0%86%E7%B5%A6%E8%A6%96%E8%A6%BA%E6%A8%A1%E5%9E%8B%EF%BC%8C%E6%9C%83%E7%99%BC%E7%94%9F%E4%BB%80%E9%BA%BC%EF%BC%9F"><span class="toc-number">1.</span> <span class="toc-text">前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%A7%8B%EF%BC%9AOpenVLHarness-%E7%9A%84%E4%B8%89%E5%A4%A7%E6%94%AF%E6%9F%B1"><span class="toc-number">2.</span> <span class="toc-text">一、核心架構：OpenVLHarness 的三大支柱</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%83%BD%E5%8A%9B%E5%B1%A4%EF%BC%88Capability-Layer%EF%BC%89%E8%88%87-9-%E5%A4%A7%E7%95%B0%E8%B3%AA%E6%84%9F%E7%9F%A5%E5%B7%A5%E5%85%B7"><span class="toc-number">2.1.</span> <span class="toc-text">1. 能力層（Capability Layer）與 9 大異質感知工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%8C%81%E4%B9%85%E5%8C%96%E5%A4%9A%E6%A8%A1%E6%85%8B%E8%A8%98%E6%86%B6%EF%BC%88Persistent-Multimodal-Memory%EF%BC%89"><span class="toc-number">2.2.</span> <span class="toc-text">2. 持久化多模態記憶（Persistent Multimodal Memory）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%A6%96%E8%A6%BA%E7%A9%BA%E9%96%93%E4%BB%A3%E7%A2%BC%E5%8C%96%E6%8E%A8%E7%90%86%EF%BC%88Coding-in-Visual-Space%EF%BC%89"><span class="toc-number">2.3.</span> <span class="toc-text">3. 視覺空間代碼化推理（Coding in Visual Space）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%AF%A6%E8%AD%89%E6%88%90%E6%9E%9C%EF%BC%9A%E5%85%8D%E5%BE%AE%E8%AA%BF%E5%B8%B6%E4%BE%86%E5%85%A8%E9%9D%A2%E6%8F%90%E5%8D%87%EF%BC%8C%E6%93%8A%E6%BD%B0%E7%9B%B2%E7%9B%AE%E6%93%B4%E5%B1%95%E6%8E%A8%E7%90%86"><span class="toc-number">3.</span> <span class="toc-text">二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%85%A8%E6%A8%A1%E5%9E%8B%E5%9F%BA%E6%BA%96%E8%A9%95%E6%B8%AC%E6%8F%90%E5%8D%87%EF%BC%8822-Benchmark-%E5%B9%B3%E5%9D%87%E5%88%86%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">1. 全模型基準評測提升（22 Benchmark 平均分）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E9%97%9C%E9%8D%B5%E5%B0%8D%E6%AF%94%EF%BC%9A%E5%B7%A5%E5%85%B7%E5%A2%9E%E5%BC%B7-vs-%E7%9B%B2%E7%9B%AE%E5%A0%86%E7%96%8A%E6%80%9D%E8%80%83%E9%A0%90%E7%AE%97%EF%BC%88Thinking-Tokens%EF%BC%89"><span class="toc-number">3.2.</span> <span class="toc-text">2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%9E%B6%E6%A7%8B%E9%83%A8%E7%BD%B2%E8%88%87%E5%B7%A5%E7%A8%8B%E5%AF%A6%E8%B8%90%E7%B4%B0%E7%AF%80"><span class="toc-number">4.</span> <span class="toc-text">三、架構部署與工程實踐細節</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%A0%B8%E5%BF%83%E7%B5%84%E4%BB%B6%E5%88%87%E5%88%86"><span class="toc-number">4.1.</span> <span class="toc-text">1. 核心組件切分</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%80%8B%E4%BA%BA%E6%80%9D%E8%80%83%E8%88%87%E7%B8%BD%E7%B5%90%EF%BC%9A%E5%B0%8D-Agent-%E6%BC%94%E9%80%B2%E7%9A%84%E5%95%9F%E7%99%BC"><span class="toc-number">5.</span> <span class="toc-text">四、個人思考與總結：對 Agent 演進的啟發</span></a></li></ol>	
-        </div>
-    
 </div>
 
-
-    </div>
 </div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>接著讀</h2>
+<ol class="rows">
+<li class="row " data-art="06" data-spare="b-summer" data-t="papers" data-q="inkling 2 mini 架構與工程實作解析：looped moe、block attention residuals 與原生 nvfp4 訓練 moe inkling-2-mini thinking machines lab looped transformer attention residuals nvfp4 four over six dspark vllm sglang 論文與模型"><div class="words"><h3><a href="/higumalu-note/2026-11-24-inkling-2-mini-technical-deep-dive/"><span class="t-main">Inkling 2 Mini 架構與工程實作解析</span><span class="t-sep">：</span><span class="t-sub">Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-11-24">2026.11.24</time><span>39 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-06.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="welcome" data-spare="b-winter" data-t="papers" data-q="美團 longcat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（scaling embeddings outperforms scaling experts in language models） moe 美團 longcat n-gram embedding 稀疏架構 投機解碼 論文翻譯 論文與模型"><div class="words"><h3><a href="/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+</ol>
+<script>Covers.below()</script>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
 </body>
-
-
-<script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
-<script src="/higumalu-note/js/plugin.js"></script>
-<script src="/higumalu-note/js/typed.js"></script>
-<script src="/higumalu-note/js/quotes.js"></script>
-<script src="/higumalu-note/js/diaspora.js"></script>
-
-
-<link rel="stylesheet" href="/higumalu-note/photoswipe/photoswipe.css">
-<link rel="stylesheet" href="/higumalu-note/photoswipe/default-skin/default-skin.css">
-
-
-<script src="/higumalu-note/photoswipe/photoswipe.min.js"></script>
-<script src="/higumalu-note/photoswipe/photoswipe-ui-default.min.js"></script>
-
-
-<!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-            <div class="pswp__top-bar">
-                <!--  Controls are self-explanatory. Order can be changed. -->
-                <div class="pswp__counter"></div>
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                      <div class="pswp__preloader__cut">
-                        <div class="pswp__preloader__donut"></div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div> 
-            </div>
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
 </html>

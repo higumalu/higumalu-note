@@ -1,57 +1,87 @@
-
-<!DOCTYPE html>
-<html lang="zh-tw" class="loading">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>在Photoshop使用stable diffusion - Higuma&#39;s Note</title>
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="google" content="notranslate" />
-    <meta name="keywords" content="higumalu,"> 
-    <meta name="description" content="前言在整理部落格資料的時候發現封面的圖片需求量是有的，抓網上的圖解析度常會各種混亂甚至浮水印或版權等問題，所以最一開始的想法是用SD模型來生圖一來可以完美解決解析度問題，二來可以根據XP自行調整還是,"> 
-    <meta name="author" content="Higumalu"> 
-    <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma&#39;s Note" type="application/atom+xml"> 
-    <link rel="icon" href="/higumalu-note/img/favicon.png"> 
-    
-    
-<link rel="stylesheet" href="/higumalu-note/css/diaspora.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>在Photoshop使用stable diffusion | Higuma's Note</title>
+<meta name="description" content="在整理部落格資料的時候發現封面的圖片需求量是有的，抓網上的圖解析度常會各種混亂甚至浮水印或版權等問題，所以最一開始的想法是用SD模型來生圖一來可以完美解決解析度問題，二來可以根據XP自行調整還是比較香的，但是實際上穩定擴…">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2023/09/25/diary230925/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="在Photoshop使用stable diffusion">
+<meta property="og:description" content="在整理部落格資料的時候發現封面的圖片需求量是有的，抓網上的圖解析度常會各種混亂甚至浮水印或版權等問題，所以最一開始的想法是用SD模型來生圖一來可以完美解決解析度問題，二來可以根據XP自行調整還是比較香的，但是實際上穩定擴…">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/2023/09/25/diary230925/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-07.webp">
+<meta property="article:published_time" content="2023-09-25T05:40:02.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-a11ba46546.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-354e77d4d2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-8b0bc13faa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-12fa6b8848.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-a11ba46546.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-354e77d4d2.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-8b0bc13faa.woff2) format("woff2");unicode-range:U+786c,U+8166,U+8edf,U+96fb,U+9ad4}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-12fa6b8848.woff2) format("woff2");unicode-range:U+4e4e,U+4e5f,U+4e82,U+4e8b,U+4e9b,U+4ed6,U+4ee5,U+4efb,U+4f46,U+4f48,U+4f55,U+5019,U+504f,U+505a,U+5176-5177,U+51fa,U+5206,U+523a,U+524d,U+529f,U+5305,U+534a,U+5361,U+5370,U+537b,U+53bb,U+53c8,U+5403-5404,U+540c,U+5427,U+5473,U+54e1,U+554f,U+56de,U+56e0,U+57fa,U+5806,U+58fd,U+5916,U+5973,U+59cb,U+5b9a,U+5be9,U+5c01,U+5c0f,U+5c11,U+5c31,U+5c3b,U+5c40,U+5e38,U+5e7e,U+5f88,U+5f8c,U+5fc5,U+5feb,U+60c5,U+60f3,U+610f,U+611b,U+6163,U+6167,U+616e,U+6216,U+6240,U+6293,U+64da,U+6548,U+6563,U+6574,U+667a,U+6703,U+6709,U+6771,U+6839,U+6a23,U+6b0a,U+6b64,U+6bd4,U+6c34,U+6c42,U+6c60,U+6c7a,U+6cd5,U+6d41,U+6d6e,U+6d88,U+6df7,U+6eff,U+7136,U+71b1,U+7378,U+73fe,U+751a,U+767c,U+76e1,U+76ee,U+77ed,U+786c,U+7a2e,U+7a69,U+7b49,U+7d00,U+7d1a,U+7d30,U+7d66,U+8005,U+80fd,U+8166,U+8173,U+81ea,U+81f3,U+822c,U+843d,U+8457,U+85dd,U+8788,U+884c,U+885b,U+897f,U+89c0,U+8abf,U+8b70,U+8cb7,U+8cbb,U+8dd1,U+8ddf,U+8edf,U+8f03,U+8f09,U+904b,U+904e,U+9069,U+9084,U+90a3,U+90fd,U+914d,U+96d6,U+96fb,U+9700,U+975e,U+9760,U+9801,U+982d,U+9846,U+986f,U+98a8,U+9999,U+9ad4,U+9ad8}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-500dd4c9b3.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-c1a1797ddf.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=64635539">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=f3ed7c1b">
+<script src="/higumalu-note/js/covers.js?v=1a0cf02d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=2547b7ea">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=59c58b51">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=fdefccfe" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=7fbfd85a"></script>
+<script src="/higumalu-note/js/daynight.js?v=e95ac71b"></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
-<body class="loading">
-    <span id="config-title" data-root="/higumalu-note/" style="display:none">Higuma&#39;s Note</span>
-    <div id="loader"></div>
-    <div id="single">
-    <div id="top" style="display: block;">
-    <div class="bar" style="width: 0;"></div>
-    <a class="iconfont icon-home image-icon" href="javascript:;" data-url="https://higumalu.com/higumalu-note"></a>
-    <h3 class="subtitle">在Photoshop使用stable diffusion</h3>
-    <div class="social">
-        <div>
-            <div class="share">
-                <a title="獲取QRcode" class="iconfont icon-scan" href="javascript:;"></a>
-            </div>
-            <div id="qr"></div>
-        </div>
-    </div>
-    <div class="scrollbar"></div>
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/#search">搜尋</a>
+</nav>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">在 Photoshop</span> <span class="run">使用</span> <span class="run">stable diffusion</span></span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/#student">學生時期筆記</a><time datetime="2023-09-25">2023.09.25</time><span>閱讀約 2 分鐘</span></p>
 </div>
+</div>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
+</header>
 
-    <div class="section">
-        <div class="article">
-    <div class='main'>
-        <h1 class="title">在Photoshop使用stable diffusion</h1>
-        <div class="stuff">
-            <span>九月 25, 2023</span>
-            
-  <ul class="post-tags-list" itemprop="keywords"><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/other/" rel="tag">other</a></li><li class="post-tags-list-item"><a class="post-tags-list-link" href="/higumalu-note/tags/sd-model/" rel="tag">sd_model</a></li></ul>
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%E5%89%8D%E8%A8%80">前言</a></li><li><a href="#%E5%89%8D%E7%BD%AE">前置</a></li><li><a href="#Stable-Diffusion-Web-UI">Stable Diffusion Web UI</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
 
-
-        </div>
-        <div class="content markdown">
-            <h1 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h1><p>在整理部落格資料的時候發現封面的圖片需求量是有的，<br>抓網上的圖解析度常會各種混亂甚至浮水印或版權等問題，<br>所以最一開始的想法是用SD模型來生圖一來可以完美解決解析度問題，二來可以根據XP自行調整還是比較香的，<br>但是實際上穩定擴散卻不是那麼穩定inpainting功能或者img2img這類的常會生出一些過於前衛的藝術，<br>像是兩顆頭的美少女或者三腳獸這類超越人類審美的藝術。</p>
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/other/">other</a></li><li><a href="/higumalu-note/tags/sd-model/">sd_model</a></li></ul>
+<div class="prose">
+<h2 id="前言">前言</h2><p>在整理部落格資料的時候發現封面的圖片需求量是有的，<br>抓網上的圖解析度常會各種混亂甚至浮水印或版權等問題，<br>所以最一開始的想法是用SD模型來生圖一來可以完美解決解析度問題，二來可以根據XP自行調整還是比較香的，<br>但是實際上穩定擴散卻不是那麼穩定inpainting功能或者img2img這類的常會生出一些過於前衛的藝術，<br>像是兩顆頭的美少女或者三腳獸這類超越人類審美的藝術。</p>
 <p>後來在使用了幾次後發現SD雖然能給整體佈局很美的view但細部還是得靠工人智慧去細尻，<br>細尻的部分基於個人習慣我還是比較常用PS來做，設計工具還是比較全的。<br>一開始有考慮用Adobe Firefly去做，但風格上個人還是偏愛二刺螈，很快就又回到了SDwebui上了。</p>
 <p>這篇文章主要是面向繪圖愛好者<br>主要以<strong>安裝</strong>跟<strong>使用</strong>的觀點去紀錄 </p>
 <p>&nbsp;</p>
@@ -64,13 +94,13 @@
 <li><a target="_blank" rel="noopener" href="https://civitai.com/">SD model 下載</a></li>
 </ul>
 <hr>
-<h1 id="前置"><a href="#前置" class="headerlink" title="前置"></a>前置</h1><h3 id="硬體-電腦"><a href="#硬體-電腦" class="headerlink" title="硬體(電腦)"></a>硬體(電腦)</h3><p>任何AI的東西都是很吃計算的，顯卡越好意味著算圖更快。<br>目前主流用來跑的顯卡不外乎就是NVIDIA，其他能用但我都不推也不適合非開發人員。</p>
+<h2 id="前置">前置</h2><h4 id="硬體-電腦">硬體(電腦)</h4><p>任何AI的東西都是很吃計算的，顯卡越好意味著算圖更快。<br>目前主流用來跑的顯卡不外乎就是NVIDIA，其他能用但我都不推也不適合非開發人員。</p>
 <p>在硬體方面會建議用桌上型電腦來做這事情，原因同上不外乎就是散熱跟計算效能，筆電不推是因為會讓電池短壽。<br>以下是建議配置:</p>
 <ol>
 <li>在RAM(記憶體)的方面會建議盡量堆高實際上PS圖層一多的時候16GB就可能吃超過一半了在加上網頁跟SD的運作會接近滿載，因此在記憶體方面我會建議32GB以上。</li>
 <li>GPU(顯卡)則是需要考慮到VRAM的大小，VRAM會決定模型一次能計算多大的圖這部分在<a target="_blank" rel="noopener" href="https://www.nvidia.com/zh-tw/geforce/graphics-cards/40-series/">NVIDIA網頁</a>能看，一般消費級的顯卡以RTX3090跟RTX4090的VRAM為最大的(24GB)，在這類算圖的模型我會建議至少買VRAM 12GB以上的GPU</li>
 </ol>
-<h3 id="軟體"><a href="#軟體" class="headerlink" title="軟體"></a>軟體</h3><p>作業系統就windows吧 10或11 </p>
+<h4 id="軟體">軟體</h4><p>作業系統就windows吧 10或11 </p>
 <p>在軟體方面有兩個需要進行安裝跟下載</p>
 <ol>
 <li><p>Python (版本&gt;3.10)<br><a target="_blank" rel="noopener" href="https://www.python.org/downloads/">https://www.python.org/downloads/</a><br>3.11.5 x64 <a target="_blank" rel="noopener" href="https://www.python.org/ftp/python/3.11.5/python-3.11.5-amd64.exe">下載</a><br>3.10.0 x64 (跟本篇一樣的) <a target="_blank" rel="noopener" href="https://www.python.org/ftp/python/3.10.0/python-3.10.0-amd64.exe">下載</a></p>
@@ -82,100 +112,26 @@
 </ol>
 <p>其他一些非必要的軟體:<br>NVIDIA CUDA 跟 cudnn開發包 (開發者或有需要做finetune)</p>
 <hr>
-<h1 id="Stable-Diffusion-Web-UI"><a href="#Stable-Diffusion-Web-UI" class="headerlink" title="Stable Diffusion Web UI"></a>Stable Diffusion Web UI</h1>
-        </div>
-        
-    <div id='gitalk-container' class="comment link"
-		data-enable='false'
-        data-ae='true'
-        data-ci=''
-        data-cs=''
-        data-r=''
-        data-o=''
-        data-a=''
-        data-d='false'
-    >查看留言</div>
-
-
-    </div>
-    
-        <div class='side'>
-			<ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-number">1.</span> <span class="toc-text">前言</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%89%8D%E7%BD%AE"><span class="toc-number">2.</span> <span class="toc-text">前置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A1%AC%E9%AB%94-%E9%9B%BB%E8%85%A6"><span class="toc-number">2.0.1.</span> <span class="toc-text">硬體(電腦)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BB%9F%E9%AB%94"><span class="toc-number">2.0.2.</span> <span class="toc-text">軟體</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Stable-Diffusion-Web-UI"><span class="toc-number">3.</span> <span class="toc-text">Stable Diffusion Web UI</span></a></li></ol>	
-        </div>
-    
+<h2 id="Stable-Diffusion-Web-UI">Stable Diffusion Web UI</h2>
 </div>
 
-
-    </div>
 </div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>前後幾則</h2>
+<div class="log-list"><ol><li data-q="終於畢業了!! other 學生時期筆記"><a href="/higumalu-note/2023/09/03/diary230903/" rel="prev"><time datetime="2023-09-03">2023.09.03</time><span>終於畢業了!!</span></a></li></ol>
+<p class="all"><a href="/higumalu-note/#student">看全部學生時期筆記</a></p></div>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
 </body>
-
-
-<script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
-<script src="/higumalu-note/js/plugin.js"></script>
-<script src="/higumalu-note/js/typed.js"></script>
-<script src="/higumalu-note/js/quotes.js"></script>
-<script src="/higumalu-note/js/diaspora.js"></script>
-
-
-<link rel="stylesheet" href="/higumalu-note/photoswipe/photoswipe.css">
-<link rel="stylesheet" href="/higumalu-note/photoswipe/default-skin/default-skin.css">
-
-
-<script src="/higumalu-note/photoswipe/photoswipe.min.js"></script>
-<script src="/higumalu-note/photoswipe/photoswipe-ui-default.min.js"></script>
-
-
-<!-- Root element of PhotoSwipe. Must have class pswp. -->
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-    <!-- Background of PhotoSwipe. 
-         It's a separate element as animating opacity is faster than rgba(). -->
-    <div class="pswp__bg"></div>
-    <!-- Slides wrapper with overflow:hidden. -->
-    <div class="pswp__scroll-wrap">
-        <!-- Container that holds slides. 
-            PhotoSwipe keeps only 3 of them in the DOM to save memory.
-            Don't modify these 3 pswp__item elements, data is added later on. -->
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
-        <div class="pswp__ui pswp__ui--hidden">
-            <div class="pswp__top-bar">
-                <!--  Controls are self-explanatory. Order can be changed. -->
-                <div class="pswp__counter"></div>
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
-                <!-- element will get class pswp__preloader--active when preloader is running -->
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                      <div class="pswp__preloader__cut">
-                        <div class="pswp__preloader__donut"></div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div> 
-            </div>
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-
-
-
 </html>
