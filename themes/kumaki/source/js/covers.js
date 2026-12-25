@@ -27,6 +27,12 @@
      alt:'向日葵小徑上，戴草帽的大熊抬頭看著天上的積雲'},
     {id:'g-rain',by:'ai',fit:0.51,on:'#2a2450',f1:'247 247 255 / .25',f2:'224 228 252 / .25',f3:'212 202 244 / .22',veil:.1,bar:'240 240 253 / .66',btn:['#843a92','#ffffff'],accent:'#7f378d',tint:'#f7f0fa',
      alt:'雨天的繡球花巷，戴熊耳的短髮少女雙手撐著透明傘，靜靜看向這裡'},
+    {id:'g-spring',by:'ai',fit:0.34,px:'7vw',on:'#40182b',f1:'255 249 251 / .24',f2:'255 232 240 / .24',f3:'250 208 224 / .22',veil:.1,bar:'255 241 246 / .66',btn:['#a83560','#ffffff'],accent:'#a83560',tint:'#fcf0f4',
+     alt:'櫻花樹下的木廊邊，戴熊耳的短髮少女雙手捧著一杯熱茶，一隻大熊靠在她身後'},
+    {id:'g-sea',by:'ai',fit:0.39,px:'9vw',on:'#0c3341',f1:'247 254 255 / .25',f2:'222 246 249 / .25',f3:'188 230 238 / .22',veil:.1,bar:'238 250 252 / .66',btn:['#0a6470','#ffffff'],accent:'#0a6470',tint:'#e9f6f7',
+     alt:'海邊的白色棧橋上，戴熊耳的短髮少女迎風攏著頭髮望向海面，戴水手帽的小熊坐在繫船柱上'},
+    {id:'g-train',by:'ai',fit:0.352,on:'#1a2d3d',f1:'248 252 250 / .24',f2:'226 242 240 / .24',f3:'206 232 214 / .22',veil:.15,bar:'240 247 246 / .66',btn:['#c6de52','#1f2c08'],accent:'#3f6a14',tint:'#f1f7e7',
+     alt:'列車窗邊，戴熊耳的短髮少女托著臉望向窗外的稻田與河流，一隻小熊把鼻子貼在玻璃上'},
     {id:'welcome',by:'nina',fit:.3,on:'#1a2458',f1:'247 250 255 / .29',f2:'224 234 255 / .29',f3:'186 206 255 / .24',veil:.06,bar:'232 239 255 / .68',btn:['#2f3f9e','#ffffff'],accent:'#2f3f9e',tint:'#eef1fc',
      alt:'戴紫色巫師帽的銀髮少女在藍天裡飄浮，向畫面外伸出手'},
     {id:'02',by:'nina',fit:0.49,px:'7vw',on:'#33211a',f1:'255 249 241 / .22',f2:'255 233 214 / .24',f3:'246 206 178 / .22',veil:.06,bar:'255 243 231 / .66',btn:['#2b5a43','#ffffff'],accent:'#2b5a43',tint:'#edf3ee',
@@ -44,21 +50,25 @@
   ];
   var BY={nina:'Nina(Nena) 的插畫：',ai:'插圖：'}; // 圖片說明的開頭
   var KEY='higuma-cover',root=document.documentElement,keep=document.currentScript&&document.currentScript.hasAttribute('data-keep'),cur,kept=true,SPARE='06';
-  var deck=[];
-  function last(){try{return localStorage.getItem(KEY)}catch(e){return null}}
-  function save(id){try{localStorage.setItem(KEY,id);return true}catch(e){return false}}
+  // 選圖：記住看過的圖，最近的在前面。沒看過的先出場；全部看過以後，只從最久沒看到的三分之一裡抽，
+  // 所以同一張不會很快又出現，換頁、下次再來也一樣。以前只存一個代號，也讀得懂。
+  var gone=[]; // slides.js 拿了卻沒換上去的（圖載不到），這一頁先不再給
   function byId(id){return C.filter(function(c){return c.id===id})[0]}
-  function other(id){var p=C.filter(function(c){return c.id!==id});return p[Math.floor(Math.random()*p.length)]}
-  // 洗牌後一張一張出場，全部出現過才重新洗牌
-  function deal(){
-    if(!deck.length){
-      deck=C.filter(function(c){return c.id!==cur.id});
-      for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=deck[i];deck[i]=deck[j];deck[j]=t}
-    }
-    return deck.pop();
+  function read(){try{return (localStorage.getItem(KEY)||'').split(',').filter(byId)}catch(e){return []}}
+  var seen=read(); // 瀏覽器不能存資料時，至少這一頁裡記得
+  function save(id){
+    seen=[id].concat((kept?read():seen).filter(function(x){return x!==id}));
+    try{localStorage.setItem(KEY,seen.join(','));return true}catch(e){return false}
+  }
+  function other(){
+    function here(id){return gone.indexOf(id)<0}
+    var r=Math.random(),all=C.map(function(c){return c.id}),p=all.filter(function(id){return seen.indexOf(id)<0&&here(id)});
+    if(!p.length){p=seen.slice(Math.floor(C.length*2/3)).filter(here).reverse();r*=r} // 越久沒看到的，機會越大
+    if(!p.length){gone=[];p=all.filter(function(id){return id!==seen[0]})}
+    return byId(p[Math.floor(r*p.length)]);
   }
   function paint(c){
-    cur=c;root.setAttribute('data-cover',c.id);root.setAttribute('data-ink',c.on==='#ffffff'?'light':'dark');
+    cur=c;gone=gone.filter(function(id){return id!==c.id});root.setAttribute('data-cover',c.id);root.setAttribute('data-ink',c.on==='#ffffff'?'light':'dark');
     var s=root.style;
     ['px','fit','on','accent','tint'].forEach(function(k){s.setProperty('--'+k,c[k]||'0px')});
     ['f1','f2','f3','bar'].forEach(function(k){s.setProperty('--'+k,'rgb('+c[k]+')')});
@@ -86,12 +96,12 @@
   }
   var forced=(location.search.match(/[?&]cover=([\w-]+)/)||[])[1];
   // data-keep（文章頁）：沿用讀者剛才在首頁看到的那張，不重抽。
-  paint(byId(forced)||(keep&&(byId(last())||C[0]))||other(last()));
+  paint(byId(forced)||(keep&&(byId(seen[0])||C[0]))||other());
   window.Covers={
     mount:function(box){box.appendChild(picture(cur))},
     below:below,
     // 首頁輪播（slides.js）：next() 給下一張和它的 <picture>，show(c) 換上那張的顏色
-    next:function(){var c=deal();return {cover:c,picture:picture(c,true)}},
+    next:function(){var c=other();gone.push(c.id);return {cover:c,picture:picture(c,true)}},
     show:paint
   };
 })();

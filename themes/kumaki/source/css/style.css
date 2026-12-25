@@ -55,7 +55,7 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 .wedge{position:absolute;z-index:1;inset:0 auto 0 0;width:var(--foot)}
 .wedge>.film{right:auto;width:100vw;bottom:calc(var(--fh)*-1)}
 /* night paintings, white words: a soft shadow just where the lines of text are, so the film itself can stay thin */
-[data-ink=light] .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64% 31% at 32% 45%,var(--shade) 35%,transparent),radial-gradient(60% 17% at 32% 90%,var(--shade) 35%,transparent),radial-gradient(56% 13% at 22% 5%,var(--shade) 50%,transparent)}
+[data-ink=light] .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64% 31% at 32% 45%,var(--shade) 35%,transparent),radial-gradient(66% 17% at 32% 90%,var(--shade) 35%,transparent),radial-gradient(56% 13% at 22% 5%,var(--shade) 50%,transparent)}
 [data-ink=light] .hero.is-short .wedge::after{background:radial-gradient(64% 48% at 32% 48%,var(--shade) 35%,transparent),radial-gradient(48% 18% at 20% 9%,var(--shade) 35%,transparent)}
 [data-ink=light] .fold{background:radial-gradient(48% 90% at 18% 50%,var(--shade) 35%,transparent)}
 [data-ink=light] .colophon{background:linear-gradient(rgb(16 20 44/.66) 0 0),var(--wash) center/cover}
@@ -322,11 +322,13 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
   .act .meta{margin:0;column-gap:12px}.act .nb{column-gap:12px}
   .go{position:absolute;right:13px;top:1px;margin:0}
 }
-/* nearly square windows: the painting may get narrower than the window and melts into its own blur at the sides */
+/* nearly square windows: the painting may get narrower than the window and then melts into its own blur at the sides; as long as it is wider, --m moves that fade outside the picture */
 @media (min-width:560px) and (max-aspect-ratio:5/4){
-  .pic img,.is-short .pic img{--w:clamp(70vw,(100cqh - 124px + 20vw)/var(--fit),146vw);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+  .pic img,.is-short .pic img{--w:clamp(70vw,(100cqh - 124px + 20vw)/var(--fit),146vw);--m:min(0px,(100vw - var(--w))*99);-webkit-mask-image:linear-gradient(90deg,transparent var(--m),#000 calc(var(--m) + 9%),#000 calc(91% - var(--m)),transparent calc(100% - var(--m)));mask-image:linear-gradient(90deg,transparent var(--m),#000 calc(var(--m) + 9%),#000 calc(91% - var(--m)),transparent calc(100% - var(--m)))}
   [data-ink=light] .wedge{--shade:rgb(16 20 44/.43)}
 }
+/* squarer than an upright tablet: the headline lies over the middle of the painting, so a little more shade under white words */
+@media (min-width:560px) and (min-aspect-ratio:19/25) and (max-aspect-ratio:5/4){[data-ink=light] .wedge{--shade:rgb(16 20 44/.57)}}
 /* 4:3 windows: a slimmer film, and the painting moves over where a face would end up underneath */
 @media (min-width:560px) and (max-width:1200px) and (min-aspect-ratio:5/4) and (max-aspect-ratio:3/2){
   :root{--wt:356px}

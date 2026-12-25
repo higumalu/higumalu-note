@@ -18,7 +18,7 @@ const image = full_url_for(((v || k.lead) || {picture: {src: theme.logo}}).pictu
 const paint = is_home() ? '' : ' data-keep';
 -%>
 <!doctype html>
-<html lang="<%= /^zh-tw$/i.test(config.language) ? 'zh-Hant-TW' : config.language %>">
+<html lang="<%= /^zh-tw$/i.test(config.language) ? 'zh-Hant-TW' : config.language %>" data-ink="light"><%# covers.js sets data-ink; without JavaScript default_cover stays, and that one has white words %>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

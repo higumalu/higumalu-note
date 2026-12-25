@@ -18,10 +18,10 @@ html:root ::selection{background:color-mix(in oklab,var(--accent) 34%,var(--pape
 html:root .skip{background:var(--up);color:var(--ink)}
 
 /* ---- 畫：同一間房間，天黑之後。用正片疊底的濾片，臉附近留一點光；圖檔不動 ---- */
-html:root .pic{isolation:isolate}
+html:root .pic,html:root .is-sliding>picture{isolation:isolate}
 html:root .hero,html:root .pic,html:root .pic::before,html:root .colophon{background-color:var(--up)} /* 網路慢、畫還沒到時，先是一片深色，不會閃一下淺紫 */
 html:root .pic img{filter:saturate(.9)}
-html:root .pic::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;
+html:root .pic::after,html:root .is-sliding>picture::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;
   background:radial-gradient(ellipse 44% 60% at var(--n-at,72% 38%),var(--n-near,rgb(246 235 246)) 0,color-mix(in oklab,var(--n-near,rgb(246 235 246)) 62%,var(--n-far,rgb(136 140 205))) 45%,var(--n-far,rgb(136 140 205)) 100%)}
 html:root .film i,html:root .picbar::before{border-color:var(--edge)}
 html:root .hero .film i:nth-child(3){background-image:linear-gradient(196deg,rgb(196 210 255/.17) 0,rgb(196 210 255/.06) 34%,transparent 62%)} /* 最裡面那片玻璃上緣留一點光，不讓它變成一整塊純色 */
@@ -56,6 +56,8 @@ html:root .prose figure.highlight :is(.title,.attr){color:#f3b1d6}
 
 /* 手機：畫從 .pic 頂端開始，一路鋪到色片和下面的標題底下（.pic 只是色片上方的空位），夜色也要跟著鋪滿。
    條件和 style.css 的手機版一樣；高度就是 .pic::before 那片底色的高度。多出來的部分由 .hero 的 clip-path 裁掉 */
-@media (max-width:559px),(max-aspect-ratio:5/4){html:root .pic::after{inset:0 0 auto;height:max(130svh,1300px);background:radial-gradient(ellipse 82vw 74vw at var(--n-atm,38% 26%),var(--n-near,rgb(246 235 246)) 0,color-mix(in oklab,var(--n-near,rgb(246 235 246)) 62%,var(--n-far,rgb(136 140 205))) 50%,var(--n-far,rgb(136 140 205)) 100%) 0 0/100% 100svh no-repeat,var(--n-far,rgb(136 140 205))}}
+@media (max-width:559px),(max-aspect-ratio:5/4){html:root .pic::after,html:root .is-sliding>picture::after{inset:0 0 auto;height:max(130svh,1300px);background:radial-gradient(ellipse 82vw 74vw at var(--n-atm,38% 26%),var(--n-near,rgb(246 235 246)) 0,color-mix(in oklab,var(--n-near,rgb(246 235 246)) 62%,var(--n-far,rgb(136 140 205))) 50%,var(--n-far,rgb(136 140 205)) 100%) 0 0/100% 100svh no-repeat,var(--n-far,rgb(136 140 205))}}
 /* 手機：最上面那行小字（最新文章）緊貼著色片的邊，底下常是畫裡最亮的地方，只在它後面墊一點很柔的暗，色片本身保持通透 */
-@media (max-width:559px),(max-aspect-ratio:5/4){html:root .wedge{--shade:oklch(.2 .05 var(--nh)/.34)}html:root .hero .wedge::after,html:root[data-ink] .hero.is-short .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64vw 96px at 12vw 76px,var(--shade) 20%,transparent)}}
+@media (max-width:559px),(max-aspect-ratio:5/4){html:root .wedge{--shade:oklch(.2 .05 var(--nh)/.34)}html:root .hero .wedge::after,html:root[data-ink] .hero.is-short .wedge::after{content:"";position:absolute;inset:-24px 0 0;z-index:-1;pointer-events:none;background:radial-gradient(64vw 96px at 12vw 100px,var(--shade) 20%,transparent)}}
+/* 接近正方形的視窗（比直放平板寬）：標題壓在畫的正中間，沿著色片的邊再墊一層很淡的暗。直放平板和手機不變 */
+@media (min-width:560px) and (min-aspect-ratio:19/25) and (max-aspect-ratio:5/4){html:root .hero .wedge::after,html:root[data-ink] .hero.is-short .wedge::after{--more:oklch(.2 .05 var(--nh)/.26);background:radial-gradient(64vw 96px at 12vw 100px,var(--shade) 20%,transparent),linear-gradient(201.8deg,transparent calc(37.14vw + 22px),var(--more) calc(37.14vw + 80px))}}
