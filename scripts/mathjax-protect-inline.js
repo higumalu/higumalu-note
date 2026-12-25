@@ -18,8 +18,13 @@ hexo.extend.filter.register('before_post_render', function(data) {
   }
 
   // 1) Park fenced code / inline code so we don't touch $ inside them
+  //    (Hexo has already turned fenced code into highlighted HTML by now)
+  content = content.replace(/<hexoPostRenderCodeBlock>[\s\S]*?<\/hexoPostRenderCodeBlock>/g, save);
   content = content.replace(/```[\s\S]*?```/g, save);
-  content = content.replace(/`[^`\n]+`/g, save);
+  content = content.replace(/(`+)[^\n]*?[^`\n]\1(?!`)/g, function(token, ticks) {
+    // `$...$` is a formula for hexo-renderer-kramed. A space in front prevents that and is not shown.
+    return save(token[ticks.length] === '$' ? ticks + ' ' + token.slice(ticks.length) : token);
+  });
 
   // 2) Park existing display math $$...$$
   content = content.replace(/\$\$([\s\S]+?)\$\$/g, function(_, tex) {
@@ -29,17 +34,19 @@ hexo.extend.filter.register('before_post_render', function(data) {
   // 3) Promote remaining inline $...$ to $$...$$ for kramed
   content = content.replace(/\$((?:\\.|[^$\\])+?)\$/g, function(_, tex) {
     var trimmed = tex.trim();
-    // Skip pure digit currency leftovers / page numbers
-    if (/^\d[\d\s.,]*$/.test(trimmed)) {
+    // Skip pure digit currency leftovers / page numbers, and two $ with code between them
+    if (/^\d[\d\s.,]*$/.test(trimmed) || tex.includes('<!--HEXO_MATH_SLOT_')) {
       return '$' + tex + '$';
     }
     return '$$' + tex + '$$';
   });
 
-  // 4) Restore parked segments
-  content = content.replace(/<!--HEXO_MATH_SLOT_(\d+)-->/g, function(_, i) {
-    return slots[+i];
-  });
+  // 4) Restore parked segments, last one first: a later one can hold an earlier one
+  for (var i = slots.length - 1; i >= 0; i--) {
+    content = content.replace('<!--HEXO_MATH_SLOT_' + i + '-->', function() {
+      return slots[i];
+    });
+  }
 
   data.content = content;
   return data;

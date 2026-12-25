@@ -19,6 +19,14 @@ hexo.extend.filter.register('after_render:html', function(content) {
 
   // === Phase 2: Convert leftover $formula$ to <script type="math/tex"> ===
   if (content.includes('math/tex') || content.includes('$$')) {
+    // Park code: a $ in <pre> or <code> is never a formula. The page head too,
+    // because the description there can repeat code as plain text.
+    var parked = [];
+    content = content.replace(/<(head|pre|code)\b[\s\S]*?<\/\1>/g, function(block) {
+      parked.push(block);
+      return '<!--HEXO_CODE_SLOT-->';
+    });
+
     var result = '';
     var i = 0;
     var len = content.length;
@@ -29,7 +37,7 @@ hexo.extend.filter.register('after_render:html', function(content) {
         while (j < len) {
           if (content[j] === '$' && content[j - 1] !== '\\') {
             var inner = content.substring(i + 1, j);
-            if (inner.includes('$$') || inner.startsWith('$')) {
+            if (inner.includes('$$') || inner.startsWith('$') || inner.includes('<!--HEXO_CODE_SLOT-->')) {
               result += content[i];
               i++;
               break;
@@ -55,7 +63,9 @@ hexo.extend.filter.register('after_render:html', function(content) {
       result += content[i];
       i++;
     }
-    content = result;
+    content = result.replace(/<!--HEXO_CODE_SLOT-->/g, function() {
+      return parked.shift();
+    });
   }
 
   // === Phase 3: Inject MathJax 2 (compatible with script[type=math/tex]) ===
