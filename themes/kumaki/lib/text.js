@@ -14,8 +14,13 @@ const bare = s => s.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
 function description(post) {
   const cut = s => (s.length <= 120 ? s : (s.slice(0, 120).match(/^.{40,}[。！？]/) || [s.slice(0, 110) + '…'])[0]);
   if (post.description) return cut(plain(String(post.description)));
-  const paras = (post.content.match(/<p>[\s\S]*?<\/p>/g) || []).map(plain);
-  return cut(paras.find(t => t.length >= 24 && !/^\S{1,8}[：:]/.test(t)) || paras.find(t => t.length >= 24) || plain(post.content));
+  // Code is not a description. A line break between English words is a space. "…：" goes on with what it announces.
+  const text = post.content.replace(/<figure[\s\S]*?<\/figure>|<pre[\s\S]*?<\/pre>/g, '').replace(/(?<=[\x21-\x7e])\s*<br[^>]*>\s*(?=[\x21-\x7e])/g, ' ');
+  const blocks = (text.match(/<(p|li)>[\s\S]*?<\/\1>/g) || []).map(b => ({p: b.startsWith('<p>'), t: plain(b)})).filter(b => b.t), paras = blocks.filter(b => b.p);
+  const first = paras.find(b => b.t.length >= 24 && !/^\S{1,8}[：:]/.test(b.t)) || paras.find(b => b.t.length >= 24);
+  if (!first) return cut(paras.map(b => b.t).join(' ') || plain(text));
+  const next = blocks[blocks.indexOf(first) + 1];
+  return cut(first.t + (next && /[：:]$/.test(first.t) ? next.t : ''));
 }
 
 module.exports = {plain, bare, decode, description};

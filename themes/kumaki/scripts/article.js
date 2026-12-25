@@ -24,7 +24,10 @@ helper('runs', t => {
     else if (last >= 0 && out[last].length === 1) out[last] += ' ' + s;
     else out.push(s);
   }
-  return out.map(x => (x.length > 16 ? esc(x) : `<span class="run">${esc(x)}</span>`)).join(' ').replace(/ (?=<span class="run">（)/g, '');
+  // A long English title is wrapped word by word: beside the slope a bare word would be cut in the middle ("goo / gle").
+  const box = x => (x.length > 16 ? esc(x) : `<span class="run">${esc(x)}</span>`);
+  const words = x => x.replace(/(?<=[A-Za-z]) (\d[\d.]*) (?=[A-Za-z])/g, '\u00a0$1\u00a0').split(' ').map(box).join(' ');
+  return out.map(x => (x.length > 16 && /^[\u0020-\u024f]+$/.test(x) ? words(x) : box(x))).join(' ').replace(/ (?=<span class="run">（)/g, '');
 });
 
 // A number inside an English name does not start a line on its own: "Inkling 2 Mini" stays together.
@@ -86,6 +89,8 @@ helper('article', function(page, title) {
   const heads = [...html.matchAll(/<h([23]) id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>/g)]
     .map(m => ({level: +m[1], id: m[2], html: m[3].replace(/<\/?a\b[^>]*>|<img\b[^>]*>/g, '')}))
     .filter(h => h.id && plain(h.html)); // a picture right above "---" becomes a heading without words
+  // Headings only break between words (style.css: keep-all). Safari also needs to be told that a line may end before "（".
+  html = html.replace(/(<h([23])\b[^>]*>)([\s\S]*?)(<\/h\2>)/g, (m, start, l, inner, end) => start + inner.replace(/(?<=[^\s>])（(?![^<]*>)/g, '<wbr>（') + end);
   return {html: html.trim(), heads};
 });
 
