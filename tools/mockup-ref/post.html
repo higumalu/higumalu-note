@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練 | Higuma's Note</title>
+<meta name="description" content="Thinking Machines Lab（TML）於 2026 年 11 月 20 日釋出的 Inkling 2 Mini 是一個多模態（文字＋圖片）稀疏 MoE 迴圈 Transformer。">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="../assets/avatar.png">
+<link rel="stylesheet" href="style.css">
+<script src="covers.js" data-keep></script>
+</head>
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="home.html"><img src="../assets/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="home.html#posts">文章</a>
+<a href="home.html#topics">主題</a>
+<a href="#about">關於</a>
+<a href="home.html#search">搜尋</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:999px) and (max-aspect-ratio:4/5)" srcset="img/hero-g-winter-m.webp"><img src="img/hero-g-winter-d.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">Inkling 2 Mini</span> <span class="run">架構與工程實作解析</span></span><span class="t-sep">：</span><span class="t-sub">Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</span></h1>
+<p class="meta"><a class="topic" href="home.html?topic=papers#topics">論文與模型</a><time datetime="2026-11-24">2026.11.24</time><span>閱讀約 39 分鐘</span></p>
+</div>
+</div>
+<p class="picbar"><span class="credit">插圖：AI 繪製</span><script>Covers.credit()</script></p>
+</header>
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#概述：定位與核心架構取捨">概述：定位與核心架構取捨</a></li><li><a href="#一、架構規格、config-json-與參數拆解">一、架構規格、<code>config.json</code> 與參數拆解</a><ol><li><a href="#1-1-config-json-核心欄位驗證">1.1 <code>config.json</code> 核心欄位驗證</a></li><li><a href="#1-2-參數量拆解與存儲精度">1.2 參數量拆解與存儲精度</a></li><li><a href="#1-3-原生解析度-ViT-管線與-Tokenizer-協議">1.3 原生解析度 ViT 管線與 Tokenizer 協議</a></li></ol></li><li><a href="#二、Looped-Transformer：中間-12-層迴圈與-Rank-64-跨輪閘門">二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</a><ol><li><a href="#2-1-與-Huginn、Ouro-LoopLM-的結構對照">2.1 與 Huginn、Ouro / LoopLM 的結構對照</a></li><li><a href="#2-2-跨輪訊息與「初始全關」Rank-64-閘門">2.2 跨輪訊息與「初始全關」Rank-64 閘門</a></li><li><a href="#2-3-迴圈的能力邊界：增推理、不增知識容量">2.3 迴圈的能力邊界：增推理、不增知識容量</a></li></ol></li><li><a href="#四、單層前向資料流與-1M-上下文注意力設計">四、單層前向資料流與 1M 上下文注意力設計</a><ol><li><a href="#4-1-單層前向計算（依權重形狀與-NeMo-文件重建）">4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</a></li></ol></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="home.html?q=MoE#search">MoE</a></li><li><a href="home.html?q=Inkling-2-Mini#search">Inkling-2-Mini</a></li><li><a href="home.html?q=Thinking%20Machines%20Lab#search">Thinking Machines Lab</a></li><li><a href="home.html?q=Looped%20Transformer#search">Looped Transformer</a></li><li><a href="home.html?q=Attention%20Residuals#search">Attention Residuals</a></li><li><a href="home.html?q=NVFP4#search">NVFP4</a></li><li><a href="home.html?q=Four%20Over%20Six#search">Four Over Six</a></li><li><a href="home.html?q=DSpark#search">DSpark</a></li><li><a href="home.html?q=vLLM#search">vLLM</a></li><li><a href="home.html?q=SGLang#search">SGLang</a></li></ul>
+<div class="prose">
+<blockquote>
+<p><strong>模型名稱</strong>：Inkling 2 Mini（<code>model_type: &quot;inkling2_loop&quot;</code>）<br><strong>發布機構</strong>：Thinking Machines Lab (TML)<br><strong>發布日期</strong>：2026-11-20<br><strong>授權</strong>：Apache 2.0（另附 <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/model-acceptable-use-policy/">Acceptable Use Policy</a>）<br><strong>主要來源</strong>：<a target="_blank" rel="noopener" href="https://thinkingmachines.ai/news/inkling-2-mini/">TML 官方部落格</a> / <a target="_blank" rel="noopener" href="https://thinkingmachines.ai/model-card/inkling-2-mini/">TML 模型卡</a> / <a target="_blank" rel="noopener" href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">HF 倉庫與 config.json</a> / <a target="_blank" rel="noopener" href="https://www.goodfire.com/research/interpreting-inkling-2-mini/">Goodfire 可解釋性報告</a></p>
+</blockquote>
+<hr>
+<h2 id="概述：定位與核心架構取捨">概述：定位與核心架構取捨</h2><p>Thinking Machines Lab（TML）於 2026 年 11 月 20 日釋出的 <strong>Inkling 2 Mini</strong> 是一個多模態（文字＋圖片）稀疏 MoE 迴圈 Transformer。官方目前<strong>沒有發表正式技術論文</strong>，本文綜合 TML 部落格、模型卡、Hugging Face <code>config.json</code> 與 <code>safetensors</code> header 張量形狀、NVIDIA NeMo AutoModel <code>inkling2</code> 文件、vLLM/SGLang/Unsloth 部署文件以及 Goodfire 的可解釋性研究，還原其架構設計、數學形式與系統工程細節。</p>
+<p>從 VRAM 佔用與計算量的折衷來看，Inkling 2 Mini 將主權重體積壓在 <strong>18.2 GiB（19.5 GB）</strong>（另附 636 MB 的 <code>mtp.safetensors</code> drafter），使其可完整載入單張 32 GB VRAM GPU（如 RTX 5090）、NVIDIA DGX Spark 或 32 GB 以上統一記憶體的 Apple Silicon，並透過三個正交的工程手段拉高推理與長程代理能力：</p>
+<ol>
+<li><strong>以重複計算換取有效深度</strong>：24 層實體解碼層切為 Prelude（0–5）、Core（6–17）、Coda（18–23），中間 12 層共用權重執行 3 輪，每個 token 實際經過 48 次層運算，以 26.4B 總參數、3.4B 單輪活躍參數換取 5.4B 有效活躍計算量。</li>
+<li><strong>中期大規模剪枝＋蒸餾修復</strong>：預訓練從每層 384 專家（top-8、稀疏度 48）起步，中期依啟用頻率剪掉 2/3 僅留 128 專家，再以更大的內部 Inkling 模型蒸餾 1T tokens 修復。</li>
+<li><strong>訓練與部署數值一致的原生 NVFP4</strong>：第 0–19 層專家從預訓練到 RL 前向全程採用 NVFP4（激活值搭配 Four Over Six 自適應縮放），第 20–23 層維持 MXFP8，釋出權重即訓練精度，不需額外 PTQ 校準。</li>
+</ol>
+<span id="more"></span>
+<p>本文依序拆解：<code>config.json</code> 與張量形狀、Looped Transformer 與跨輪閘門、Block Attention Residuals、單層前向資料流與 1M KV Cache VRAM 估算、MoE 剪枝與 On-Policy 後訓練、NVFP4 + Four Over Six 低精度訓練、DSpark 推測解碼與框架實測，最後整理 Goodfire 可解釋性發現、評測對照與尚未公開的實作缺口。</p>
+<hr>
+<h2 id="一、架構規格、config-json-與參數拆解">一、架構規格、<code>config.json</code> 與參數拆解</h2><p><a href="../assets/inkling-2-mini/architecture.png"><img src="../assets/inkling-2-mini/architecture.png" alt="Inkling 2 Mini 架構：中間 12 層共用權重執行 3 輪"></a></p>
+<h3 id="1-1-config-json-核心欄位驗證">1.1 <code>config.json</code> 核心欄位驗證</h3><p>從 HF 倉庫的 <code>config.json</code>（<code>architectures: [&quot;Inkling2LoopForConditionalGeneration&quot;]</code>、<code>dtype: bfloat16</code>、<code>eos_token_id: 200006</code>）可直接驗證全部結構超參數：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th><code>text_config</code> / 子配置欄位與數值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>骨幹</strong></td>
+<td><code>num_hidden_layers=24</code>、<code>hidden_size=2304</code>、<code>model_max_length=1048576</code>（1M）</td>
+</tr>
+<tr>
+<td><strong>迴圈 (<code>loop_config</code>)</strong></td>
+<td><code>core_start=6</code>、<code>core_end=18</code>、<code>num_passes=3</code>、<code>gate_rank=64</code>、<code>is_varloop=false</code></td>
+</tr>
+<tr>
+<td><strong>詞表</strong></td>
+<td><code>unpadded_vocab_size=200058</code>、<code>vocab_size=201024</code>（embed 與 unembed 不共享權重）</td>
+</tr>
+<tr>
+<td><strong>注意力</strong></td>
+<td><code>num_attention_heads=24</code>、<code>num_key_value_heads=8</code>、<code>head_dim=128</code>、<code>q_bias=false</code>、<code>o_bias=false</code></td>
+</tr>
+<tr>
+<td><strong>滑動視窗與層型</strong></td>
+<td><code>sliding_window_size=1024</code>、<code>local_layer_ids=[0..4, 6..10, 12..16, 18..22]</code>（全域層為 5, 11, 17, 23）</td>
+</tr>
+<tr>
+<td><strong>相對位置與截斷</strong></td>
+<td><code>d_rel=16</code>、<code>rel_extent=1024</code>、<code>rel_l2_clip_threshold=8.0</code>、<code>qk_l2_clip_threshold=22.627...</code>（<script type="math/tex">=\sqrt{512}</script>）</td>
+</tr>
+<tr>
+<td><strong>長度縮放與 Norm</strong></td>
+<td><code>log_scaling_n_floor=8192</code>、<code>log_scaling_alpha=0.1</code>、<code>rms_norm_eps=1e-6</code>、<code>use_value_norm_no_gamma=true</code></td>
+</tr>
+<tr>
+<td><strong>短卷積與 AttnRes</strong></td>
+<td><code>sconv_kernel_size=4</code>、<code>n_layers_per_attn_res_block=6</code>、<code>attn_res_normalize_values=true</code></td>
+</tr>
+<tr>
+<td><strong>MoE</strong></td>
+<td><code>n_routed_experts=128</code>、<code>num_experts_per_tok=8</code>、<code>n_shared_experts=0</code>、<code>intermediate_size=1152</code>、<code>route_scale=8.0</code>、<code>use_gate_bias=true</code></td>
+</tr>
+<tr>
+<td><strong>Softcap</strong></td>
+<td><code>mlp_gate_softcap=4.0</code>、<code>mlp_up_softcap=25.0</code>、<code>final_logit_softcapping=30.0</code></td>
+</tr>
+<tr>
+<td><strong>視覺 (<code>vision_config</code>)</strong></td>
+<td><code>num_hidden_layers=23</code>、<code>hidden_size=1024</code>、<code>num_attention_heads=16</code>、<code>mlp_ratio=4.0</code>、<code>native_patch_size=20</code>、<code>temporal_patch_size=2</code>、<code>adapter_merge_size=2</code>、<code>projection_hidden_dim=4096</code>、<code>posemb_grid_size=32</code></td>
+</tr>
+<tr>
+<td><strong>Drafter (<code>mtp_config</code>)</strong></td>
+<td><code>num_hidden_layers=3</code>、<code>intermediate_size=9216</code>、<code>rope_theta=1e6</code>、<code>local_layer_ids=[0,2]</code>、<code>block_size=8</code>、<code>markov_rank=256</code>、<code>markov_head_type=&quot;rnn_hidden&quot;</code>、<code>target_layer_ids=[5,23,41,48]</code></td>
+</tr>
+<tr>
+<td><strong>量化 (<code>quantization_config</code>)</strong></td>
+<td><code>quant_method=&quot;modelopt&quot;</code>、<code>quant_algo=&quot;NVFP4&quot;</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="1-2-參數量拆解與存儲精度">1.2 參數量拆解與存儲精度</h3><p>依 <code>safetensors</code> header 張量形狀逐項加總，26.389B 總參數中有 <strong>92.7%</strong> 集中在 MoE 專家權重：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>模組</th>
+<th>參數量</th>
+<th>存儲精度與張量說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MoE 專家層</strong></td>
+<td>24.461B</td>
+<td>第 0–19 層 NVFP4（<code>U8</code> 封裝兩個 fp4＋FP8 E4M3 scale＋每專家 amax/outer scale）；第 20–23 層 MXFP8（<code>F8_E4M3</code>＋<code>E8M0</code> scale）</td>
+</tr>
+<tr>
+<td><strong>詞嵌入＋輸出層</strong></td>
+<td>0.926B</td>
+<td><code>[201024, 2304]</code> 各一份，BF16，不共享權重</td>
+</tr>
+<tr>
+<td><strong>注意力與短卷積</strong></td>
+<td>~0.654B</td>
+<td>BF16（含 <code>wq_du</code>, <code>wk_dv</code>, <code>wv_dv</code>, <code>wr_du</code>, <code>gate_attn</code>, <code>wo_ud</code>, <code>attn_sink_proj</code>, <code>sconv</code> 等）</td>
+</tr>
+<tr>
+<td><strong>視覺編碼器</strong></td>
+<td>0.318B</td>
+<td>23 層 ViT（backbone ~0.29B，與 Inkling 2 Small 292M Perception Encoder 契約一致）＋ Projector</td>
+</tr>
+<tr>
+<td><strong>Router 與 AttnRes</strong></td>
+<td>0.007B</td>
+<td><code>gate.weight</code> <code>[128, 2304]</code> BF16、<code>gate.bias</code> <code>[128]</code> F32、AttnRes 查詢向量 F32</td>
+</tr>
+<tr>
+<td><strong>合計</strong></td>
+<td><strong>26.389B</strong></td>
+<td>主權重檔 <strong>19.5 GB（18.2 GiB）</strong>；另附 <code>mtp.safetensors</code> 636 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>每多一輪 Core 迴圈涉及 12 層的（8/128 專家＋注意力）運算，約增加 <strong>1.09B</strong> 活躍參數，因此 1 / 3 / 5 輪對應的有效活躍參數分別為 <strong>3.4B / 5.4B / 7.4B</strong>（Artificial Analysis 另統計單文字 token 觸及的唯一權重為 3.1B）。</p>
+<h3 id="1-3-原生解析度-ViT-管線與-Tokenizer-協議">1.3 原生解析度 ViT 管線與 Tokenizer 協議</h3><ul>
+<li><strong>不強制縮放的視覺編碼</strong>：圖片不預先 resize（RGBA 先合成至棋盤格、padding 填 <code>-1</code>、mean/std 0.5、建議邊長 40–4,096 px），切為 <code>20×20</code> patch 並沿時間軸複製成 2 幀以兼容影片，經 patch embedding（<code>1200 → 1024</code>）與 <code>32×32</code> 可學絕對位置網格（插值）+ 2D RoPE 進入 23 層 ViT（16 頭、GELU MLP 4096、pre-LN、LayerScale、CLS）。輸出經 <code>2×2</code> 空間合併（<code>4096</code>）與無 bias Projector（<code>4096 → 4096 → 2304</code>），直接插入 <code>embed_norm</code> 之後且<strong>不再做正規化</strong>（NeMo 文件確認）。每 <strong>40×40 像素對應 1 個 token</strong>（token 數 <script type="math/tex">\approx \lceil H/40 \rceil \times \lceil W/40 \rceil</script>），每張圖在 ViT 內獨立做注意力，圖片間不混算。</li>
+<li><strong>Tokenizer 與推理強度協議</strong>：<code>PreTrainedTokenizerFast</code> + tiktoken 格式（<code>199999</code> 為 <code>&lt;|endoftext|&gt;</code>，推論為 <code>o200k</code> 系列），有效詞表 200,058，padding 至 201,024。<code>chat_template.jinja</code> 在首則非 system 訊息前插入 <code>Thinking effort level: X</code>（<code>none=0</code>, <code>minimal=0.1</code>, <code>low=0.2</code>, <code>medium=0.7</code>, <code>high=0.9</code> 預設, <code>xhigh/max=0.99</code>，或直接給 0–0.99 數值）。工具宣告走 <code>&lt;|message_system|&gt;tool_declare&lt;|content_xml|&gt;</code> + 排序緊湊 JSON，工具呼叫走 <code>&lt;|content_invoke_tool_json|&gt;</code>（args 必須為 dict），不接受音訊且只有 user/tool 訊息可含圖片。</li>
+</ul>
+<hr>
+<h2 id="二、Looped-Transformer：中間-12-層迴圈與-Rank-64-跨輪閘門">二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</h2><h3 id="2-1-與-Huginn、Ouro-LoopLM-的結構對照">2.1 與 Huginn、Ouro / LoopLM 的結構對照</h3><p>遞迴深度（Recurrent Depth）架構從 2018 年 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1807.03819">Universal Transformers</a> 演進至 2025–2026 年，主要形成三種實作範式：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>維度</th>
+<th><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.05171">Huginn</a> (2025)</th>
+<th><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.25741">Ouro / LoopLM</a> (2025–2026)</th>
+<th>Inkling 2 Mini (2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>層結構</strong></td>
+<td>Prelude 2 / Core 4 / Coda 2</td>
+<td>無 Prelude/Coda，整組 24 層重複</td>
+<td>Prelude 6 / Core 12 / Coda 6</td>
+</tr>
+<tr>
+<td><strong>跨輪注入</strong></td>
+<td>每步 <script type="math/tex">[s_{i-1}; e]</script> 串接→ adapter</td>
+<td>無 input injection</td>
+<td>每輪從 Prelude 輸出 <script type="math/tex">e</script> 出發＋上一輪訊息經 Rank-64 閘門</td>
+</tr>
+<tr>
+<td><strong>迴圈次數</strong></td>
+<td>訓練時 log-normal Poisson 抽樣（平均 32）</td>
+<td>最多 4 步，exit gate <script type="math/tex">\lambda_t</script> 決定退出</td>
+<td>固定 3 輪（研究版 <code>varloop</code> 為 1–5 輪）</td>
+</tr>
+<tr>
+<td><strong>殘差與正規化</strong></td>
+<td>Sandwich norm</td>
+<td>Sandwich RMSNorm</td>
+<td>Block Attention Residuals</td>
+</tr>
+<tr>
+<td><strong>反向傳播</strong></td>
+<td>僅對最後 8 步截斷</td>
+<td>全部展開</td>
+<td>未公開</td>
+</tr>
+<tr>
+<td><strong>KV Cache</strong></td>
+<td>可共享（<script type="math/tex">i \bmod k</script>）</td>
+<td>Decode 只存最後一步幾乎無損</td>
+<td>48 次訪問各有一份（SGLang 可選共用）</td>
+</tr>
+<tr>
+<td><strong>規模</strong></td>
+<td>3.5B Dense</td>
+<td>1.4B / 2.6B Dense</td>
+<td>26.4B MoE（5.4B 有效活躍）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>為何迴圈「中間 12 層」且固定 3 輪？</strong></p>
+<ul>
+<li><strong>中間層 vs 最後層</strong>：TML 消融實驗顯示，迴圈中間 12 層在 28 項評測中有 <strong>27 項</strong>優於迴圈最後 12 層。訓練至第 2,000 步時，非迴圈基線需要 <strong>1.51–1.91×</strong> 計算量才能追平中間迴圈的 loss（對最後層迴圈僅 1.24–1.36×）。在未剪枝對照中，非迴圈模型訓練算力雖少 7.5%，但在 512K-token 代理軌跡上需多耗費 <strong>140%</strong> 推論算力才能達到同等 loss。保留 6 層 Coda 讓模型在潛空間迴圈演算完後，有專屬層數將表徵映射回詞表空間。</li>
+<li><strong>固定 3 輪 vs 動態退出</strong>：Ouro 論文記錄其 DAPO/GRPO RL 階段未能超過 SFT，主因是逐 token 動態深度與 vLLM 固定執行圖不相容。Inkling 採用固定 3 輪，使 48 次層訪問可視為一般靜態計算圖，完整相容 RL 訓練管線、CUDA graph 與 prefix caching。</li>
+</ul>
+<h3 id="2-2-跨輪訊息與「初始全關」Rank-64-閘門">2.2 跨輪訊息與「初始全關」Rank-64 閘門</h3><p>跨輪機制僅在第 2、3 輪的 Core 層（第 6–17 層）啟用，每層針對 <script type="math/tex">s \in \{Q, K, V, \text{MoE}\}</script> 四個讀取點各配一組參數（權重 <code>middle_cycle_cross_pass_queries</code> 與 <code>middle_cycle_cross_pass_kv_queries</code>，各 <code>[24, 2304]</code>）。先以可學查詢 <script type="math/tex">u_s</script> 對上一輪區塊 2（第 6–11 層）與區塊 3（第 12–17 層）的輸出總和做加權讀取：</p>
+<script type="math/tex; mode=display">m_s = \sum_{j \in \{2,3\}} \beta_j \hat{v}_j^{(t-1)}, \qquad \beta_j = \mathrm{softmax}_j\!\left(\frac{u_s^\top \hat{v}_j^{(t-1)}}{\sqrt{d}}\right), \qquad \hat{v} = \frac{v}{\mathrm{RMS}(v)}</script><p>再透過 Rank-64 控制器（<code>controllers.&#123;attn,k,v,mlp&#125;</code>：<code>down_weight</code> <code>[64, 4608]</code>、<code>forget_weight</code> <code>[2304, 64]</code>、<code>gain_weight</code> <code>[2304, 64]</code>）混合當前輸入 <script type="math/tex">x</script> 與跨輪訊息 <script type="math/tex">m_s</script>（Goodfire 依權重重建）：</p>
+<script type="math/tex; mode=display">z = P\,[\mathrm{RMSNorm}(x);\ \mathrm{RMSNorm}(m_s)], \qquad P \in \mathbb{R}^{64 \times 2d}</script><script type="math/tex; mode=display">\kappa = 1 - \tanh(Fz) \in (0, 2), \qquad \gamma = \tanh(Gz) \in (-1, 1), \qquad x' = \kappa \odot x + \gamma \odot m_s</script><p>這個設計的工程關鍵在於<strong>初始化使 <script type="math/tex">\gamma \approx 0,\ \kappa \approx 1</script></strong>：在訓練中途將非迴圈模型切換為迴圈模型時，閘門完全封鎖跨輪訊息，每輪初始行為等價於原非迴圈模型，避免破壞既有特徵分佈，再隨梯度更新逐步打開。</p>
+<h3 id="2-3-迴圈的能力邊界：增推理、不增知識容量">2.3 迴圈的能力邊界：增推理、不增知識容量</h3><p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.17416">Saunshi 等人 (2025)</a> 與 Ouro 的控制實驗清楚劃出迴圈架構的邊界：</p>
+<ul>
+<li><strong>知識容量不隨迴圈增加</strong>：Ouro Capo 實驗中，loop-1 與 loop-4 皆維持約 <strong>2 bits/param</strong>；Saunshi 等人的 1B 對照中，24×1 閉卷 QA 為 11.2，而 4×6 迴圈反降至 6.7。</li>
+<li><strong>知識操作與多步推理顯著受益</strong>：Ouro Mano（<script type="math/tex">\mathbb{F}_{23}</script> 無中間步驟前序表達式）中，2 層迴圈 6 次達 <strong>98.1%</strong>（<script type="math/tex">L=10</script>），同 2 層不迴圈僅 <strong>21.5%</strong>；MMLU 中基礎數學 +155.6%、形式邏輯 +143.3%，而 global facts 僅 +8.3%。</li>
+</ul>
+<p>TML 同步釋出的可變迴圈研究版 <strong>TML-d24-varloop-research</strong>（與 Mini 共用預訓練與中期第一階段，之後以 <code>1:2:6:2:1</code> 比例取樣 1–5 輪，後訓練固定 3 輪）直接驗證了這一點：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>評測項目</th>
+<th>1 輪 (3.4B)</th>
+<th>3 輪 (5.4B)</th>
+<th>5 輪 (7.4B)</th>
+<th>Inkling 2 Mini (固定 3 輪)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SWE-bench Verified (%)</strong></td>
+<td>56.3</td>
+<td>78.7</td>
+<td>79.6</td>
+<td>79.2</td>
+</tr>
+<tr>
+<td><strong>ARC-AGI-2 (%)</strong></td>
+<td>0.8</td>
+<td>22.1</td>
+<td>27.1</td>
+<td>49.3（研究版頁面寫 51.3）</td>
+</tr>
+<tr>
+<td><strong>MRCR 512K–1M (%)</strong></td>
+<td>20.6</td>
+<td>81.4</td>
+<td>79.9</td>
+<td>37.7</td>
+</tr>
+<tr>
+<td><strong>GPQA 平均推理 tokens</strong></td>
+<td>3,703</td>
+<td>1,731</td>
+<td>1,661</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Think Fast 無 CoT 時間視界</strong></td>
+<td>16 秒</td>
+<td>37 秒（2 輪 26 秒）</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>1 輪到 3 輪收益最大，3 輪後趨於飽和；同時增加迴圈可將顯式 CoT 長度壓縮超過一半（3,703 → 1,731 tokens），並將 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2606.07157">Think Fast</a> 的無 CoT 時間視界由 16 秒拉長至 37 秒。</p>
+<hr>
+<h2 id="四、單層前向資料流與-1M-上下文注意力設計">四、單層前向資料流與 1M 上下文注意力設計</h2><h3 id="4-1-單層前向計算（依權重形狀與-NeMo-文件重建）">4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">[Attention Sublayer]</span><br><span class="line">  1. AttnRes 深度混合（全域層 Q/K/V 各自獨立混合）</span><br><span class="line">  2. (Core 層第 2、3 輪) Rank-64 閘門混入跨輪訊息 m_s</span><br><span class="line">  3. RMSNorm（滑動層單一 attn_norm；全域層 q/k/v_input_norm 各自 norm）</span><br><span class="line">  4. 線性投影：</span><br><span class="line">       q = wq_du(x)   [3072, 2304]  (24 heads x 128)</span><br><span class="line">       k = wk_dv(x)   [1024, 2304]  (8 KV heads x 128)</span><br><span class="line">       v = wv_dv(x)   [1024, 2304]  (8 KV heads x 128)</span><br><span class="line">       r = wr_du(x)   [384,  2304]  (24 heads x d_rel=16)</span><br><span class="line">  5. K/V 短卷積 (kernel=4)：滑動層靜態 k_sconv/v_sconv；全域層靜態 static_w + 動態 weight_proj</span><br><span class="line">  6. 範數截斷與正規化：</span><br><span class="line">       q 乘可學 q_l2_clip.scale [24, 128] 後與 k 皆截斷 L2 至 sqrt(512) ≈ 22.63</span><br><span class="line">       r 截斷 L2 至 8.0；V 做無 gamma 的 RMSNorm</span><br><span class="line">  7. logits = (q · k) / sqrt(128) + rel_profile(r, Δ) + sink_logit(attn_sink_proj)</span><br><span class="line">  8. softmax（滑動層 window=1024；全域層含 log_scaling）</span><br><span class="line">  9. y = SDPA ⊙ gate_attn(x) [3072, 2304]  --&gt;  wo_ud [2304, 3072]  --&gt;  attn_sconv [2304, 1, 4]</span><br><span class="line"> 10. 累加進當前 block 總和</span><br><span class="line"></span><br><span class="line">[MoE Sublayer]</span><br><span class="line">  1. AttnRes 深度混合（讀區塊和 + Attention 輸出）</span><br><span class="line">  2. (Core 層第 2、3 輪) Rank-64 閘門混入跨輪訊息 m_moe</span><br><span class="line">  3. mlp_norm --&gt; Router (128 選 8, F32 bias, 正規化 x 8.0)</span><br><span class="line">  4. 8 個 capped SwiGLU 專家加權求和 --&gt; mlp_sconv [2304, 1, 4]</span><br><span class="line">  5. 累加進當前 block 總和</span><br><span class="line"></span><br><span class="line">[Output]</span><br><span class="line">  output_query 深度混合 --&gt; final RMSNorm --&gt; FP32 unembed --&gt; 30*tanh(z/30) (id &gt;= 200058 填 -inf)</span><br></pre></td></tr></table></figure>
+</div>
+<p class="sample">這是版面示意，只放了前幾節。<a href="https://higumalu.com/higumalu-note/2026-11-24-inkling-2-mini-technical-deep-dive/">到現在的網站讀全文</a></p>
+</div>
+</div>
+</article>
+<nav class="after" aria-label="其他文章"><h2>接著讀</h2><ol class="rows">
+<li class="row " data-t="papers" data-q="ucla 開源 openvlharness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 mllm 跨越「純內部思考」瓶頸 agent openvlharness ucla 多模態 mllm 視覺推理 具身智能 論文解讀 論文與模型"><div class="words"><h3><a href="https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"><span class="t-main">UCLA 開源 OpenVLHarness 深度解析</span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-22">2026.10.22</time><span>12 分鐘</span></p></div><span class="shot"><img src="img/thumb-g-green.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-t="papers" data-q="美團 longcat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（scaling embeddings outperforms scaling experts in language models） moe 美團 longcat n-gram embedding 稀疏架構 投機解碼 論文翻譯 論文與模型"><div class="words"><h3><a href="https://higumalu.com/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+</ol></nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="../assets/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="https://higumalu.com/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>插畫</dt><dd>Nina(Nena)<span class="also">短髮的熊耳少女和大熊是 AI 繪製</span></dd></div><div><dt>程式碼</dt><dd><a href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="https://higumalu.com/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+<script>…</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS_CHTML"></script>
+</body>
+</html>
