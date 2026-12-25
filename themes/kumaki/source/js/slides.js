@@ -1,8 +1,8 @@
-// 首頁的圖每 5 秒換一張：新的從右邊滑進來，前緣是斜的，和色片同一個角度；舊的往左讓開。
+// 首頁的圖每 10 秒換一張：新的從右邊滑進來，前緣是斜的，和色片同一個角度；舊的往左讓開。
 // 每張圖配的字色不同，所以標題和選單也跟著斜邊換色：斜邊掃到哪裡，字就換到哪裡，全程都讀得到。
 // 不換的時候：看不到首屏、分頁在背景、鍵盤正停在首屏的連結上、日夜正在切換、讀者要求減少動態效果或節省流量。
 (function(){
-  var EVERY=5000,MS=1000,box=document.getElementById('pic'),hero=box&&box.closest('.hero'),bar=document.querySelector('.bar'),root=document.documentElement;
+  var EVERY=10000,MS=1000,box=document.getElementById('pic'),hero=box&&box.closest('.hero'),bar=document.querySelector('.bar'),root=document.documentElement;
   var calm=matchMedia('(prefers-reduced-motion:reduce)'),net=navigator.connection;
   if(!hero||!box.animate||!window.IntersectionObserver||net&&net.saveData)return;
   var wedge=hero.querySelector('.wedge'),next=null,timer=0,run=null,seen=false,focus=false,misses=0;
