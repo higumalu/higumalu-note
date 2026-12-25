@@ -13,9 +13,6 @@
     status.hidden=!s;
     if(s)status.textContent=hits?'找到 '+hits+' 篇符合「'+box.value.trim()+'」的文章':'找不到符合「'+box.value.trim()+'」的文章，換個關鍵字試試。';
   }
-  var swap=document.getElementById('swap'),pic=document.getElementById('pic');
-  swap.hidden=false;swap.addEventListener('click',function(){Covers.swap(pic,swap)});
-  addEventListener('load',function(){setTimeout(Covers.ready,600)});
   function pick(b){topic=b.dataset.f;btns.forEach(function(x){x.setAttribute('aria-pressed',x===b)});run()}
   btns.forEach(function(b){b.addEventListener('click',function(){pick(b)})});
   box.addEventListener('input',run);
