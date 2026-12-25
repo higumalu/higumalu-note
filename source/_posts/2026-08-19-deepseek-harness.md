@@ -314,7 +314,7 @@ DSH 的最大差異：**它不只是讓 Agent 跑起來，而是讓 Agent 在複
 - [GitHub: deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)（163k ⭐）
 - [官方網站: deepseek.com/harness](https://deepseek.com/harness)
 - [Cordis 框架論文](https://github.com/cordiverse/paper)
-- [Discord 社區](https://discord.gg/Ycq5dCaS4)
+- [Discord 社區](https://discord.gg/4MrtZUhpxg)
 - [插件生態目錄](https://github.com/topics/dsh-plugin)
 
 ---
