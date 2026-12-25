@@ -37,16 +37,34 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
 <link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
-<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=0563f75a">
+<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=5d5f402a">
 <script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
 <link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=28f19fb2">
 <link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
 <noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=4ef5241a" media="(prefers-color-scheme:dark)"></noscript>
 <script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
 <script src="/higumalu-note/js/daynight.js?v=e7083367"></script>
+<script>(function(r,m,s){
+try{m=JSON.parse(sessionStorage.getItem('kumaki-menu'));sessionStorage.removeItem('kumaki-menu')}catch(e){}
+if(!m||m.to!==location.pathname+location.search||!m.shot&&Date.now()-m.at>3e3)return;
+s=document.createElement('style');
+function hold(e){if(m.shot||!e.target.closest('.menu,.bar')){e.preventDefault();e.stopImmediatePropagation()}}
+function end(){r.classList.remove('from-menu','is-leaving');s.remove();removeEventListener('click',hold,true)}
+if(m.shot){
+if(!('onpagereveal' in window))return;
+s.textContent='@view-transition{navigation:auto}';r.classList.add('from-menu');
+m.go=function(){if(r.classList.contains('from-menu'))r.classList.add('is-leaving')};
+m.ready=new Promise(function(ok){addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return end();setTimeout(m.go,900);v.ready.then(ok,ok);v.finished.then(end,end);if(v.updateCallbackDone)v.updateCallbackDone.catch(ok)},{once:true})});
+}else{
+s.textContent='html[data-ink] body .menu,html.from-page body .bar,html body .bar:has([aria-expanded=true]){'+m.css+'}html.from-page body .bar .logo img,html body .bar:has([aria-expanded=true]) .logo img{filter:'+m.logo+'!important}';r.classList.add('is-menu','from-page');
+m.go=function(){r.classList.remove('from-page');document.addEventListener('kumaki:menu',function f(){if(!r.classList.contains('is-menu')){document.removeEventListener('kumaki:menu',f);end()}})};
+setTimeout(function(){if(r.classList.contains('from-page')){r.classList.remove('from-page','is-menu');end()}},1500);
+if(document.fonts)document.fonts.load('italic 500 30px Alegreya').catch(function(){});
+}
+document.head.appendChild(s);addEventListener('click',hold,true);window.MenuLeft=m})(document.documentElement)</script>
 
 <script src="/higumalu-note/js/quotes.js?v=4b986dc1" defer></script>
-<script src="/higumalu-note/js/menu.js?v=fbc1404c" defer></script>
+<script src="/higumalu-note/js/menu.js?v=e1c0b3bd" defer></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
 <body class="short">
