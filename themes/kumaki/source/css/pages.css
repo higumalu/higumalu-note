@@ -103,6 +103,7 @@ main>.page:last-child{padding-bottom:64px} /* About: nothing follows the text, s
 .zoom button{border:0;background:none;color:inherit;font:700 16px/1.4 var(--round);padding:10px 12px;cursor:pointer}
 .zoom button:hover{text-decoration:underline;text-underline-offset:.25em}
 .zoom :focus-visible{outline-color:#fff}
+.zoom:focus{outline:0} /* 打開時焦點在整個視窗，不在第一顆按鈕：Safari 會替那顆按鈕畫框 */
 
 /* ---- footer ---- */
 .ways{display:flex;flex-wrap:wrap;gap:0 12px}

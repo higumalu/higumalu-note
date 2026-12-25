@@ -62,6 +62,7 @@ html.dn-rise::view-transition-group(dn-glow){z-index:6;mix-blend-mode:overlay}
 .dn-plain.dn-glow{mix-blend-mode:hard-light}html[data-theme=light] .dn-plain.dn-glow.dawn{mix-blend-mode:overlay}
 .dn-plain.dn-dusk,.dn-plain.dn-night{mix-blend-mode:multiply}
 @keyframes dn-words{from{opacity:0}}
+html.dn-snap .film i,html.dn-snap .picbar::before,html.dn-snap .bar::before{transition:none}
 html.dn-words :is(.bar nav,.logo,.hero .text,.hero .foot,.picbar,main>:not(.hero)){animation:dn-words .45s ease-out}
 
 /* 短版（減少動態效果、系統設定自己切換時）：單純淡入 */

@@ -24,7 +24,7 @@
   // 開大圖：點一下看整張，再點一下看原尺寸；左右鍵換圖，Esc 關閉
   var links=all('.prose a[data-zoom]');
   if(links.length&&window.HTMLDialogElement){
-    var d=document.createElement('dialog'),n=0;d.className='zoom';d.setAttribute('aria-label','圖片');
+    var d=document.createElement('dialog'),n=0;d.className='zoom';d.tabIndex=-1;d.setAttribute('aria-label','圖片');
     d.innerHTML='<div class="zoom-view"><img alt=""></div><p class="zoom-bar"><span class="zoom-text"></span><button type="button" data-go="-1">上一張</button><button type="button" data-go="1">下一張</button><button type="button" data-go="0">關閉</button></p>';
     var img=d.querySelector('img'),view=d.firstChild;
     var show=function(i){
@@ -38,7 +38,7 @@
     d.addEventListener('close',function(){links[n].focus({preventScroll:true})});
     links.forEach(function(a,i){a.addEventListener('click',function(e){
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
-      e.preventDefault();if(!d.isConnected)document.body.appendChild(d);show(i);d.showModal();
+      e.preventDefault();if(!d.isConnected)document.body.appendChild(d);show(i);d.showModal();d.focus({preventScroll:true});
     })});
   }
 

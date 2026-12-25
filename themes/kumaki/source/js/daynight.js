@@ -114,6 +114,8 @@
     var b=document.querySelector('.dn-btn');if(b)b.style.viewTransitionName=i?'dn-btn':'';
   }
 
+  // 斜邊的換景只給 Chromium。Safari 結束時會閃回舊畫面，Firefox 的字會左右跳動（一層圖的外框和內容各自平移，兩邊沒有同步），它們改用 playPlain
+  var SMOOTH='userAgentData' in navigator;
   function playVT(S){
     var R={done:false,anims:[],nodes:[]},btn=document.querySelector('.dn-btn'),ink=btn&&getComputedStyle(btn).color,L,P;
     function A(k,name,part){R.anims.push(root.animate(k,{duration:S.ms,fill:'both',easing:'linear',pseudoElement:'::view-transition-'+(part||'group')+'('+name+')'}))}
@@ -169,7 +171,7 @@
   function playPlain(S){
     var R={done:false,anims:[],nodes:[]},ms=S.ms,flipped=false;
     function A(n,k){R.anims.push(n.animate(k,{duration:ms,fill:'both',easing:'linear'}))}
-    function flip(){if(!flipped){flipped=true;put(now)}}
+    function flip(){if(flipped)return;flipped=true;root.classList.add('dn-snap');put(now);root.offsetWidth;root.classList.remove('dn-snap')} // 色片直接換色，不要再花半秒從白天的顏色淡過去，不然最後會閃一下亮光
     function words(){root.classList.add('dn-words');setTimeout(function(){root.classList.remove('dn-words')},520)}
     R.end=function(){if(R.done)return;R.done=true;if(run===R)run=null;clearTimeout(R.t);if(!flipped&&!R.cut)words();flip();R.anims.forEach(function(a){try{a.cancel()}catch(e){}});R.nodes.forEach(function(n){n.remove()})};
     R.stop=function(){R.cut=true;R.end()};
@@ -200,7 +202,7 @@
     try{
       if(how==='fade'||calm.matches){fade();return}
       if(document.hidden||!root.animate){put(v);return}
-      var S=scene(v);run=document.startViewTransition&&CSS.supports('view-transition-name','none')?playVT(S):playPlain(S);if(run)run.y=scrollY;
+      var S=scene(v);run=SMOOTH&&document.startViewTransition&&CSS.supports('view-transition-name','none')?playVT(S):playPlain(S);if(run)run.y=scrollY;
     }catch(e){if(run)try{run.stop()}catch(_){}run=null;document.querySelectorAll('.dn-stage').forEach(function(n){n.remove()});root.classList.remove('dn-run','dn-rise','dn-fade','dn-words');root.style.viewTransitionName='';put(v)}
   }
 
