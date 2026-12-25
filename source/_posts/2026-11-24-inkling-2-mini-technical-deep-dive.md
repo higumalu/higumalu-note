@@ -331,7 +331,7 @@ Goodfire 掃描 3.5M 個 writer × 104 個 reader（約 3.68 億對，$|\cos| > 
 | **知識** | AA-Omniscience 非幻覺率 (%) | 63.4 | **71.4** | 14.5 | 69.5 |
 | **安全** | 破壞性動作（內部，越低越好） | **10.2%** | 35.2% | 75.8% | 65.6% |
 
-- **Artificial Analysis 獨立評測**：Intelligence Index 20.1 與 Qwen3.8-27B (xhigh) 打平。Inkling 2 Mini 每題平均輸出 **152K tokens**（比 Qwen3.8-27B 的 110K 多 38%），但因活躍參數少約 5 倍，「活躍參數 × tokens」總計算量仍少 **2.8×**；每題成本 **$0.59 / 9.0 分鐘**（Qwen3.8-27B 為 $3.53 / 38.2 分鐘）。
+- **Artificial Analysis 獨立評測**：Intelligence Index 20.1 與 Qwen3.8-27B (xhigh) 打平。Inkling 2 Mini 每題平均輸出 **152K tokens**（比 Qwen3.8-27B 的 110K 多 38%），但因活躍參數少約 5 倍，「活躍參數 × tokens」總計算量仍少 **2.8×**；每題成本 **&#36;0.59 / 9.0 分鐘**（Qwen3.8-27B 為 &#36;3.53 / 38.2 分鐘）。
 - **Intelligence per Watt（Stanford, DGX Spark）**：Inkling 2 Mini（MXFP8, low effort）**0.703** vs Qwen3.6-35B-A3B（NVFP4）0.430 vs Gemma-4-26B-A4B（NVFP4）0.159。
 
 ### 9.2 實務限制與尚未公開／不一致的細節
