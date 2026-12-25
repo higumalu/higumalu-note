@@ -51,7 +51,7 @@ categories:
 
 ## 聯絡方式
 
-📧 Email: u.arctos121@gmail.com
+📧 Email: hello@higumalu.com
 💻 GitHub: （待補）
 
 ---
