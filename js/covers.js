@@ -76,14 +76,13 @@
     var t=document.querySelector('meta[name=theme-color]');if(t)t.content='rgb('+c.bar.split(' /')[0].replace(/ /g,',')+')';
     kept=save(c.id);below();
   }
-  // 首屏以外跟著圖變的地方：列表縮圖、（瀏覽器不能存資料時）往文章頁的連結
+  // 首屏以外跟著圖變的地方：列表縮圖
   function below(){
     // 首屏正在用的圖不在列表裡再出現一次：那一列換成最新文章的縮圖（SPARE），最新文章自己則用首屏這張
     [].forEach.call(document.querySelectorAll('.row[data-art]'),function(li){
       var id=li.dataset.art,img=li.querySelector('.shot img'),src=ROOT+'img/thumb-'+(li.classList.contains('is-lead')?cur.id:id===cur.id?li.dataset.spare||SPARE:id)+'.webp';
       if(img.getAttribute('src')!==src)img.src=src;
     });
-    if(!kept)[].forEach.call(document.querySelectorAll('a[href^="post.html"]'),function(a){a.href='post.html?cover='+cur.id});
   }
   // 三種構圖：直的（-m，手機與直放的視窗）、首屏（-d）、文章頁的矮橫幅（-s）
   var TALL='(max-width:559px),(max-aspect-ratio:5/4)';
@@ -100,8 +99,8 @@
   window.Covers={
     mount:function(box){box.appendChild(picture(cur))},
     below:below,
-    // 首頁輪播（slides.js）：next() 給下一張和它的 <picture>，show(c) 換上那張的顏色
-    next:function(){var c=other();gone.push(c.id);return {cover:c,picture:picture(c,true)}},
+    // 首頁輪播（slides.js）：next() 給下一張、它的 <picture> 和墊在下面的底色圖，show(c) 換上那張的顏色
+    next:function(){var c=other(),w=new Image();gone.push(c.id);w.src=ROOT+'img/wash-'+c.id+'.webp';return {cover:c,picture:picture(c,true),wash:w}},
     show:paint
   };
 })();
