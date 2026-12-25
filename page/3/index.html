@@ -50,7 +50,7 @@
 	<span class="target"></span>
 	<center>
 	<div class="hitokoto">
-		<span class="typed" id="hitokoto" data-st="true"></span>
+		<span class="typed" id="quote" lang="en"></span>
 	</div>
 	</center>
 	
@@ -83,7 +83,19 @@
 <div id="screen">
     <div id="mark">
         <div class="layer" data-depth="0.4">
-            <img src="/higumalu-note/img/nenawelcomcover.jpg" id="cover" crossorigin="anonymous" width="1920" height="1080">
+            <img id="cover" alt="" width="1920" height="1080" data-covers="[&#34;/higumalu-note/img/nenawelcomcover.jpg&#34;,&#34;/higumalu-note/img/nenacover02.jpg&#34;,&#34;/higumalu-note/img/nenacover03.jpg&#34;,&#34;/higumalu-note/img/nenacover04.jpg&#34;,&#34;/higumalu-note/img/nenacover06.jpg&#34;,&#34;/higumalu-note/img/nenacover07.jpg&#34;]">
+            <script>
+            // Runs before the first paint: pick a cover other than the one shown last time.
+            (function(img) {
+                var covers = JSON.parse(img.getAttribute('data-covers')), last = null;
+                try { last = localStorage.getItem('last-cover'); } catch (e) {}
+                var others = covers.filter(function(c) { return c !== last; });
+                var pick = others[Math.floor(Math.random() * others.length)] || covers[0];
+                try { localStorage.setItem('last-cover', pick); } catch (e) {}
+                img.src = pick;
+            })(document.getElementById('cover'));
+            </script>
+            <noscript><img src="/higumalu-note/img/nenawelcomcover.jpg" alt="" style="width:100%"></noscript>
         </div>
     </div>
     <div id="vibrant">
@@ -128,7 +140,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-10-30-21fe68a-%E7%89%88%E6%9C%AC-062/" title="pydicomRT｜"版本 0.6.2 — Registration 模組增強"">
-        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>十月 30, 2025</p>
@@ -140,7 +152,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-10-28-5794584-Dose-%E6%A8%A1%E7%B5%84%E5%A2%9E%E5%BC%B7/" title="pydicomRT｜"Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理"">
-        <img src="/higumalu-note/img/nenacover07.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover05.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>十月 28, 2025</p>
@@ -154,7 +166,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-09-26-9b350a1-%E7%89%88%E6%9C%AC-060---%E9%9A%8E%E6%AE%B5%E6%80%A7%E7%B8%BD%E7%B5%90/" title="pydicomRT｜"版本 0.6.0 — 階段性總結"">
-        <img src="/higumalu-note/img/nenacover07.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>九月 26, 2025</p>
@@ -168,7 +180,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-09-19-287e331-Dose-%E6%A8%A1%E7%B5%84%E4%B8%8A%E7%B7%9A---sitk_transform/" title="pydicomRT｜"Dose 模組上線 — sitk_transform"">
-        <img src="/higumalu-note/img/nenacover01.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>九月 19, 2025</p>
@@ -182,7 +194,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-09-15-3347db2-%E6%9E%B6%E6%A7%8B%E6%96%87%E4%BB%B6%E5%BB%BA%E7%AB%8B/" title="pydicomRT｜"架構文件建立"">
-        <img src="/higumalu-note/img/nenacover05.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover06.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>九月 15, 2025</p>
@@ -196,7 +208,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-09-11-c56a5cf-BSpline-Registration---%E7%B6%B2%E6%A0%BC%E8%AE%8A%E5%BD%A2%E5%B0%8D%E4%BD%8D/" title="pydicomRT｜"BSpline Registration — 網格變形對位"">
-        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover07.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>九月 11, 2025</p>
@@ -238,7 +250,7 @@
 
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-06-16-903eb86-%E5%BB%BA%E7%AB%8B%E6%A0%B8%E5%BF%83%E5%A5%97%E4%BB%B6---RTSTRUCT-%E8%99%95%E7%90%86/" title="pydicomRT｜"建立核心套件 — RTSTRUCT 處理 **v0.3.1**"">
-        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>六月 16, 2025</p>
@@ -265,6 +277,7 @@
 <script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
 <script src="/higumalu-note/js/plugin.js"></script>
 <script src="/higumalu-note/js/typed.js"></script>
+<script src="/higumalu-note/js/quotes.js"></script>
 <script src="/higumalu-note/js/diaspora.js"></script>
 
 

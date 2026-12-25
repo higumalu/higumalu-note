@@ -50,7 +50,7 @@
 	<span class="target"></span>
 	<center>
 	<div class="hitokoto">
-		<span class="typed" id="hitokoto" data-st="true"></span>
+		<span class="typed" id="quote" lang="en"></span>
 	</div>
 	</center>
 	
@@ -83,7 +83,19 @@
 <div id="screen">
     <div id="mark">
         <div class="layer" data-depth="0.4">
-            <img src="/higumalu-note/img/nenawelcomcover.jpg" id="cover" crossorigin="anonymous" width="1920" height="1080">
+            <img id="cover" alt="" width="1920" height="1080" data-covers="[&#34;/higumalu-note/img/nenawelcomcover.jpg&#34;,&#34;/higumalu-note/img/nenacover02.jpg&#34;,&#34;/higumalu-note/img/nenacover03.jpg&#34;,&#34;/higumalu-note/img/nenacover04.jpg&#34;,&#34;/higumalu-note/img/nenacover06.jpg&#34;,&#34;/higumalu-note/img/nenacover07.jpg&#34;]">
+            <script>
+            // Runs before the first paint: pick a cover other than the one shown last time.
+            (function(img) {
+                var covers = JSON.parse(img.getAttribute('data-covers')), last = null;
+                try { last = localStorage.getItem('last-cover'); } catch (e) {}
+                var others = covers.filter(function(c) { return c !== last; });
+                var pick = others[Math.floor(Math.random() * others.length)] || covers[0];
+                try { localStorage.setItem('last-cover', pick); } catch (e) {}
+                img.src = pick;
+            })(document.getElementById('cover'));
+            </script>
+            <noscript><img src="/higumalu-note/img/nenawelcomcover.jpg" alt="" style="width:100%"></noscript>
         </div>
     </div>
     <div id="vibrant">
@@ -119,7 +131,7 @@ p...</p>
         
 <div class="post">
     <a href="/higumalu-note/2021/10/07/colab-2/" title="google colab (1) connect to drive">
-        <img src="/higumalu-note/img/nenacover05.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover02.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>十月 07, 2021</p>
@@ -142,6 +154,7 @@ p...</p>
 <script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
 <script src="/higumalu-note/js/plugin.js"></script>
 <script src="/higumalu-note/js/typed.js"></script>
+<script src="/higumalu-note/js/quotes.js"></script>
 <script src="/higumalu-note/js/diaspora.js"></script>
 
 

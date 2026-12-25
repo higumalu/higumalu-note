@@ -28,7 +28,6 @@ step 1import moudle &amp;amp; load image1234567import cv2,">
     <div id="top" style="display: block;">
     <div class="bar" style="width: 0;"></div>
     <a class="iconfont icon-home image-icon" href="javascript:;" data-url="https://higumalu.com/higumalu-note"></a>
-    <div title="播放/暂停" class="iconfont icon-play"></div>
     <h3 class="subtitle">ultrasound defan</h3>
     <div class="social">
         <div>
@@ -69,31 +68,6 @@ step 1import moudle &amp;amp; load image1234567import cv2,">
 <figure class="highlight py"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">rotate_image_topcenter</span>(<span class="params">mat, angle</span>):</span></span><br><span class="line">    height, width = mat.shape[:<span class="number">2</span>] <span class="comment"># image shape has 3 dimensions</span></span><br><span class="line">    image_center = (width/<span class="number">2</span>, <span class="number">0</span>) </span><br><span class="line">    rotation_mat = cv2.getRotationMatrix2D(image_center, angle, <span class="number">1.</span>)</span><br><span class="line">    rotated_mat = cv2.warpAffine(mat, rotation_mat, (width, height))</span><br><span class="line">    <span class="keyword">return</span> rotated_mat</span><br><span class="line"></span><br></pre></td></tr></table></figure>
 <p>&nbsp;<br>finally—-<br><img src="https://i.imgur.com/yPYAMkn.png" alt="fin"><br>&nbsp;</p>
 
-            <!--[if lt IE 9]><script>document.createElement('audio');</script><![endif]-->
-            <audio id="audio" loop="1" preload="auto" controls="controls" data-autoplay="false">
-                <source type="audio/mpeg" src="">
-            </audio>
-            
-                <ul id="audio-list" style="display:none">
-                    
-                        
-                            <li title='0' data-url='https://link.hhtjim.com/163/475521.mp3'></li>
-                        
-                    
-                        
-                            <li title='1' data-url='https://link.hhtjim.com/163/1867529146.mp3'></li>
-                        
-                    
-                        
-                            <li title='2' data-url='https://link.hhtjim.com/163/1860032684.mp3'></li>
-                        
-                    
-                        
-                            <li title='3' data-url='https://link.hhtjim.com/163/1326016489.mp3'></li>
-                        
-                    
-                </ul>
-            
         </div>
         
     <div id='gitalk-container' class="comment link"
@@ -125,6 +99,7 @@ step 1import moudle &amp;amp; load image1234567import cv2,">
 <script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
 <script src="/higumalu-note/js/plugin.js"></script>
 <script src="/higumalu-note/js/typed.js"></script>
+<script src="/higumalu-note/js/quotes.js"></script>
 <script src="/higumalu-note/js/diaspora.js"></script>
 
 

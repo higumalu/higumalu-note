@@ -60,7 +60,6 @@ var Diaspora = {
                     document.title = state.t;
                     $('#preview').html($(data).filter('#single'));
                     Diaspora.preview();
-                    setTimeout(function() { Diaspora.player(); }, 0);
                 });
             }
         });
@@ -98,7 +97,6 @@ var Diaspora = {
                     break;
             }
             setTimeout(function() {
-                Diaspora.player();
                 $('#top').show();
                 comment = $("#gitalk-container");
                 if (comment.data('ae') == true){
@@ -135,44 +133,6 @@ var Diaspora = {
                 });
             }, 500);
         }, 0);
-    },
-    player: function() {
-        var p = $('#audio');
-        if (!p.length) {
-            $('.icon-play').css({
-                'color': '#dedede',
-                'cursor': 'not-allowed'
-            })
-            return
-        }
-        var sourceSrc= $("#audio source").eq(0).attr('src')
-        if (sourceSrc == '' && p[0].src == ''){
-            audiolist = $('#audio-list li');
-            mp3 = audiolist.eq([Math.floor(Math.random() * audiolist.size())])
-            p[0].src = mp3.data('url')
-        }
-
-        if (p.eq(0).data("autoplay") == true) {
-            p[0].play();
-        }
-
-        p.on({
-            'timeupdate': function() {
-                var progress = p[0].currentTime / p[0].duration * 100;
-                $('.bar').css('width', progress + '%');
-                if (progress / 5 <= 1) {
-                    p[0].volume = progress / 5;
-                }else {
-                    p[0].volume = 1;
-                }
-            },
-            'ended': function() {
-                $('.icon-pause').removeClass('icon-pause').addClass('icon-play')
-            },
-            'playing': function() {
-                $('.icon-play').removeClass('icon-play').addClass('icon-pause')
-            }
-        })
     },
     loading: function() {
         var w = window.innerWidth;
@@ -239,10 +199,9 @@ $(function() {
                     'marginLeft': - 0.5 * x,
                     'marginTop': - 0.5 * y
                 })
-                if (!cover.w) {
-                    cover.w = cover.t.width();
-                    cover.h = cover.t.height();
-                }
+                // covers differ in proportion, so use the real size of the one shown
+                cover.w = cover.t[0].naturalWidth || cover.w;
+                cover.h = cover.t[0].naturalHeight || cover.h;
                 Diaspora.F($('#cover')[0], cover.w, cover.h)
             })();
             setTimeout(function() {
@@ -287,7 +246,6 @@ $(function() {
         window.addEventListener('popstate', function(e) {
             if (e.state) location.href = e.state.u;
         })
-        Diaspora.player();
         $('.icon-icon, .image-icon').attr('href', $('#config-title').data('root') || '/')
         $('#top').show()
     }
@@ -400,27 +358,16 @@ $(function() {
 				if(typed !== null)
 					{typed.destroy(); typed = null;}
 				else{
-					if($("#hitokoto").data('st') == true){
-						$.get("https://v1.hitokoto.cn/", function (data) {
-						var data = data;
-						var str =  data.hitokoto + " ——  By "		
-						var options = {
-						  strings: [ 
-							//str + "Who??^1000",
-							//str + "It's me^2000",
-							//str +'Haha, make a joke',
-							str + data.from,
-						  ],
-						  typeSpeed: 90,
-						  startDelay: 500,
-						  //backDelay: 500,
-						  //backSpeed: 50,//回退速度
-						  //loop: true,
-						}
-						typed = new Typed(".hitokoto .typed", options);
-						})
+					if ($('#quote').length && window.QUOTES) {
+						var quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+						typed = new Typed('.hitokoto .typed', {
+							strings: [quote.text + ' — ' + quote.author + ', ' + quote.work],
+							contentType: 'text',
+							typeSpeed: 30,
+							startDelay: 400
+						});
 					}
-				}	
+				}
                 return false;
                 break;
 			//search	
@@ -485,18 +432,6 @@ $(function() {
                     $('.icon-scan').addClass('tg')
                     $('#qr').qrcode({ width: 128, height: 128, text: location.href}).toggle()
                 }
-                return false;
-                break;
-            // audio play
-            case (tag.indexOf('icon-play') != -1):
-                $('#audio')[0].play()
-                $('.icon-play').removeClass('icon-play').addClass('icon-pause')
-                return false;
-                break;
-            // audio pause
-            case (tag.indexOf('icon-pause') != -1):
-                $('#audio')[0].pause()
-                $('.icon-pause').removeClass('icon-pause').addClass('icon-play')
                 return false;
                 break;
             // history state

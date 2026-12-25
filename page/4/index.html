@@ -50,7 +50,7 @@
 	<span class="target"></span>
 	<center>
 	<div class="hitokoto">
-		<span class="typed" id="hitokoto" data-st="true"></span>
+		<span class="typed" id="quote" lang="en"></span>
 	</div>
 	</center>
 	
@@ -83,7 +83,19 @@
 <div id="screen">
     <div id="mark">
         <div class="layer" data-depth="0.4">
-            <img src="/higumalu-note/img/nenawelcomcover.jpg" id="cover" crossorigin="anonymous" width="1920" height="1080">
+            <img id="cover" alt="" width="1920" height="1080" data-covers="[&#34;/higumalu-note/img/nenawelcomcover.jpg&#34;,&#34;/higumalu-note/img/nenacover02.jpg&#34;,&#34;/higumalu-note/img/nenacover03.jpg&#34;,&#34;/higumalu-note/img/nenacover04.jpg&#34;,&#34;/higumalu-note/img/nenacover06.jpg&#34;,&#34;/higumalu-note/img/nenacover07.jpg&#34;]">
+            <script>
+            // Runs before the first paint: pick a cover other than the one shown last time.
+            (function(img) {
+                var covers = JSON.parse(img.getAttribute('data-covers')), last = null;
+                try { last = localStorage.getItem('last-cover'); } catch (e) {}
+                var others = covers.filter(function(c) { return c !== last; });
+                var pick = others[Math.floor(Math.random() * others.length)] || covers[0];
+                try { localStorage.setItem('last-cover', pick); } catch (e) {}
+                img.src = pick;
+            })(document.getElementById('cover'));
+            </script>
+            <noscript><img src="/higumalu-note/img/nenawelcomcover.jpg" alt="" style="width:100%"></noscript>
         </div>
     </div>
     <div id="vibrant">
@@ -116,7 +128,7 @@
         
 <div class="post">
     <a href="/higumalu-note/pydicomRT-commits/2025-06-16-c8f78e6-Initial-commit---%E5%B0%88%E6%A1%88%E8%B5%B7%E9%BB%9E/" title="pydicomRT｜"Initial commit — 專案起點"">
-        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover01.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>六月 16, 2025</p>
@@ -130,7 +142,7 @@
 
 <div class="post">
     <a href="/higumalu-note/2023/09/25/diary230925/" title="在Photoshop使用stable diffusion">
-        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>九月 25, 2023</p>
@@ -142,7 +154,7 @@
 
 <div class="post">
     <a href="/higumalu-note/2023/09/03/diary230903/" title="終於畢業了!!">
-        <img src="/higumalu-note/img/nenacover01.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>九月 03, 2023</p>
@@ -155,7 +167,7 @@
 
 <div class="post">
     <a href="/higumalu-note/2022/06/04/US-signal-proc/" title="Ultrasound signal processing">
-        <img src="/higumalu-note/img/nenacover01.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>六月 04, 2022</p>
@@ -167,7 +179,7 @@
 
 <div class="post">
     <a href="/higumalu-note/2022/03/25/US_defan/" title="ultrasound defan">
-        <img src="/higumalu-note/img/nenacover03.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover06.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>三月 25, 2022</p>
@@ -180,7 +192,7 @@ step 1import moudle &amp; load ...</p>
 
 <div class="post">
     <a href="/higumalu-note/2022/03/24/diary0324/" title="終於忙完碩一上了!!">
-        <img src="/higumalu-note/img/nenacover06.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover07.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>三月 24, 2022</p>
@@ -194,7 +206,7 @@ step 1import moudle &amp; load ...</p>
 
 <div class="post">
     <a href="/higumalu-note/2021/10/22/img-proc-1/" title="histogram practice with python">
-        <img src="/higumalu-note/img/nenacover07.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover02.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>十月 22, 2021</p>
@@ -208,7 +220,7 @@ step 1import moudle &amp; load ...</p>
 
 <div class="post">
     <a href="/higumalu-note/2021/10/09/colab-3/" title="google colab (2) CNN classification model with custom dataset">
-        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover05.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>十月 09, 2021</p>
@@ -239,7 +251,7 @@ predict
 
 <div class="post">
     <a href="/higumalu-note/2021/10/05/colab-1/" title="google colab (0) setting & UI">
-        <img src="/higumalu-note/img/nenacover02.jpg" class="cover" width="680" height="440">
+        <img src="/higumalu-note/img/nenacover04.jpg" class="cover" width="680" height="440">
     </a>
     <div class="else">
         <p>十月 05, 2021</p>
@@ -264,6 +276,7 @@ predict
 <script src="//lib.baomitu.com/jquery/1.8.3/jquery.min.js"></script>
 <script src="/higumalu-note/js/plugin.js"></script>
 <script src="/higumalu-note/js/typed.js"></script>
+<script src="/higumalu-note/js/quotes.js"></script>
 <script src="/higumalu-note/js/diaspora.js"></script>
 
 
