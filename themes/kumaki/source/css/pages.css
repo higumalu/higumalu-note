@@ -19,7 +19,7 @@ html[data-theme=dark] .pic::before{background-color:oklch(.4 .05 var(--nh))}
   .plain .is-short h1{padding-top:clamp(64px,13vw,104px)}
   /* the films are thin, so the few letters that can lie over a bright page or a black wing carry their own soft edge (contrast.js) */
   [data-ink=light] .is-short h1{text-shadow:0 0 12px rgb(16 20 44/.6),0 0 4px rgb(16 20 44/.35)}
-  html[data-theme=light][data-ink=dark] .is-short .credit{text-shadow:0 0 6px rgb(255 255 255/.9),0 0 2px rgb(255 255 255/.7)}
+  html[data-theme=light][data-ink=dark] .is-short .credit{text-shadow:0 0 6px #fff,0 0 3px rgb(255 255 255/.9)}
 }
 @media (min-width:560px) and (max-aspect-ratio:5/4){.bar .dn-btn{margin-left:-8px}}
 
@@ -70,6 +70,7 @@ mark{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink
 .row li a[aria-current]{color:var(--accent)}
 .row li a[aria-current]::before{background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .prose{padding-bottom:1px}
+main>.page:last-child{padding-bottom:64px} /* About: nothing follows the text, so it keeps its own distance from the footer */
 .prose :is(h4,h5,h6){font-size:18px;line-height:1.6;font-weight:800;margin-top:1.7em;scroll-margin-top:24px;font-family:var(--round)}
 .prose :is(h4,h5,h6)+*{margin-top:.6em}
 .prose :is(h2,h3,h4) a{color:inherit}
@@ -106,6 +107,7 @@ mark{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink
 @media (max-width:640px){
   .plain .list{padding:22px 0 36px}
   .years .log{padding-block:20px}
+  main>.page:last-child{padding-bottom:44px}
   .find{padding-block:22px 40px}
   .search.wide input{width:100%}
   .cloud a{padding-block:8px}
