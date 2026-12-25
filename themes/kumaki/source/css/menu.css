@@ -15,9 +15,17 @@ html[data-cover] .bar nav,html:not([data-cover]) .bar-end{display:none}
 :is(.find-btn,.menu-btn)::before{content:"";position:absolute;inset:-3px -2px} /* 觸控範圍 46 x 48 */
 :is(.find-btn,.menu-btn) svg{display:block;width:24px;height:24px;overflow:visible}
 
-/* 按鈕底下是畫，不是色片，所以替它們墊一片：同一條斜線切出來的一角 */
-.bar-end::before{content:"";position:absolute;z-index:-1;inset:-30px calc((var(--gut) - 9px + var(--sbw,0px))*-1 - 40px) -10px -38px;background:var(--bar);border:solid rgb(255 255 255/.36);border-width:0 0 1.5px 1.5px;transform:skewX(var(--sk));transform-origin:0 0;transition:background-color .5s}
-html.is-sliding .bar-end::before{transition:none} /* 首頁換圖：顏色由斜邊換，不要自己淡過去 */
+/* 按鈕直接放在畫上，不墊色片，畫才不會被遮住一角。線條外緣有一圈很淡的柔光（--glow）：深色的字配亮光，白字配暗光，所以壓在哪張畫上都看得清楚。
+   新增一張畫不必另外設定：字色用它的 on。手機和直放的視窗頂列是一整條色片，不需要柔光 */
+@property --halo{syntax:'<color>';inherits:true;initial-value:transparent}
+html{--halo:rgb(255 255 255/.9)}
+html[data-ink=light]{--halo:rgb(16 20 44/.75)} /* 夜裡的在 theme-dark.css */
+.bar *{--glow:drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 5px var(--halo))}
+html.dn-docked:not(.is-menu) .bar{--halo:transparent} /* 停靠在目錄列上：後面是紙 */
+@media (min-width:560px) and (min-aspect-ratio:5/4){
+  .bar-end svg{filter:var(--glow)}
+  .bar-end :focus-visible{box-shadow:0 0 5px 7px var(--halo)}
+}
 
 /* 三條線：左端沿著斜線一條比一條退後；打開時變成叉 */
 .menu-btn path{fill:none;stroke:currentColor;stroke-width:2.2;transform-origin:12px 12px;transition:transform .36s cubic-bezier(.3,.7,.2,1),opacity .16s}
@@ -40,6 +48,7 @@ html.dn-docked:not(.is-menu) .menu-btn:focus-visible{outline-color:var(--accent)
 
 /* 選主題的頁面在中間寬度的視窗（css/topics.css 的列）：頂列後面是淺色的紙。打開選單時字色跟著選單，標誌在最左邊，選單最後才蓋到那裡，所以晚一點變 */
 @media (min-width:641px) and (max-width:1239.9px),(min-width:641px) and (max-aspect-ratio:7/5){
+  html[data-panes]:not(.is-menu) .bar{--halo:transparent}
   html[data-panes] :is(.bar,.logo img){transition:color .1s,filter .1s}
   html[data-panes] .bar:has([aria-expanded=true]){color:var(--on)}
   html[data-panes] .bar:has([aria-expanded=true]) .logo img{transition-delay:.26s}
@@ -125,7 +134,6 @@ html[data-theme=dark] .menu-sweep i::before{background:linear-gradient(var(--n-f
   .bar{height:52px;padding:0 calc(var(--gut) - 11px + var(--sbw,0px)) 0 var(--gut);overflow:visible;gap:0;pointer-events:auto}
   .bar-end{gap:2px}
   .bar .logo a{padding:3px 0}
-  .bar-end::before{content:none}
   html.is-menu .bar::before{content:""}
   .menu-sweep i{border-left:0;border-top:1.5px solid rgb(255 255 255/.7);width:100%}
   .menu{--g2:26px;--g3:62px;--from:0 30px}
@@ -155,7 +163,6 @@ html[data-theme=dark] .menu-sweep i::before{background:linear-gradient(var(--n-f
 /* ================= 橫放的手機、很矮的視窗 ================= */
 @media (max-height:520px) and (min-aspect-ratio:5/4){
   .bar{top:0;padding-top:12px}
-  .bar-end::before{top:-14px;bottom:-4px}
   .menu{--wh:max(100svh,350px);--top:max(46vw,390px)}
   .menu-text{padding-top:62px;padding-bottom:8px}
   .menu-main{flex-direction:row;gap:0 .7em;font-size:30px}
@@ -166,4 +173,3 @@ html[data-theme=dark] .menu-sweep i::before{background:linear-gradient(var(--n-f
   .say-by{margin-top:.4em}
   .menu-out{font-size:15px}
 }
-html:not([data-cover]) .bar-end::before{content:none} /* without JavaScript there are no buttons, so no film for them either */
