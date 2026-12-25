@@ -313,93 +313,72 @@ $(function() {
     })
 	
 	//搜搜
-	var searchFunc = function(path, search_id, content_id) {
-		'use strict'; //使用严格模式
+	// The search box can be loaded into the page after the index, or the index after the box,
+	// so listen on the document and render whenever both are ready.
+	var searchPath = ($('#config-title').data('root') || '/') + 'search.xml';
+	var searchDatas = null;
+	var searchLoading = false;
+	var escapeHtml = function(text) {
+		return $('<i/>').text(text).html();
+	};
+	var renderSearch = function() {
+		var input = document.getElementById('local-search-input');
+		var result = document.getElementById('local-search-result');
+		if (!searchDatas || !input || !result) return;
+		var keywords = input.value.trim().toLowerCase().split(/[\s\-]+/).filter(Boolean);
+		if (!keywords.length) {
+			result.innerHTML = '';
+			return;
+		}
+		var highlight = new RegExp('(' + keywords.map(function(keyword) {
+			return keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		}).join('|') + ')', 'gi');
+		var str = '<ul class="search-result-list">';
+		searchDatas.forEach(function(data) {
+			var title = data.title.toLowerCase();
+			var content = data.content.toLowerCase();
+			var isMatch = keywords.every(function(keyword) {
+				return title.indexOf(keyword) >= 0 || content.indexOf(keyword) >= 0;
+			});
+			if (!isMatch) return;
+			var start = Math.max(content.indexOf(keywords[0]) - 20, 0);
+			// split() with a capture group puts the matched keywords at the odd positions
+			var summary = data.content.substr(start, 100).split(highlight).map(function(part, i) {
+				return i % 2 ? '<em class="search-keyword">' + escapeHtml(part) + '</em>' : escapeHtml(part);
+			}).join('');
+			str += '<li><a href="' + data.url + '" class="search-result-title" target="_blank">' + escapeHtml(data.title) + '</a>';
+			str += '<p class="search-result">' + summary + '...</p></li>';
+		});
+		result.innerHTML = str + '</ul>';
+	};
+	var loadSearch = function() {
+		if (searchDatas || searchLoading) return;
+		searchLoading = true;
 		$.ajax({
-			url: path,
-			dataType: "xml",
-			success: function( xmlResponse ) {
-				// 从xml中获取相应的标题等数据
-				var datas = $( "entry", xmlResponse ).map(function() {
+			url: searchPath,
+			dataType: 'xml',
+			success: function(xmlResponse) {
+				searchDatas = $('entry', xmlResponse).map(function() {
+					var html = $('content', this).text().replace(/<[^>]+>/g, ' ');
 					return {
-						title: $( "title", this ).text(),
-						content: $("content",this).text(),
-						url: $( "url" , this).text()
+						title: $('title', this).text().trim(),
+						content: $('<textarea/>').html(html).text().replace(/\s+/g, ' ').trim(),
+						url: $('url', this).text()
 					};
 				}).get();
-				//ID选择器
-				var $input = document.getElementById(search_id);
-				var $resultContent = document.getElementById(content_id);
-				$input.addEventListener('input', function(){
-					var str='<ul class=\"search-result-list\">';                
-					var keywords = this.value.trim().toLowerCase().split(/[\s\-]+/);
-					$resultContent.innerHTML = "";
-					if (this.value.trim().length <= 0) {
-						return;
-					}
-					// 本地搜索主要部分
-					datas.forEach(function(data) {
-						var isMatch = true;
-						var content_index = [];
-						var data_title = data.title.trim().toLowerCase();
-						var data_content = data.content.trim().replace(/<[^>]+>/g,"").toLowerCase();
-						var data_url = data.url;
-						var index_title = -1;
-						var index_content = -1;
-						var first_occur = -1;
-						// 只匹配非空文章
-						if(data_title != '' && data_content != '') {
-							keywords.forEach(function(keyword, i) {
-								index_title = data_title.indexOf(keyword);
-								index_content = data_content.indexOf(keyword);
-								if( index_title < 0 && index_content < 0 ){
-									isMatch = false;
-								} else {
-									if (index_content < 0) {
-										index_content = 0;
-									}
-									if (i == 0) {
-										first_occur = index_content;
-									}
-								}
-							});
-						}
-						// 返回搜索结果
-						if (isMatch) {
-						//结果标签
-							str += "<li><a href='"+ data_url +"' class='search-result-title' target='_blank'>"+ data_title +"</a>";
-							var content = data.content.trim().replace(/<[^>]+>/g,"");
-							if (first_occur >= 0) {
-								// 拿出含有搜索字的部分
-								var start = first_occur - 6;
-								var end = first_occur + 6;
-								if(start < 0){
-									start = 0;
-								}
-								if(start == 0){
-									end = 10;
-								}
-								if(end > content.length){
-									end = content.length;
-								}
-								var match_content = content.substr(start, end); 
-								// 列出搜索关键字，定义class加高亮
-								keywords.forEach(function(keyword){
-									var regS = new RegExp(keyword, "gi");
-									match_content = match_content.replace(regS, "<em class=\"search-keyword\">"+keyword+"</em>");
-								})
-								str += "<p class=\"search-result\">" + match_content +"...</p>"
-							}
-						}
-					})
-					$resultContent.innerHTML = str;
-				})
+				renderSearch();
+			},
+			complete: function() {
+				searchLoading = false;
 			}
-		})
+		});
 	};
-	var path = "/search.xml";
-	if(document.getElementById('local-search-input') !== null){
-		searchFunc(path, 'local-search-input', 'local-search-result');
+	$(document).on('input', '#local-search-input', function() {
+		loadSearch();
+		renderSearch();
+	});
+	if (document.getElementById('local-search-input') !== null) {
+		loadSearch();
 	}
 	
 	
@@ -451,7 +430,7 @@ $(function() {
                 setTimeout(function() {
                     Diaspora.HS($(e.target), 'push')
                     $('.toc').fadeIn(1000);
-					searchFunc(path, 'local-search-input', 'local-search-result');
+					loadSearch();
                 }, 300)
                 return false;
                 break;	

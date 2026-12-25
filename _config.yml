@@ -82,7 +82,7 @@ meta_generator: true
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
 ## updated_option supports 'mtime', 'date', 'empty'
-updated_option: 'mtime'
+updated_option: 'date'
 
 # Pagination
 ## Set per_page to 0 to disable pagination
@@ -101,6 +101,16 @@ ignore:
 theme: diaspora
 
 # Deployment (now handled by GitHub Actions)
+
+# RSS (hexo-generator-feed); the theme adds the <link> itself
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+  # posts without an excerpt: cut at the end of a paragraph, not inside a tag
+  content_limit: 1000
+  content_limit_delim: '</p>'
+  autodiscovery: false
 
 search:
   path: search.xml

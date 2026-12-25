@@ -227,9 +227,9 @@ Dynamic Workflows 的六種 Pattern 是起點，Self-Improving 的四層系統�
 
 ## 系列文章索引
 
-- [（一）Dynamic Workflows 與六大設計模式](/2026/06/11/claude-blog-workflows-1-dynamic-patterns/)
-- [（二）Self-Improving Agents 的四層成長系統](/2026/06/11/claude-blog-workflows-2-self-improving-agents/)
-- [（三）Planning Layer 與大型重構範本](/2026/06/11/claude-blog-workflows-3-planning-layer/)（本文）
+- [（一）Dynamic Workflows 與六大設計模式](/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-1-dynamic-patterns/)
+- [（二）Self-Improving Agents 的四層成長系統](/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-2-self-improving-agents/)
+- [（三）Planning Layer 與大型重構範本](/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-3-planning-layer/)（本文）
 
 ---
 
