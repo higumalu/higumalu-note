@@ -66,14 +66,9 @@ put('source/js/covers.js', js(covers.replace(spare, 'id===cur.id?li.dataset.spar
 put('source/js/quotes.js', js(read('quotes.js'), 'quotes.js'));
 put('source/js/home.js', inline('home.html'));
 put('source/js/post.js', inline('post.html'));
-
-/* Fonts: the mockup lists the characters of its own page; here every page lists its own (helper `letters` in article.js).
-   Once the partial no longer points to Google Fonts, the site brings its own fonts and this step is skipped. */
-if (old('layout/_partial/fonts.ejs') && !String(old('layout/_partial/fonts.ejs')).includes('fonts.googleapis.com')) notes.push('略過 fonts.ejs（已經換成自己的字型）');
-else {
-  const fonts = read('home.html').match(/<link [^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>/g) || die('找不到 Google Fonts 的連結');
-  put('layout/_partial/fonts.ejs', fonts.join('\n').replace(/&text=[^"&]*/, '&text=<%- letters(body) %>') + '\n');
-}
+/* The mockup takes its fonts from Google, the site makes its own (scripts/fonts.js), so the links are never copied. Only say so when the design uses a new typeface. */
+const own = String(old('scripts/fonts.js') || die('找不到 themes/kumaki/scripts/fonts.js'));
+for (const [, f] of read('home.html').matchAll(/\bfamily=([^:&"]+)/g)) if (!own.includes(`'${f.replace(/\+/g, ' ')}'`)) notes.push('注意：設計稿用了新字型「' + f.replace(/\+/g, ' ') + '」，themes/kumaki/scripts/fonts.js 裡還沒有');
 
 /* ================= pictures ================= */
 /* Size of a WebP file, or a reason why it cannot be right. The header says how long the file has to be, so a cut-off file shows. */

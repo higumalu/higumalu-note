@@ -14,7 +14,8 @@
 #   source/css/{style,theme-dark,theme-dark-nojs,daynight}.css
 #   source/js/{covers,quotes,home,post,covers-dark,daynight}.js
 #   source/img/{hero,thumb,wash}-*.webp、lib/pictures.json（每張圖加入的日期）
-#   layout/_partial/{fonts,dark-head,dark-button}.ejs
+#   layout/_partial/{dark-head,dark-button}.ejs
 # 自己的樣式寫在 source/css/pages.css。
+# 設計稿的 Google 字型連結不會抄過來，網站建置時自己做字型（themes/kumaki/scripts/fonts.js）。
 set -eu
 exec node "$(dirname "$0")/sync-from-mockup.js" "$@"

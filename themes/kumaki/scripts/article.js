@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const {plain, bare, decode, description} = require('../lib/text');
+const {plain, bare, description} = require('../lib/text');
 const helper = (name, fn) => hexo.extend.helper.register(name, fn);
 
 // "$" is escaped too: scripts/mathjax-inline.js reads every "$…$" in the finished page as a formula.
@@ -29,18 +29,6 @@ helper('runs', t => {
 
 // A number inside an English name does not start a line on its own: "Inkling 2 Mini" stays together.
 helper('tied', s => s.replace(/(?<=[A-Za-z]) (\d[\d.]*) (?=[A-Za-z])/g, '\u00a0$1\u00a0'));
-
-// The characters a page can show in the headline font, for its Google Fonts address: everything outside the article text,
-// the headings and table heads inside it, and the words that scripts add later. One small file instead of a dozen large ones.
-const LATER = '找到篇符合「」的文章不換個關鍵字試點圖看大程式碼表格可左右捲動連內文一起上下張閉目錄切成亮暗色正在讀取失敗這次只了標題和籤，。、：（）×＋…';
-helper('letters', html => {
-  const text = decode(html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, '')
-    .replace(/<div class="prose">[\s\S]*<\/article>/, x => (x.match(/<(h[2-6]|th|summary)\b[\s\S]*?<\/\1>/g) || []).join(''))
-    .replace(/<[^>]+>/g, '')) + LATER;
-  const set = new Set(Array.from({length: 95}, (_, i) => String.fromCharCode(32 + i)));
-  for (const c of text) if (c > '\u00a0' && !/[\p{Extended_Pictographic}\p{M}\p{C}]/u.test(c)) set.add(c);
-  return encodeURIComponent([...set].sort().join('')).replace(/'/g, '%27');
-});
 
 // Address of a file in the theme, with a mark that changes when the file does, so browsers never mix old and new.
 helper('asset', function(file) {
