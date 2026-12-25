@@ -87,6 +87,9 @@ main>.page:last-child{padding-bottom:64px} /* About: nothing follows the text, s
 .comments{max-width:42.5em;margin-top:56px}
 
 .plain .prose :is(p,li){text-wrap:pretty}
+/* a link into the text (footnotes, h4 to h6) stops where h2 and h3 do in style.css: below the edge, on small screens below the bar */
+.prose [id]{scroll-margin-top:24px}
+@media (max-width:999px){.prose [id]{scroll-margin-top:66px}}
 
 /* the picture at full size */
 .zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(18 20 30/.94);color:#fff;overflow:hidden}
