@@ -13,7 +13,7 @@ timezone: Asia/Taipei
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://higumalu.github.io/higumalu-note
+url: https://higumalu.com/higumalu-note
 root: /higumalu-note/
 permalink: :title/
 permalink_defaults:

@@ -319,4 +319,4 @@ DSH 的最大差異：**它不只是讓 Agent 跑起來，而是讓 Agent 在複
 
 ---
 
-*本文同步發表於 [higumalu-note](https://higumalu.github.io/higumalu-note/)。*
+*本文同步發表於 [higumalu-note](https://higumalu.com/higumalu-note/)。*
