@@ -2,7 +2,19 @@
 <div id="screen">
     <div id="mark">
         <div class="layer" data-depth="0.4">
-            <%- image_tag(theme.welcome_cover || first.cover || "/img/welcome-cover.jpg", {id: "cover", crossorigin: "anonymous", width: 1920, height: 1080}) %>
+            <img id="cover" alt="" width="1920" height="1080" data-covers="<%= JSON.stringify(theme.welcome_covers.map(function(c){ return url_for(c) })) %>">
+            <script>
+            // Runs before the first paint: pick a cover other than the one shown last time.
+            (function(img) {
+                var covers = JSON.parse(img.getAttribute('data-covers')), last = null;
+                try { last = localStorage.getItem('last-cover'); } catch (e) {}
+                var others = covers.filter(function(c) { return c !== last; });
+                var pick = others[Math.floor(Math.random() * others.length)] || covers[0];
+                try { localStorage.setItem('last-cover', pick); } catch (e) {}
+                img.src = pick;
+            })(document.getElementById('cover'));
+            </script>
+            <noscript><img src="<%- url_for(theme.welcome_covers[0]) %>" alt="" style="width:100%"></noscript>
         </div>
     </div>
     <div id="vibrant">

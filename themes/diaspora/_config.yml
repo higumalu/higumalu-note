@@ -9,18 +9,14 @@ menu:
 # 是否显示目录
 TOC: true
 
-# 是否自动播放音乐
-autoplay: false
-
-# 默认音乐（随机播放）
-mp3: 
-    - https://link.hhtjim.com/163/475521.mp3
-    - https://link.hhtjim.com/163/1867529146.mp3
-    - https://link.hhtjim.com/163/1860032684.mp3
-    - https://link.hhtjim.com/163/1326016489.mp3
-
-# 首页封面图, 为空时取文章的cover作为封面(注意跨域问题,建议使用同源图片)
-welcome_cover: /img/nenawelcomcover.jpg
+# 首頁封面圖：每次進站隨機換一張，不會和上一次重複（請用同網域的圖片）
+welcome_covers:
+  - /img/nenawelcomcover.jpg
+  - /img/nenacover02.jpg
+  - /img/nenacover03.jpg
+  - /img/nenacover04.jpg
+  - /img/nenacover06.jpg
+  - /img/nenacover07.jpg
 
 # 默认文章封面图（随机调用,支持外链）
 cover: 
@@ -44,8 +40,8 @@ local_search:
     # 是否启用
     enable: true
 
-# 是否显示 一言(hitokoto)
-hitokoto: true
+# 選單裡的英文短句（內容在 source/js/quotes.js）
+quotes: true
 
 # 链接(可选:facebook,twitter,github,wechat,email)
 links:

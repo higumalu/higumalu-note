@@ -9,7 +9,7 @@
 	<span class="target"></span>
 	<center>
 	<div class="hitokoto">
-		<span class="typed" id="hitokoto" data-st="<%=theme.hitokoto%>"></span>
+		<% if (theme.quotes) { %><span class="typed" id="quote" lang="en"></span><% } %>
 	</div>
 	</center>
 	
