@@ -526,17 +526,17 @@
     <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/categories/Hermes/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
     
     
+    <category term="Crawl4AI" scheme="https://higumalu.com/higumalu-note/tags/Crawl4AI/"/>
+    
     <category term="Docker" scheme="https://higumalu.com/higumalu-note/tags/Docker/"/>
     
     <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
     
+    <category term="爬蟲" scheme="https://higumalu.com/higumalu-note/tags/%E7%88%AC%E8%9F%B2/"/>
+    
     <category term="搜尋系統" scheme="https://higumalu.com/higumalu-note/tags/%E6%90%9C%E5%B0%8B%E7%B3%BB%E7%B5%B1/"/>
     
     <category term="self-host" scheme="https://higumalu.com/higumalu-note/tags/self-host/"/>
-    
-    <category term="Crawl4AI" scheme="https://higumalu.com/higumalu-note/tags/Crawl4AI/"/>
-    
-    <category term="爬蟲" scheme="https://higumalu.com/higumalu-note/tags/%E7%88%AC%E8%9F%B2/"/>
     
   </entry>
   
@@ -574,8 +574,6 @@
     <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/categories/Hermes/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
     
     
-    <category term="SearXNG" scheme="https://higumalu.com/higumalu-note/tags/SearXNG/"/>
-    
     <category term="Docker" scheme="https://higumalu.com/higumalu-note/tags/Docker/"/>
     
     <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
@@ -583,6 +581,8 @@
     <category term="搜尋系統" scheme="https://higumalu.com/higumalu-note/tags/%E6%90%9C%E5%B0%8B%E7%B3%BB%E7%B5%B1/"/>
     
     <category term="self-host" scheme="https://higumalu.com/higumalu-note/tags/self-host/"/>
+    
+    <category term="SearXNG" scheme="https://higumalu.com/higumalu-note/tags/SearXNG/"/>
     
   </entry>
   
