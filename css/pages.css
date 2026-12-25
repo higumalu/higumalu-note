@@ -129,3 +129,20 @@ main>.page:last-child{padding-bottom:64px} /* About: nothing follows the text, s
 .prose figure.highlight .line span{display:inline;margin:0;font-family:inherit}
 @media (min-width:1000px){.page.no-toc .body{width:100%}}
 .prose .MathJax_CHTML.is-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.3em 0}
+
+/* ---- 首頁換圖（js/slides.js） ----
+   滑動的一秒裡，畫面上有兩張圖，各自帶著自己的底色和夜色；標題和選單也有兩份（.ghost），一份舊顏色、一份新顏色，各自露出斜邊的一側。
+   原本的標題和選單先隱形，但還是點得到。停下來就和平常一樣。 */
+.is-sliding>picture{transition:none;will-change:transform;background:var(--wash) center/cover}
+.pic.is-sliding::after{display:none}
+html.is-sliding :is(.hero>.wedge,body>.bar){opacity:0}
+.ghost{display:contents}
+.ghost.was{color:var(--on)}
+.ghost>*{pointer-events:none}
+.ghost :is(.film i,.go a,.go a::after,.bar nav a),.ghost .bar::before{transition:none}
+.ghost.was .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--was-shade)!important}
+.ghost.was .logo img{filter:var(--was-logo)!important}
+@media (max-width:559px),(max-aspect-ratio:5/4){
+  .is-sliding>picture{background:none}
+  .is-sliding>picture::before{content:"";position:absolute;inset:0 0 auto;height:max(130svh,1300px);background:var(--wash) 0 0/100% 100%}
+}
