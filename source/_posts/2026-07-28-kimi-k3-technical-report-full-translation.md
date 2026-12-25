@@ -43,7 +43,7 @@ mathjax: true
 
 實現這一 regime 需要能隨架構複雜度、模型規模和軌跡長度擴展的基礎設施。針對 KDA 的系統共同設計，我們開發了融合內核、KDA Context Parallelism 和狀態感知前綴緩存，使 KDA 在設備內、跨設備和跨請求上都高效。對於 2.8 兆參數 MoE 預訓練，MoonEP 提供完美均衡的專家執行（靜態計算形狀、零拷貝通信），配合內存高效訓練和多模態編碼器優化，在有限內存下維持高利用率。針對百萬 Token Agentic 強化學習，我們的協作系統結合部分 Rollout、外部 KV-Cache 保留、自適應節流和可恢復 MicroVM Sandbox，以保持長壽模型和環境狀態。最後，專門化內核與緩存/預算感知調度將這些創新轉化為可預測的生產服務。
 
-由此產生的模型建立了新的開放前沿。在涵蓋長程 Coding、Agentic、知識、推理和視覺任務的基準測試上，Kimi K3 總體落後於最強的私有系統——Claude Fable 5 和 GPT-5.6 Sol——但一致性地超越了評估套件中的其他開源和私有模型（如圖 1 所示）。
+由此產生的模型建立了新的開放前沿。在涵蓋長程 Coding、Agentic、知識、推理和視覺任務的基準測試上，Kimi K3 總體落後於最強的私有系統——Claude Fable 5 和 GPT-5.6 Sol——但一致性地超越了評估套件中的其他開源和私有模型（如原文圖 1 所示）。
 
 我們的貢獻總結如下：
 
@@ -67,7 +67,7 @@ Kimi K3 的架構設計為在三個互補維度上擴展信息流：**序列長�
 結合精煉的數據和訓練配方，它們帶來相比 Kimi K2 約 **2.5 倍**的整體擴展效率提升。圖 2 提供了架構總覽。
 
 ![Kimi K3 整體架構](/higumalu-note/images/k3_tech_report/architecture.png)
-*Kimi K3 整體架構，按 Token、Channel 和 Layer 三個混合維度組織，輸入端有原生視覺通道。*
+*圖 2：Kimi K3 整體架構，按 Token、Channel 和 Layer 三個混合維度組織，輸入端有原生視覺通道。*
 
 ---
 
@@ -101,11 +101,11 @@ Query、Key、Value 投影依次應用 ShortConv 和 Swish [139]，Query 和 Key
 
 $$\gamma_{i \to j}^{[t]} := \prod_{r=i}^j \alpha_r^{[t]}, \quad \gamma_r^{[t]} := \gamma_{1 \to r}^{[t]}$$
 
-如 Kimi Linear 中，$\Gamma_{1 \to C}^{[t]} \in \mathbb{R}^{C \times d_k}$ 將 $\gamma_1^{[t]}, ..., \gamma_C^{[t]}$ 按行堆疊。UT 變換產生 $U[t]$ 和 $W[t]$，從而定義偽 Value 項 $eV[t] := U[t] - W[t]S[t]$。給定傳入狀態 $S[t]$，chunk $t$ 中的所有輸出並行計算為：
+如 Kimi Linear 中，$\Gamma_{1 \to C}^{[t]} \in \mathbb{R}^{C \times d_k}$ 將 $\gamma_1^{[t]}, ..., \gamma_C^{[t]}$ 按行堆疊。UT 變換產生 $U[t]$ 和 $W[t]$，從而定義偽 Value 項 $\tilde{V}[t] := U[t] - W[t]S[t]$。給定傳入狀態 $S[t]$，chunk $t$ 中的所有輸出並行計算為：
 
 $$A[t] = \text{Tril}\left((Q[t] \odot \Gamma_{1 \to C}^{[t]}) \cdot (K[t] / \Gamma_{1 \to C}^{[t]})^\top\right)$$
 
-$$O[t] = \underbrace{(\Gamma_{1 \to C}^{[t]} \odot Q[t]) S[t]}_{\text{inter-chunk}} + \underbrace{A[t] \cdot eV[t]}_{\text{intra-chunk}}$$
+$$O[t] = \underbrace{(\Gamma_{1 \to C}^{[t]} \odot Q[t]) S[t]}_{\text{inter-chunk}} + \underbrace{A[t] \cdot \tilde{V}[t]}_{\text{intra-chunk}}$$
 
 對於矩陣 $M$，$\text{Tril}(M)$ 將所有嚴格上三角 entries 置零，保留下三角 entries（包括對角線）。此 mask 在 chunk 內強制執行因果交互，對角線保留是因為每個輸出讀取當前 Token 更新後的狀態。$O[t]$ 的第一項承載來自先前 chunks 的信息，第二項處理當前 chunk 內的交互。
 
@@ -203,7 +203,7 @@ Gated Linear Unit（GLU）以 sigmoid 閘控線性 value 分支，計算 $\mathr
 $$\mathrm{SiTU\text{-}GLU}(x)=\Bigl[\beta_1\tanh\!\Bigl(\frac{W_g x}{\beta_1}\Bigr)\odot\mathrm{Sigmoid}(W_g x)\Bigr]\odot\Bigl[\beta_2\tanh\!\Bigl(\frac{W_u x}{\beta_2}\Bigr)\Bigr]
 \quad (12)$$
 
-對 Kimi K3，我們取 gate 分支 $\beta_1=4$、up 分支 $\beta_2=25$。縮放 tanh 在原點附近近似線性、在大幅度處有界，使 SiTU-GLU 能保留 SwiGLU 的局部響應，同時約束乘積中的兩個因子。圖 4 在同一切片上比較 GLU、SwiGLU 與 SiTU-GLU 的分支定義與標量響應。§B 給出局部展開、極限情形、形式輸出上界，以及與硬裁剪的比較。
+對 Kimi K3，我們取 gate 分支 $\beta_1=4$、up 分支 $\beta_2=25$。縮放 tanh 在原點附近近似線性、在大幅度處有界，使 SiTU-GLU 能保留 SwiGLU 的局部響應，同時約束乘積中的兩個因子。原文圖 4 在同一切片上比較 GLU、SwiGLU 與 SiTU-GLU 的分支定義與標量響應。§B 給出局部展開、極限情形、形式輸出上界，以及與硬裁剪的比較。
 
 #### 2.3.3 Quantile Balancing
 
@@ -238,7 +238,7 @@ margin 是從原始分數 $s_{i,j}$ 減去偏置後的截斷 $\alpha_i^{(t)}$，
 
 Kimi K3 是原生多模態的：文本、圖像與視頻由單一共享骨幹在同一上下文中處理，沒有事後模態對齊階段。此設計是 §1 所述長程、vision-in-the-loop 行為的架構基礎。渲染輸出與其產生代碼同處一條 Token 流中；模型可寫代碼、檢視結果的截圖或視頻幀，並迭代 refinement 視覺產物——使用者介面、圖形、視頻——而無需跨模型交接。
 
-**MoonViT-V2。** 相對 Kimi K2.5 的關鍵分歧是：我們以 next-token prediction **從頭訓練** Kimi K3 的視覺編碼器 MoonViT-V2。既有做法（含 Kimi K2.5 自身）通常以 SigLIP 這類對比預訓練模型初始化視覺編碼器，假定預訓練視覺知識能給模型起跑優勢。我們偏離此做法，主因是訓練穩定性。當預訓練編碼器掛上 LLM 後，聯合優化變得不穩：SigLIP 初始化的 MoonViT-3D 梯度範數持續偏高且常尖峰，而 MoonViT-V2 在整個訓練過程保持穩定（圖 6）。以 next-token prediction 訓練，也讓編碼器表示直接由語言模型目標塑造，而非由偏愛全局語義、弱化細粒度文本與結構線索的對比損失塑造。值得注意的是，MoonViT-V2 在視覺評估上與 SigLIP 初始化基線相當，顯示在大規模多模態語言模型上，對比預訓練並非必要的初始化。
+**MoonViT-V2。** 相對 Kimi K2.5 的關鍵分歧是：我們以 next-token prediction **從頭訓練** Kimi K3 的視覺編碼器 MoonViT-V2。既有做法（含 Kimi K2.5 自身）通常以 SigLIP 這類對比預訓練模型初始化視覺編碼器，假定預訓練視覺知識能給模型起跑優勢。我們偏離此做法，主因是訓練穩定性。當預訓練編碼器掛上 LLM 後，聯合優化變得不穩：SigLIP 初始化的 MoonViT-3D 梯度範數持續偏高且常尖峰，而 MoonViT-V2 在整個訓練過程保持穩定（原文圖 6）。以 next-token prediction 訓練，也讓編碼器表示直接由語言模型目標塑造，而非由偏愛全局語義、弱化細粒度文本與結構線索的對比損失塑造。值得注意的是，MoonViT-V2 在視覺評估上與 SigLIP 初始化基線相當，顯示在大規模多模態語言模型上，對比預訓練並非必要的初始化。
 
 **架構。** 此訓練配方建立在延續 Kimi K2.5 [60, 62] 整體設計的視覺通路上：視覺輸入先由 MoonViT-V2 編碼，再由輕量 MLP 投影器映入 LLM。MoonViT-V2 是約 0.4B 參數的 27 層視覺 Transformer，採用 RMSNorm，並從線性與注意力投影中移除所有偏置——此設計進一步穩定上述從頭優化。圖像與視頻以完全共享參數處理（同 MoonViT-3D）：注意力分解為幀內空間與幀間時間兩遍，時間池化再沿時間維壓縮 Token。投影前，以 $2\times2$ 下採樣的 pixel-shuffle 將視覺 Token 數減為四分之一，使最長 $3584\times3584$ 像素輸入在 1M Token 上下文內仍可負擔。
 
@@ -314,7 +314,11 @@ Kimi K3 採用原生多模態訓練策略：語言與視覺從訓練一開始就
 
 ## 4. 後訓練（Post-Training）
 
-### 4.1 強化學習
+### 4.1.1 Long-Context SFT
+
+在強化學習之前，Kimi K3 在長上下文任務上接受監督微調（SFT），涵蓋長程推理、多文檔問答和代碼補全。關鍵是使用真實的長上下文數據而非簡單的序列拼接。
+
+### 4.1.2 強化學習
 
 Kimi K3 的後訓練明確為 100 萬上下文測試時 scaling 設計。跨四個領域開展強化學習，每個領域覆蓋多個推理努力層級（low / medium / high / max）。
 
@@ -336,21 +340,21 @@ Kimi K3 的後訓練明確為 100 萬上下文測試時 scaling 設計。跨四�
 
 **推理努力 RL**
 
-為在最大化 token 效率的同時微調推理努力，我們在 RL 期間 [60] 實現 per-problem 預算控制機制。每個問題 x 關聯一個初始 token 預算 b₀(x)，從冷啟動模型估計，當軌跡總 token 預算 T(y) 超過縮放閾值 τ · b₀(x) 時，以 −1 覆蓋任務獎勵。對於通用任務，T(y) 測量思考 token 數；對於 agentic 任務，T(y) 包含累計輸出 token（推理軌跡 + 工具調用參數）。訓練遵循 τ 的分階段課程：先用相對大的 τ 訓練 max-budget 變體（仍設置上限抑制過度 overthinking），然後將 τ 退火至更小值得到 high- 和 low-effort 專家模型。τ 的調整由人類在迴指導下 per-domain 配置。各推理層級專家生成的軌跡共同收集，用於監督微調和多教師 On-Policy 蒸餾。
+為在最大化 token 效率的同時微調推理努力，我們在 RL 期間 [60] 實現 per-problem 預算控制機制。每個問題 x 關聯一個初始 token 預算 b₀(x)，從冷啟動模型估計，當軌跡總 token 預算 T(y) 超過縮放閾值 τ · b₀(x) 時，以 −1 覆蓋任務獎勵。對於通用任務，T(y) 測量思考 token 數；對於 agentic 任務，T(y) 包含累計輸出 token（推理軌跡 + 工具調用參數）。訓練遵循 τ 的分階段課程：先用相對大的 τ 訓練 max-budget 變體（仍設置上限抑制過度 overthinking），然後將 τ 退火至更小值得到 high- 和 low-effort 專家模型。τ 的調整由人類在迴路指導下 per-domain 配置。各推理層級專家生成的軌跡共同收集，用於監督微調和多教師 On-Policy 蒸餾。
 
 **Agentic 生成獎勵模型**
 
 對於不可驗證的通用任務，我們採用 Agentic Generative Reward Model（GRM），保留 Kimi K2.5 [59, 60] 中的小組獎勵 tournament 風格二值比較。超越通用 agentic 能力的增強判斷，agentic judge 需遵循強制協議：(1) 閱讀結果、產品或文本輸出；(2) 生成評分 rubrics；(3) 根據 rubrics 對每個候選評分；(4) 將 rubrics 分配的分數記錄在 scorepad 中。為緩解獎勵 hack 趨向越來越冗長輸出，我們應用類似推理努力控制的基於預算的冗長度控制：給定從冷啟動模型估計的初始冗長度 ℓ₀ 和倍增器 σ，輸出長度超過 σ · ℓ₀ 的候選自動失去二值比較。
 
-**多教師 On-Policy 蒸餾**
+### 4.1.3 多教師 On-Policy 蒸餾
 
-我們採用 Multi-Teacher On-Policy Distillation（MOPD）在不同推理努力下整合這些領域專門化能力到統一模型 [76, 135, 29]。訓練時，對於給定領域 d 和採樣的推理努力層級 e ∈ {low, high, max}，優化由對應的教師模型 π(d,e) 引導。給定輸入查詢 x 和前綴回應 y<t，在 yt 上評估的 per-token OPD 獎勵為蒸餾信號，確保統一模型繼承各領域、各努力層級的能力。
+我們採用 Multi-Teacher On-Policy Distillation（MOPD）在不同推理努力下整合這些領域專門化能力到統一模型 [76, 135, 29]。訓練時，對於給定領域 d 和採樣的推理努力層級 e ∈ {low, high, max}，優化由對應的教師模型 $\pi^{(d,e)}_{\text{teacher}}$ 引導。給定輸入查詢 x 和前綴回應 $y_{<t}$，在 $y_t$ 上評估的 per-token OPD 獎勵為蒸餾信號，確保統一模型繼承各領域、各努力層級的能力。
 
-**OPD 獎勵公式**（Eq. 15）：每個 token yt 的 OPD 獎勵定義為：
+**OPD 獎勵公式**（Eq. 15）：每個 token $y_t$ 的 OPD 獎勵定義為：
 
 $$r_{\text{opd}}(y_t | e, x, y_{<t}) = \text{clip}\left(\frac{\text{sg}(\log \pi^{(d,e)}_{\text{teacher}}(y_t | x, y_{<t}))}{\pi_\theta(y_t | e, x, y_{<t})}, -R_{\max}, R_{\max}\right)$$
 
-其中 sg(·) 為 stop-gradient 算子，Rmax > 0 為裁剪閾值。此密集獎勵信號無縫集成到我們的 RL 框架中，自然支持長程任務的 partial rollout 訓練等基礎設施優化。
+其中 sg(·) 為 stop-gradient 算子，$R_{\max} > 0$ 為裁剪閾值。此密集獎勵信號無縫集成到我們的 RL 框架中，自然支持長程任務的 partial rollout 訓練等基礎設施優化。
 
 ### 4.1.4 部署感知後訓練
 
@@ -366,11 +370,11 @@ $$L_{LK} = -\log \sum_{x \in V} \min(p(x), q(x))$$
 
 p 和 q 在 temperature 1 下評估，無輔助真實交叉熵項。Draft 微調遵循後訓練 QAT 配置（§4.1.4），MoE 專家權重為 MXFP4，其輸入激活為 MXFP8，而非專家模組保持更高精度。
 
-### 4.2 Long-Context SFT
+### 4.2.1 統一白盒 RL 環境
 
-在強化學習之前，Kimi K3 在長上下文任務上接受監督微調（SFT），涵蓋長程推理、多文檔問答和代碼補全。關鍵是使用真實的長上下文數據而非簡單的序列拼接。
+使用單一固定 agent harness 進行訓練會導致模型過擬合於特定工具 schema、系統提示、上下文管理機制或交互協議。為解決這個問題，我們開發了一個統一白盒 RL 環境，將 agent harness 表示為可配置、可組合模組的集合，包括工具接口、系統提示、上下文管理策略、技能、記憶、子 agent 及其他組件。透過配置動態組合這些模組，環境可以實例化主流 harness 如 Kimi Code [57]、Claude Code [15]、Codex [20]、OpenClaw [87] 和 Hermes [45]，以及全新 harness。在 RL 訓練期間，我們動態為不同任務組構造不同的 harness 配置，使 Kimi K3 接觸多樣化的模組組合而非單一 harness 的約定。這種抽象同樣可以輕鬆支持跨多個任務領域的 RL，為訓練更通用 agent 提供可擴展的基礎。
 
-### 4.3 知識圖譜引導的任務合成
+### 4.2.2 知識圖譜引導的任務合成
 
 **動機與概述**
 
@@ -387,17 +391,13 @@ p 和 q 在 temperature 1 下評估，無輔助真實交叉熵項。Draft 微調
 ![知識圖譜引導的任務合成流程](/higumalu-note/images/k3_tech_report/knowledge-graph-synthesis.png)
 *圖 9：知識圖譜引導的任務合成流程概覽。層次組織的知識圖譜代表跨多個粒度級別的概念，從廣義領域到細粒度概念。採樣相關節點形成關鍵詞集，用於從互聯網檢索公開材料。每次合成實例中，系統選擇一種任務類型，並利用材料合成相應的訓練任務。*
 
-### 4.2.1 統一白盒 RL 環境
-
-使用單一固定 agent harness 進行訓練會導致模型過擬合於特定工具 schema、系統提示、上下文管理機制或交互協議。為解決這個問題，我們開發了一個統一白盒 RL 環境，將 agent harness 表示為可配置、可組合模組的集合，包括工具接口、系統提示、上下文管理策略、技能、記憶、子 agent 及其他組件。透過配置動態組合這些模組，環境可以實例化主流 harness 如 Kimi Code [57]、Claude Code [15]、Codex [20]、OpenClaw [87] 和 Hermes [45]，以及全新 harness。在 RL 訓練期間，我們動態為不同任務組構造不同的 harness 配置，使 Kimi K3 接觸多樣化的模組組合而非單一 harness 的約定。這種抽象同樣可以輕鬆支持跨多個任務領域的 RL，為訓練更通用 agent 提供可擴展的基礎。
-
 ### 4.2.3 Agentic 環境中的可驗證問題
 
 我們在 agentic 環境中的可驗證問題上訓練 Kimi K3；典型例子包括：多步複雜信息搜索，模型規劃研究、逐步從網路收集證據並產生可驗證答案；專業人士的日常工作，如投資銀行、數據分析和法律實踐，模型在其中分解複雜請求、在沙盒中操作領域工具，並在數十到數百步中完成複雜交付物；以及多步可驗證的視覺推理，涵蓋 STEM 問題、視覺謎題和圖表理解。每個視覺推理軌跡在配備隔離沙盒中 Python 解釋器的 agent 環境中生成：模型迭代編寫並執行代碼以裁剪、縮放或以其他方式變換輸入圖像、執行精確計算或驗證中間結果，並將執行輸出——包括生成的圖像——作為多個交互步驟中的新觀察。隨著模型學會執行適當的圖像操作並收集更多觀察，其在複雜視覺推理任務上的表現穩步提升。
 
 ### 4.2.4 GPU 內核優化任務
 
-為加強 Kimi K3 的 GPU 內核優化能力，我們構建了一個大規模內核任務套件，從單算子內核到融合 mega-內核，源自我們自己和其他高質量 GitHub 倉庫（如 Flash Linear Attention [140]）。該套件涵蓋多樣的 GPU 編程方法，如 CUDA、Triton、CuTe DSL、Gluon、ThunderKittens [111] 和 TileLang [130]，覆蓋廣泛使用的 GPU 架構和數值格式，包括 FP16、BF16、FP8 和 FP4。獎勵同時評估正確性和性能：每個內核提供 PyTorch 參考實現，超過預定義數值誤差閾值的解決方案獲得零獎勵。性能相對於專家實現評分：匹配則獎勵 0.5，接近硬體極限則獎勵趨近 1。為確保獎勵反映真正的優化，我們開發了一個 hack 檢測系統，對 CUDA graph replay、輸入緩存和精度降低等獎勵 hack 策略進行懲罰，並在 Kimi K3 開發過程中持續用新safeguard 擴展。
+為加強 Kimi K3 的 GPU 內核優化能力，我們構建了一個大規模內核任務套件，從單算子內核到融合 mega-內核，源自我們自己和其他高質量 GitHub 倉庫（如 Flash Linear Attention [140]）。該套件涵蓋多樣的 GPU 編程方法，如 CUDA、Triton、CuTe DSL、Gluon、ThunderKittens [111] 和 TileLang [130]，覆蓋廣泛使用的 GPU 架構和數值格式，包括 FP16、BF16、FP8 和 FP4。獎勵同時評估正確性和性能：每個內核提供 PyTorch 參考實現，超過預定義數值誤差閾值的解決方案獲得零獎勵。性能相對於專家實現評分：匹配則獎勵 0.5，接近硬體極限則獎勵趨近 1。為確保獎勵反映真正的優化，我們開發了一個 hack 檢測系統，對 CUDA graph replay、輸入緩存和精度降低等獎勵 hack 策略進行懲罰，並在 Kimi K3 開發過程中持續用新 safeguard 擴展。
 
 ### 4.2.5 個人助理任務
 
@@ -467,7 +467,7 @@ KDA 以固定大小遞歸狀態 $S \in \mathbb{R}^{d_k \times d_v}$ 替代標準
 
 **跨請求狀態復用**：當 KDA 遞歸狀態進入緩存時，它獨立於傳入狀態，可以在之後精確組合。自動 SM 級上下文並行規劃器將序列分區到單個 rank 的 SM，在每個子段上並行評估 chunk 級遞歸，並合併它們以恢復每個段的確切初始狀態。與跨 rank 情況不同，此並行性完全是設備內的，不產生跨設備通信。
 
-**並發調度下的一致性**：為確保並發請求調度下的緩存一致性，我們實施版本控制方案，追蹤每個緩存塊已被哪些請求寫入，並有後台回收過程在保留熱前綴的同時安全驅逐過時版本。命中是滿足兩個階段的最長邊界——始終是物理塊的倍數，無需是物理塊的倍數。在圖 12 中，首 2800 個 token 與前綴匹配的請求命中 B = 2560 = 5 × 512（深入 6144-token 物理塊內部），並從字節位置 2560 恢復 prefill，無需重新計算 [0, B)。
+**並發調度下的一致性**：為確保並發請求調度下的緩存一致性，我們實施版本控制方案，追蹤每個緩存塊已被哪些請求寫入，並有後台回收過程在保留熱前綴的同時安全驅逐過時版本。命中是滿足兩個階段的最長邊界——始終是哈希塊的倍數，無需是物理塊的倍數。在原文圖 12 中，首 2800 個 token 與前綴匹配的請求命中 B = 2560 = 5 × 512（深入 6144-token 物理塊內部），並從字節位置 2560 恢復 prefill，無需重新計算 [0, B)。
 
 ### 5.4.2 KDA 解碼
 
@@ -504,10 +504,10 @@ Stable LatentMoE 同時增加了專家總數和每個 token 激活的專家數�
 
 | Benchmark | Kimi K3 (max) | Claude Fable 5 (max, w/ fallback) | GPT-5.6 Sol (max) | Claude Opus 4.8 (max) | GPT-5.5 (xhigh) | GLM-5.2 (max) |
 |-----------|:---:|:---:|:---:|:---:|:---:|:---:|
-| GPQA Diamond | 93.5 | 92.6 | 94.1 | 91.0 | 93.5 | 91.2 |
-| CritPt | 23.4 | **28.6** | **32.3** | 20.9 | 27.1 | 20.9 |
+| GPQA Diamond | 93.5 | 92.6 | **94.1** | 91.0 | 93.5 | 91.2 |
+| CritPt | 23.4 | 28.6 | **32.3** | 20.9 | 27.1 | 20.9 |
 | AA-LCR | **74.7** | 70.0 | 73.7 | 67.7 | 74.3 | 71.3 |
-| HLE-Full | 43.5 / 56.0 | 53.3 / 63.0 | 44.5 / 58.0 | 49.8 / 57.9 | 41.4 / 52.2 | — |
+| HLE-Full | 43.5 / 56.0 | **53.3** / **63.0** | 44.5 / 58.0 | 49.8 / 57.9 | 41.4 / 52.2 | — |
 
 **Coding 領域**
 
@@ -515,7 +515,7 @@ Stable LatentMoE 同時增加了專家總數和每個 token 激活的專家數�
 |-----------|:---:|:---:|:---:|:---:|:---:|:---:|
 | DeepSWE | 67.5 | 70.0 | **73.0** | 59.0 | 67.0 | 46.2 |
 | ProgramBench | **77.8** | 76.8 | 77.6 | 71.9 | 70.8 | 63.7 |
-| Terminal-Bench 2.1 | **88.3** | 88.0 | 88.8 | 84.6 | 83.4 | 82.7 |
+| Terminal-Bench 2.1 | 88.3 | 88.0 | **88.8** | 84.6 | 83.4 | 82.7 |
 | FrontierSWE | 81.2 | **86.6** | 71.3 | 66.7 | 64.9 | 67.3 |
 | SWE-Marathon | **42.0** | 35.0 | 39.0 | 40.0 | 14.0 | 13.0 |
 | PostTrainBench | 36.6 | **41.4** | 34.6 | 34.1 | 28.4 | 34.3 |
@@ -543,7 +543,7 @@ Stable LatentMoE 同時增加了專家總數和每個 token 激活的專家數�
 | OSWorld-Verified | 84.8 | **85.0** | 83.0 | 83.4 | 79.0 | — |
 | OSWorld 2.0 | 58.3 | **66.1** | 62.6 | 55.7 | 49.5 | — |
 | SaaS-Bench | 60.1 | — | **61.4** | 56.1 | 43.8 | — |
-| τ 3-Banking | **33.4** | 26.8 | 33.0 | 27.6 | 31.3 | 26.8 |
+| $\tau^3$-Banking | **33.4** | 26.8 | 33.0 | 27.6 | 31.3 | 26.8 |
 | Harvey Lab-AA | **94.6** | 93.6 | 87.2 | 91.1 | 86.3 | 91.0 |
 | CorpFin v2 | 71.6 | **71.8** | 64.4 | 66.7 | 68.4 | 66.1 |
 | Finance Agent v2 | 54.4 | **56.3** | 53.8 | 53.9 | 51.8 | 49.7 |
@@ -555,23 +555,23 @@ Stable LatentMoE 同時增加了專家總數和每個 token 激活的專家數�
 |-----------|:---:|:---:|:---:|:---:|:---:|:---:|
 | WorldVQA ForceAnswer | 51.0 | **56.7** | 41.8 | 39.1 | 38.5 | — |
 | OmniDocBench | **91.1** | 89.8 | 85.8 | 87.9 | 89.4 | — |
-| PerceptionBench | 58.5 | **57.2** | 59.7 | 47.2 | 55.8 | — |
+| PerceptionBench | 58.5 | 57.2 | **59.7** | 47.2 | 55.8 | — |
 | Video-MME (w/ sub) | **90.0** | — | 89.5 | 86.0 | 89.3 | — |
-| MMVU | 82.1 | — | **81.2** | 79.2 | 81.7 | — |
+| MMVU | **82.1** | — | 81.2 | 79.2 | 81.7 | — |
 | BabyVision w/ Python | 85.7 | **90.5** | 88.9 | 81.2 | 83.6 | — |
-| MMMU-Pro | 81.6 / 83.4 | 81.2 / 86.5 | **83.0 / 84.6** | 78.9 / 82.7 | 81.2 / 83.2 | — |
-| CharXiv (RQ) | 84.8 / 91.3 | 88.9 / 93.5 | 84.6 / 89.1 | 80.5 / 89.9 | 84.1 / 89.0 | — |
-| Math-Vision | 94.3 / 97.8 | **94.8 / 98.6** | 95.8 / 97.8 | 86.7 / 97.1 | 92.2 / 96.8 | — |
-| ZeroBench-main (pass@5) | 23.0 / 41.0 | 23.0 / 46.0 | 17.0 / 35.0 | 17.0 / 34.0 | 22.0 / 41.0 | — |
+| MMMU-Pro | 81.6 / 83.4 | 81.2 / **86.5** | **83.0** / 84.6 | 78.9 / 82.7 | 81.2 / 83.2 | — |
+| CharXiv (RQ) | 84.8 / 91.3 | **88.9** / **93.5** | 84.6 / 89.1 | 80.5 / 89.9 | 84.1 / 89.0 | — |
+| Math-Vision | 94.3 / 97.8 | 94.8 / **98.6** | **95.8** / 97.8 | 86.7 / 97.1 | 92.2 / 96.8 | — |
+| ZeroBench-main (pass@5) | **23.0** / 41.0 | **23.0** / **46.0** | 17.0 / 35.0 | 17.0 / 34.0 | 22.0 / 41.0 | — |
 
-*註：HLE-Full、MMMU-Pro、CharXiv、Math-Vision、ZeroBench 每個格子報告無工具 / 有工具 augmentation 的分數（vision benchmark 為 Python 工具；HLE-Full 為一般工具）。Agents' Last Exam leaderboard 上，Claude Fable 5 以 xhigh 努力度運行，40% 任務標註為 domain-oof。*
+*註：HLE-Full、MMMU-Pro、CharXiv、Math-Vision、ZeroBench 每個格子報告無工具 / 有工具 augmentation 的分數（vision benchmark 為 Python 工具；HLE-Full 為一般工具）。Agents' Last Exam leaderboard 上，Claude Fable 5 以 xhigh 努力度運行，40% 任務標註為 downgraded。*
 
 ### 6.1.1 基準測試套件
 
 我們沿四個能力維度對 Kimi K3 進行全面評估：
 - **推理與知識**：GPQA Diamond [102]、CritPt [8]、AA-LCR [9]、Humanity's Last Exam（HLE-Full，有/無工具）[94]
 - **Coding**：DeepSWE [31]、ProgramBench [96]、Terminal-Bench 2.1 [79]、FrontierSWE [36]、SWE-Marathon [118]、PostTrainBench [95]、MLS-Bench-Lite [77]、SciCode [122, 8]
-- **Agentic**：BrowseComp [132]、DeepSearchQA [127]、ResearchRubrics [107]、Toolathlon-Verified [70]、MCPMark-Verified [134]、MCP-Atlas [11]、AutomationBench [109]、JobBench [71]、GDPval-AA v2 [91]、AA-Briefcase [8, 2]、Agents' Last Exam（ALE）[4, 116]、APEX-Agents [128]、OfficeQA Pro [88]、SpreadsheetBench 2 [151]、OSWorld-Verified [137] 和 OSWorld 2.0 [144]、SaaS-Bench [110]、τ 3-Banking [1, 8]、Harvey Lab-AA [8, 43]、CorpFin v2 [21]、Finance Agent v2 [35]、Legal Research Bench [66]
+- **Agentic**：BrowseComp [132]、DeepSearchQA [127]、ResearchRubrics [107]、Toolathlon-Verified [70]、MCPMark-Verified [134]、MCP-Atlas [11]、AutomationBench [109]、JobBench [71]、GDPval-AA v2 [91]、AA-Briefcase [8, 2]、Agents' Last Exam（ALE）[4, 116]、APEX-Agents [128]、OfficeQA Pro [88]、SpreadsheetBench 2 [151]、OSWorld-Verified [137] 和 OSWorld 2.0 [144]、SaaS-Bench [110]、$\tau^3$-Banking [1, 8]、Harvey Lab-AA [8, 43]、CorpFin v2 [21]、Finance Agent v2 [35]、Legal Research Bench [66]
 - **Vision**：WorldVQA [150]、OmniDocBench [89]、PerceptionBench [63]、Video-MME [37]、MMVU [149]、BabyVision [13]（均附 Python 工具）。MMMU-Pro [145]、CharXiv (RQ) [131]、Math-Vision [129]、ZeroBench-main [103]（各含無/有 Python 工具 augmentation）
 
 ### 6.1.2 基線模型
@@ -588,7 +588,7 @@ Stable LatentMoE 同時增加了專家總數和每個 token 激活的專家數�
 
 **Vision**：分數三次運行平均，ZeroBench-main 五次。MMMU-Pro 遵循官方協議。WorldVQA 觀察到一致的拒絕行為，透過 prompt engineering 強制回答。
 
-**第三方分數**：GDPval-AA v2、AA-Briefcase、τ 3-Banking、Harvey Lab-AA、APEX-Agents、SciCode、AA-LCR、CritPt 分數引用自 Artificial Analysis [8]（2026 年 7 月 23 日）。Agents' Last Exam 分數引用自官方 leaderboard [4]（2026 年 7 月 23 日）。
+**第三方分數**：GDPval-AA v2、AA-Briefcase、$\tau^3$-Banking、Harvey Lab-AA、APEX-Agents、SciCode、AA-LCR、CritPt 分數引用自 Artificial Analysis [8]（2026 年 7 月 23 日）。Agents' Last Exam 分數引用自官方 leaderboard [4]（2026 年 7 月 23 日）。
 
 ### 6.1.4 評估結果
 
@@ -598,7 +598,7 @@ Stable LatentMoE 同時增加了專家總數和每個 token 激活的專家數�
 
 **Coding**：Kimi K3 在 ProgramBench（77.8%）奪冠；在 SWE-Marathon（GPU 內核導向套件）以 42.0% 領先，比 Claude Fable 5（35.0%）高出 7 分；在 Terminal-Bench 2.1（88.3%）幾乎追平 GPT-5.6 Sol（88.8%）；在長程 FrontierSWE 套件（81.2%）排名第二，僅次於 Claude Fable 5（86.6%）。
 
-**Agentic**：在廣泛套件上領先：BrowseComp（91.2%）、DeepSearchQA（95.0% F1）、ResearchRubrics（76.2%）、MCPMark-Verified（94.5%）、AutomationBench（30.8%）、Harvey Lab-AA（94.6%）、τ 3-Banking（33.4%）。GDPval-AA v2（1,686 Elo）和 AA-Briefcase（1,548 Elo）落後於 Claude Fable 5；OSWorld 2.0 由 Claude Fable 5 領先（66.1% vs 58.3%）；Agents' Last Exam 落後 GPT-5.6 Sol（28.3% vs 29.6%）。
+**Agentic**：在廣泛套件上領先：BrowseComp（91.2%）、DeepSearchQA（95.0% F1）、ResearchRubrics（76.2%）、MCPMark-Verified（94.5%）、AutomationBench（30.8%）、Harvey Lab-AA（94.6%）、$\tau^3$-Banking（33.4%）。GDPval-AA v2（1,686 Elo）和 AA-Briefcase（1,548 Elo）落後於 Claude Fable 5；OSWorld 2.0 由 Claude Fable 5 領先（66.1% vs 58.3%）；Agents' Last Exam 落後 GPT-5.6 Sol（28.3% vs 29.6%）。
 
 **Vision**：結合原生多模態架構和 Python 工具，在 OmniDocBench（91.1%）和 Video-MME（90.0%）上領先；Math-Vision 達 94.3%（有工具 97.8%）；ZeroBench-main 有工具時達 41.0%，追平 Claude Fable 5（46.0%）。
 
@@ -680,10 +680,10 @@ Artificial Analysis 評估了 Kimi K3 [8]。Kimi K3 達到 Intelligence Index v4
 
 | Benchmark | Kimi K3 (max) | Claude Fable 5 (max) | GPT-5.6 Sol (max) | Claude Opus 4.8 (max) | GPT-5.5 (xhigh) | GLM-5.2 (max) |
 |-----------|--------------|---------------------|-------------------|----------------------|-----------------|--------------|
-| Artificial Analysis Intelligence Index v4.1 (#4/580) | **57.1** | 59.9 | 58.9 | 55.7 | 55.0 | 51.1 |
-| Vals AI Vals Index (#2/39) | **74.7%** | 75.1% | 73.1% | 70.4% | 68.0% | 65.0% |
+| Artificial Analysis Intelligence Index v4.1 (#4/580) | 57.1 | **59.9** | 58.9 | 55.7 | 55.0 | 51.1 |
+| Vals AI Vals Index (#2/39) | 74.7% | **75.1%** | 73.1% | 70.4% | 68.0% | 65.0% |
 | Arena WebDev Arena (Elo, #1/99) | **1,678** | 1,634 | 1,630 | 1,565 | 1,507 | 1,592 |
-| Arena Text Arena (Elo, #8/200) | **1,486** | 1,507 | 1,485 | 1,484 | 1,482 | 1,469 |
+| Arena Text Arena (Elo, #8/200) | 1,486 | **1,507** | 1,485 | 1,484 | 1,482 | 1,469 |
 | Arena Agent Arena (#4/37) | 9.1 | **12.7** | 10.1 | 9.8 | 8.8 | 6.5 |
 
 ### 6.4 性價比
@@ -699,7 +699,7 @@ Artificial Analysis 評估了 Kimi K3 [8]。Kimi K3 達到 Intelligence Index v4
 ## 7. 案例研究（Case Studies）
 
 ![GPU 內核優化案例](/higumalu-note/images/k3_tech_report/gpu-case-study.png)
-*圖 14：AttnRes 內核優化案例——橫軸為優化迭代輪次，縱軸為相較 FLA Triton Baseline 的加速百分比（%）。Kimi K3 從 283.6ms 降至 114.4ms（−55.1%），Claude Fable 5 降至 121.4ms（−57.1%），兩者並列第一*
+*圖 14：AttnRes 內核優化案例——橫軸為優化迭代輪次，縱軸為相較 FLA Triton Baseline 的加速百分比（%）。Kimi K3 從 283.6ms 降至 114.4ms（−59.7%），Claude Fable 5 降至 121.4ms（−57.1%），兩者並列第一*
 
 ### 7.1 GPU 內核優化
 
@@ -711,9 +711,7 @@ Kimi K3 在一個標準化配置的沙箱中優化 GPU 內核（每任務最多 
 
 Kimi K3 從零開發了一個完整的 Triton-like 編譯器 MiniTriton，包含自定義 tile 級 Python 前端、Warp 級 MLIR 標注/優化層和 PTX 代碼生成管線。在此基礎上構建雙模式張量庫，提供 PyTorch-like 高層介面，eager 和 forward-only 編譯路徑共享同一編譯器和運行時。庫還提供反向模式 autograd、神經網路模組、分佈式原始運算（NCCL）、稀疏和可視化原始運算。
 
-在 NVIDIA L20 上，MiniTriton 在幾何平均意義下超越 PyTorch eager 和 `torch.compile`。從零開始的 tensor-core 矩陣乘法路徑在大 shape 時接近 cuBLAS，達到測量機器峰值峰值的約 90%。DSL 級別的 KDA [64] prefill 內核超越匹配的 Triton 參考實現。MiniTriton 還能端到端訓練 GPT 模型，損失曲線與 PyTorch 緊密跟蹤，與 torch autograd 的差異在數值上可忽略。
-
-**圖 15：MiniTriton GPU 編譯器案例研究**
+在 NVIDIA L20 上，MiniTriton 在幾何平均意義下超越 PyTorch eager 和 `torch.compile`。從零開始的 tensor-core 矩陣乘法路徑在大 shape 時接近 cuBLAS，達到測量機器峰值的約 90%。DSL 級別的 KDA [64] prefill 內核超越匹配的 Triton 參考實現。MiniTriton 還能端到端訓練 GPT 模型，損失曲線與 PyTorch 緊密跟蹤，與 torch autograd 的差異在數值上可忽略。
 
 | | |
 |:---:|:---:|
@@ -736,13 +734,13 @@ Kimi K3 從零開發了一個完整的 Triton-like 編譯器 MiniTriton，包含
 
 ---
 
-## 9. 結論（Conclusion）
+## 8. 結論（Conclusion）
 
 我們提出了 Kimi K3，一個擁有原生視覺能力、100 萬 Token 上下文窗口的 2.8 兆參數專家混合模型，基於 Kimi Delta Attention 和 Attention Residuals 構建。作為全球首個開放 3T 級模型，Kimi K3 在長程 Coding、Agentic、知識、推理和視覺任務上達到前沿水準。儘管與最強私有模型的差距仍然存在，Kimi K3 以每個人都能觸及的成本建立了新的開放前沿。我們希望它能賦能更廣泛的社群在研究、部署和創新方面取得進展。
 
 ---
 
-## 8. 相關工作（Related Work）
+## 相關工作（Related Work）
 
 本節回顧與 Kimi K3 設計相關的先前工作，涵蓋注意力機制、MoE 架構、測試時 scaling 和基礎設施優化等領域。
 
@@ -851,7 +849,7 @@ Template 採用 XTML（eXtensible Token Markup Language），用三個保留的�
 
 **⁴ NoPE (No Position Encoding)**
 
-標準 Transformer 需要某種方式告訴模型 token 的位置（因為注意力是位置無關的）。RoPE 通過旋轉矩陣將位置編碼融入 query/key；ALiBi 通過 distance-based penalty 實現。NoPE 的思想是：如果注意力機制本身具有「順序敏感性」（例如遞歸狀態攜帶了位置信息），那就不需要顯式位置編碼。KDA 的遞歸狀態本身就攜帶了「哪個 token 是哪個」的相對位置信息，因此不需要 NoPE。
+標準 Transformer 需要某種方式告訴模型 token 的位置（因為注意力是位置無關的）。RoPE 通過旋轉矩陣將位置編碼融入 query/key；ALiBi 通過 distance-based penalty 實現。NoPE 的思想是：如果注意力機制本身具有「順序敏感性」（例如遞歸狀態攜帶了位置信息），那就不需要顯式位置編碼。KDA 的遞歸狀態本身就攜帶了「哪個 token 是哪個」的相對位置信息，因此不需要顯式位置編碼。
 
 **⁵ Tensor Core vs CUDA Core**
 
