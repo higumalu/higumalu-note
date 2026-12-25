@@ -1,0 +1,31 @@
+/* Diagrams (scripts/mermaid.js). Loaded only on pages that have one.
+   The SVG takes its colours from the --mermaid-* variables. Here they point at the theme's own, so day, night and the
+   colour that comes with each painting apply at once. */
+.prose .diagram{
+  max-width:none;overflow-x:auto;padding:24px;border:1px solid var(--line);
+  --thin:color-mix(in srgb,var(--accent) 62%,var(--paper));--fuller:color-mix(in srgb,var(--accent) 24%,var(--paper));--faint:color-mix(in srgb,var(--ink) 2.5%,var(--paper));
+  --mermaid-fontFamily:var(--round);--mermaid-background:var(--paper);--mermaid-textColor:var(--ink);--mermaid-titleColor:var(--accent);--mermaid-lineColor:var(--ink-2);
+  --mermaid-primaryColor:var(--tint);--mermaid-primaryBorderColor:var(--thin);--mermaid-primaryTextColor:var(--ink);--mermaid-nodeTextColor:var(--ink);
+  --mermaid-secondaryColor:var(--fuller);--mermaid-secondaryBorderColor:var(--thin);--mermaid-secondaryTextColor:var(--ink);
+  --mermaid-tertiaryColor:var(--faint);--mermaid-tertiaryBorderColor:var(--line);--mermaid-tertiaryTextColor:var(--ink);
+  --mermaid-noteBkgColor:var(--fuller);--mermaid-noteBorderColor:transparent;--mermaid-noteTextColor:var(--ink);
+  --mermaid-edgeLabelBackground:var(--paper);--mermaid-flowchartEdgeLabelColor:var(--ink-2);--mermaid-classEdgeLabelColor:var(--ink-2);
+  --mermaid-signalColor:var(--ink-2);--mermaid-signalTextColor:var(--ink);--mermaid-sequenceNumberColor:var(--paper);--mermaid-actorLineColor:var(--thin);
+  --mermaid-sectionBkgColor:var(--accent);--mermaid-altSectionBkgColor:var(--paper);--mermaid-gridColor:var(--line);--mermaid-taskTextDarkColor:var(--ink);--mermaid-critTextColor:var(--ink);
+  --mermaid-doneTaskBkgColor:var(--faint);--mermaid-doneTaskBorderColor:var(--ink-2);--mermaid-activeTaskBkgColor:var(--fuller);--mermaid-activeTaskBorderColor:var(--accent);
+  --mermaid-critBkgColor:color-mix(in srgb,#d2452f 26%,var(--paper));--mermaid-critBorderColor:#d2452f;
+  --mermaid-pie1:var(--thin);--mermaid-pie2:var(--fuller);--mermaid-pie3:color-mix(in srgb,var(--ink-2) 45%,var(--paper));--mermaid-pie4:var(--accent);--mermaid-pie5:color-mix(in srgb,var(--ink-2) 18%,var(--paper));
+  --mermaid-pieStrokeColor:var(--paper);--mermaid-pieOuterStrokeColor:transparent;
+}
+/* Never larger than drawn. On a narrow screen it shrinks as far as the words stay readable (12 px), then scrolls in its box. */
+.prose .diagram svg{display:block;height:auto;overflow:visible;min-width:calc(var(--w)*.8);margin:0 auto;font-family:var(--round);font-weight:500;text-autospace:no-autospace}
+.prose .diagram figcaption{margin-top:14px;text-align:center;font-size:15px;line-height:1.6;color:var(--ink-2)}
+/* lighter than mermaid draws it: one thin line everywhere, no frame around words on a line */
+.prose .diagram .edgeLabel>rect{stroke:none}
+.prose .diagram :is(.actor-line,.loopLine,.actor-man *,.messageLine0,.messageLine1){stroke-width:1px}
+.prose .diagram text.actor-man{transform:translateY(5px)}
+.prose .diagram .mermaid-timeline :is(line,.arrowhead){stroke:var(--ink-2);fill:var(--ink-2);stroke-width:1px}
+/* colours an author wrote into a diagram stay as they are, so the words on them keep the dark ink at night too */
+.prose .diagram .node:has(>[fill]:not([fill^=var],[fill=none],text)),.prose .diagram .cluster:has(>rect:not([fill^=var]))>text[fill^=var]{fill:#333}
+.prose .diagram .mermaid-sequence .rect{opacity:.3}
+@media (max-width:559px){.prose .diagram{margin-inline:-20px;padding:18px 20px;border-inline:0}}

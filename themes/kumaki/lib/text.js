@@ -18,4 +18,4 @@ function description(post) {
   return cut(paras.find(t => t.length >= 24 && !/^\S{1,8}[：:]/.test(t)) || paras.find(t => t.length >= 24) || plain(post.content));
 }
 
-module.exports = {plain, bare, description};
+module.exports = {plain, bare, decode, description};

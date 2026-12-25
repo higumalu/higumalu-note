@@ -7,7 +7,7 @@ const {compile} = require('css-select');
 const {parseDocument} = require('htmlparser2');
 
 const BROWSER = 'h1,h2,h3,h4,h5,h6,th,strong,b{font-weight:bold}'; // what browsers do without being told
-const SILENT = new Set(['script', 'style', 'template', 'head', 'svg', 'iframe']);
+const SILENT = new Set(['script', 'style', 'template', 'head', 'iframe']);
 // States and attributes that only exist while the page is in use: leave them out, so the rule always counts.
 const LIVE = /:(?:hover|active|focus(?:-visible|-within)?|visited|link|target|checked|disabled|enabled|open|modal)\b|\[(?:data-|aria-|open|hidden)[^\]]*\]/g;
 const MADE = /:(?:before|after|marker)\b/; // text that is not in the page: its characters are in `generated`
