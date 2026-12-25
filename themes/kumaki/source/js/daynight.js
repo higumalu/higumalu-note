@@ -163,6 +163,8 @@
         if(btn){var r=btn.getBoundingClientRect(),i=0;while(i<100&&edgeAt(S,i/100)+T*(r.top+20-S.H/2)>r.left+20)i++;setTimeout(function(){if(!R.done){btn.style.transition='color .3s';btn.style.color=''}},Math.max(0,S.ms*i/100-150))}
       }
       var css=document.createElement('style');css.textContent=rules;document.head.appendChild(css);R.nodes.push(css);
+      // Chromium 偶爾在動畫自己跑完的那一刻，多畫一格收掉樣式的舊畫面。提前約兩格主動結束，就不會走到那一刻
+      (function near(){if(R.done)return;if((R.anims[0].currentTime||0)>S.ms-34){try{vt.skipTransition()}catch(e){}return}requestAnimationFrame(near)})();
     }).catch(function(){R.end()});
     return R;
   }
