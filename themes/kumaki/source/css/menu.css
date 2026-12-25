@@ -30,9 +30,9 @@ html.dn-docked:not(.is-menu) .bar{--halo:transparent} /* 停靠在目錄列上�
 /* 三條線：左端沿著斜線一條比一條退後；打開時變成叉 */
 .menu-btn path{fill:none;stroke:currentColor;stroke-width:2.2;transform-origin:12px 12px;transition:transform .36s cubic-bezier(.3,.7,.2,1),opacity .16s}
 @media (hover:hover){.menu-btn[aria-expanded=false]:hover path:nth-child(1){transform:translateX(2.5px)}.menu-btn[aria-expanded=false]:hover path:nth-child(3){transform:translateX(-2.5px)}}
-.menu-btn[aria-expanded=true] path:nth-child(1){transform:rotate(45deg) translate(2.5px,6.5px) scaleX(1.55)}
-.menu-btn[aria-expanded=true] path:nth-child(2){transform:scaleX(0);opacity:0}
-.menu-btn[aria-expanded=true] path:nth-child(3){transform:rotate(-45deg) translate(-2.5px,-6.5px) scaleX(1.55)}
+:is(.menu-btn[aria-expanded=true],html.from-page .menu-btn) path:nth-child(1){transform:rotate(45deg) translate(2.5px,6.5px) scaleX(1.55)}
+:is(.menu-btn[aria-expanded=true],html.from-page .menu-btn) path:nth-child(2){transform:scaleX(0);opacity:0}
+:is(.menu-btn[aria-expanded=true],html.from-page .menu-btn) path:nth-child(3){transform:rotate(-45deg) translate(-2.5px,-6.5px) scaleX(1.55)}
 
 /* 文章讀到一半（html.dn-docked，daynight.js）：頂列捲走了，選單鈕和日夜鈕一起停靠在目錄列的右端。
    打開選單時兩顆回到頂列，目錄列上留一份替身（.menu-dock），看起來就沒有動過 */
@@ -128,6 +128,43 @@ html[data-theme=dark] .menu-sweep i::before{background:linear-gradient(var(--n-f
 @keyframes menu-in{from{opacity:0;translate:var(--from,34px 0)}}
 .menu.is-coming .menu-text>*{animation:menu-in .34s cubic-bezier(.2,.7,.2,1) .16s backwards}
 .menu.is-coming .menu-text>:nth-child(2){animation-delay:.2s}.menu.is-coming .menu-text>:nth-child(4){animation-delay:.24s}
+
+html.from-menu,html.from-page{scroll-behavior:auto} /* 去首頁的文章列表時直接到位，不要邊捲邊退開 */
+html.from-page .menu[hidden]{display:block!important} /* 選單的程式接手以前，從別的頁面帶過來的選單就先蓋著 */
+/* 從選單去別的頁面：瀏覽器拍下的選單（old）蓋在新的一頁上，沿著斜線退開，後面跟著兩片色片，和關選單一樣。
+   新的一頁自己不拍（none），底下就是真的頁面，退完時不會有任何變化。色片借用選單留下的兩個小點（.menu-tail），只用它們的外框 */
+.menu-tail i{position:fixed;left:0;top:0;width:1px;height:1px}
+.menu-tail i:nth-of-type(1){view-transition-name:menu-f1}
+.menu-tail i:nth-of-type(2){view-transition-name:menu-f2}
+html.from-menu{view-transition-name:none;--leave:.46s cubic-bezier(.4,.1,.3,1) both;--gap:max(26px,5vw)}
+html.from-menu[data-ink=light]{--press:rgb(16 20 44/.55)}
+html.from-menu:not(.is-leaving)::view-transition-group(*),html.from-menu:not(.is-leaving)::view-transition-old(root){animation-play-state:paused!important} /* 等新的一頁畫好（menu.js：drawn） */
+html.from-menu::view-transition-group(root){animation:none;z-index:2}
+html.from-menu::view-transition-old(root){animation:menu-leave var(--leave)}
+html.from-menu::view-transition-group(menu-f1),html.from-menu::view-transition-group(menu-f2){z-index:1;box-sizing:border-box;width:calc(100vw + 40vh + 2*var(--gap));height:100vh;transform-origin:0 0;border-left:1.5px solid rgb(255 255 255/.7);animation:menu-film var(--leave)}
+html.from-menu::view-transition-group(menu-f1){--from:calc(-40vh - 2*var(--gap));animation-delay:.06s}
+html.from-menu::view-transition-group(menu-f2){--from:calc(-40vh - var(--gap));animation-delay:.03s}
+html.from-menu::view-transition-image-pair(menu-f1),html.from-menu::view-transition-image-pair(menu-f2){background:linear-gradient(var(--press,transparent) 0 0),var(--wash) 0 0/100% 100%;opacity:.42}
+html.from-menu::view-transition-old(menu-f1),html.from-menu::view-transition-old(menu-f2){display:none}
+html.from-menu[data-theme=dark]::view-transition-group(menu-f1),html.from-menu[data-theme=dark]::view-transition-group(menu-f2){border-color:rgb(226 232 255/.4)}
+html.from-menu[data-theme=dark]::view-transition-image-pair(menu-f1),html.from-menu[data-theme=dark]::view-transition-image-pair(menu-f2){background:linear-gradient(var(--n-far,rgb(136 140 205)) 0 0),var(--wash) 0 0/100% 100%;background-blend-mode:multiply}
+@keyframes menu-leave{
+  from{clip-path:polygon(-40vh 0,calc(100vw + 40vh) 0,calc(100vw + 40vh) 100vh,0 100vh)}
+  to{clip-path:polygon(100vw 0,calc(100vw + 40vh) 0,calc(100vw + 40vh) 100vh,calc(100vw + 40vh) 100vh)}
+}
+@keyframes menu-film{from{transform:translateX(var(--from)) skewX(21.8014deg)}to{transform:translateX(calc(100vw + 4px)) skewX(21.8014deg)}}
+@media (max-width:559px),(max-aspect-ratio:5/4){
+  html.from-menu{--gap:max(26px,5vh)}
+  html.from-menu::view-transition-old(root){animation-name:menu-leave-tall}
+  html.from-menu::view-transition-group(menu-f1),html.from-menu::view-transition-group(menu-f2){width:100vw;height:calc(100vh + 40vw + 2*var(--gap));border-left:0;border-top:1.5px solid rgb(255 255 255/.7);animation-name:menu-film-tall}
+  html.from-menu::view-transition-group(menu-f1){--from:calc(-40vw - 2*var(--gap))}
+  html.from-menu::view-transition-group(menu-f2){--from:calc(-40vw - var(--gap))}
+}
+@keyframes menu-leave-tall{
+  from{clip-path:polygon(0 -40vw,100vw 0,100vw calc(100vh + 40vw),0 calc(100vh + 40vw))}
+  to{clip-path:polygon(0 100vh,100vw calc(100vh + 40vw),100vw calc(100vh + 40vw),0 calc(100vh + 40vw))}
+}
+@keyframes menu-film-tall{from{transform:translateY(var(--from)) skewY(21.8014deg)}to{transform:translateY(calc(100vh + 4px)) skewY(21.8014deg)}}
 
 /* ================= 手機、直放和接近正方形的視窗：畫在上面，色片斜斜地升上來 ================= */
 @media (max-width:559px),(max-aspect-ratio:5/4){

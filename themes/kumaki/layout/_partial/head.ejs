@@ -55,6 +55,7 @@ const paint = (is_home() ? '' : ' data-keep') + (topic ? ` data-cover="${page.co
 <link rel="stylesheet" href="<%- asset('css/menu.css') %>">
 <script src="<%- asset('js/covers.js') %>" data-root="<%- config.root %>"<%- paint %>></script>
 <% if (theme.dark) { %><%- partial('_partial/dark-head') %><% } -%>
+<%- partial('_partial/from-menu') -%>
 <%# the quote appears in the menu %>
 <script src="<%- asset('js/quotes.js') %>" defer></script>
 <script src="<%- asset('js/menu.js') %>" defer></script>

@@ -1,0 +1,19 @@
+<%# Coming from the open menu (js/menu.js: carry). Has to run in the head, before the first picture of this page: either the browser still shows its shot of the menu, which slides away (css/menu.css: from-menu), or this page starts with its own menu open and menu.js closes it. Without menu.js the page appears by itself after a moment. Until the menu is gone, clicks do nothing on the page under it (hold): a double click must not open something nobody has seen yet. -%>
+<script>(function(r,m,s){
+try{m=JSON.parse(sessionStorage.getItem('kumaki-menu'));sessionStorage.removeItem('kumaki-menu')}catch(e){}
+if(!m||m.to!==location.pathname+location.search||!m.shot&&Date.now()-m.at>3e3)return;
+s=document.createElement('style');
+function hold(e){if(m.shot||!e.target.closest('.menu,.bar')){e.preventDefault();e.stopImmediatePropagation()}}
+function end(){r.classList.remove('from-menu','is-leaving');s.remove();removeEventListener('click',hold,true)}
+if(m.shot){
+if(!('onpagereveal' in window))return;
+s.textContent='@view-transition{navigation:auto}';r.classList.add('from-menu');
+m.go=function(){if(r.classList.contains('from-menu'))r.classList.add('is-leaving')};
+m.ready=new Promise(function(ok){addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return end();setTimeout(m.go,900);v.ready.then(ok,ok);v.finished.then(end,end);if(v.updateCallbackDone)v.updateCallbackDone.catch(ok)},{once:true})});
+}else{
+s.textContent='html[data-ink] body .menu,html.from-page body .bar,html body .bar:has([aria-expanded=true]){'+m.css+'}html.from-page body .bar .logo img,html body .bar:has([aria-expanded=true]) .logo img{filter:'+m.logo+'!important}';r.classList.add('is-menu','from-page');
+m.go=function(){r.classList.remove('from-page');document.addEventListener('kumaki:menu',function f(){if(!r.classList.contains('is-menu')){document.removeEventListener('kumaki:menu',f);end()}})};
+setTimeout(function(){if(r.classList.contains('from-page')){r.classList.remove('from-page','is-menu');end()}},1500);
+if(document.fonts)document.fonts.load('italic 500 30px Alegreya').catch(function(){});
+}
+document.head.appendChild(s);addEventListener('click',hold,true);window.MenuLeft=m})(document.documentElement)</script>
