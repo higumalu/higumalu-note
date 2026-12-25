@@ -16,13 +16,13 @@ categories: [pydicomRT]
 
 ### 📋 變動內容
 
-這次我更新了 README 文件中 RTSTRUCT 转换为 3D Mask 的使用範例：
+這次我更新了 README 文件中 RTSTRUCT 轉換為 3D Mask 的使用範例：
 
 1. **新增 `calc_image_series_affine_mapping` 函數** — 這個函數用於計算影像序列的仿射映射（affine mapping）和遮罩體積形狀（mask volume shape）。
 
 2. **更新 `rtstruct_to_mask_dict` 調用方式** — 從原本直接傳入 `ds_list`，改為傳入預先計算好的 `affine_mapping` 和 `mask_volume_shape`，提升 3D 遮罩生成的效率和準確性。
 
-這個改變讓使用者能夠更清楚地理解如何正確處理 DICOM 影像的几何資訊，特別是在處理具有傾斜掃描（gantry tilt）的 CT 影像時，仿射映射的正確性至關重要。
+這個改變讓使用者能夠更清楚地理解如何正確處理 DICOM 影像的幾何資訊，特別是在處理具有傾斜掃描（gantry tilt）的 CT 影像時，仿射映射的正確性至關重要。
 
 ### 📁 受影響檔案
 

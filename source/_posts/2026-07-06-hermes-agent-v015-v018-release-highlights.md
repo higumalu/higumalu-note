@@ -46,7 +46,7 @@ Kanban 在這次 release 獲得了最大幅度的功能升級：
 - **Scheduled tasks**：定時任務支援
 - **Worktree-per-task**：每個任務在自己的 git worktree 執行，徹底避免分支衝突
 - **Per-task model overrides**：每個子任務可以指定不同模型
-- **幻觉恢复（Hallucination recovery）**：worker 疑似幻觉輸出時自動重試
+- **幻覺恢復（Hallucination recovery）**：worker 疑似幻覺輸出時自動重試
 
 ### 1.3 效能大幅提升
 
@@ -58,7 +58,7 @@ Kanban 在這次 release 獲得了最大幅度的功能升級：
 
 ### 1.4 安全加固
 
-- **Promptware 防御**：Brainworm 類攻擊的初步抵禦機制
+- **Promptware 防禦**：Brainworm 類攻擊的初步抵禦機制
 - **Bitwarden Secrets Manager**：一個 bootstrap token 取代多個 provider API key
 - **xAI 深度整合**：Web Search plugin、xai-oauth `hermes proxy` 上游、model 偵測與遷移工具、TTS 停頓標記
 
@@ -75,7 +75,7 @@ Kanban 在這次 release 獲得了最大幅度的功能升級：
 - **剪貼簿圖片貼上**
 - **Cmd+K 命令面板**
 - **並發多 profile 會話**
-- **完整簡體中文翻譯**（由 @JimLiu 贡献）
+- **完整簡體中文翻譯**（由 @JimLiu 貢獻）
 - **OAuth 或使用者名稱/密碼連線到遠端 Hermes gateway**
 
 整個桌面應用由 @OutThisLife 從零構建，涵蓋安裝、更新、遠端連線、多 profile 會話、聊天 UX、狀態列模型選擇器，總計 100+ PRs。
@@ -102,7 +102,7 @@ Kanban 在這次 release 獲得了最大幅度的功能升級：
 
 ### 3.1 iMessage 到來 — Photon Spectrum
 
-Hermes 現在可以透過 Photon 的托管線路池收發 iMessage，完全不需要 Mac relay。執行 `hermes photon login` 認證後就能使用，被定位為 BlueBubbles 的後續方案。
+Hermes 現在可以透過 Photon 的託管線路池收發 iMessage，完全不需要 Mac relay。執行 `hermes photon login` 認證後就能使用，被定位為 BlueBubbles 的後續方案。
 
 ### 3.2 Raft Agent Network
 
@@ -110,7 +110,7 @@ Hermes 現在可以透過 Photon 的托管線路池收發 iMessage，完全不�
 
 ### 3.3 Image Generation 學會編輯
 
-不只是生成，現在还能对已有图片进行编辑（inpainting / outpainting）。
+不只是生成，現在還能對已有圖片進行編輯（inpainting / outpainting）。
 
 ### 3.4 背景 Subagent 支援
 
@@ -131,7 +131,7 @@ Hermes 現在可以透過 Photon 的托管線路池收發 iMessage，完全不�
 **過去**：MoA 是一個需要開關的模式，切換麻煩，輸出不透明。
 
 **現在**：
-- 每個命名的 MoA 预设显示为 `moa` provider 下的可選模型，和 Claude、GPT、Grok 完全平等
+- 每個命名的 MoA 預設顯示為 `moa` provider 下的可選模型，和 Claude、GPT、Grok 完全平等
 - 選擇「我的顧問團」就像選擇任何其他模型一樣簡單
 - **每個參考模型的完整推理過程以獨立區塊呈現**：你可以讀到 GPT-5 怎麼想、Claude 怎麼想、Grok 怎麼想，然後才看到匯總答案
 - **匯總答案現在即時串流**，不再像以前那樣靜默很長時間後一次出現

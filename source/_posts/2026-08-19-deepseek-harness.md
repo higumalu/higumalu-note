@@ -95,7 +95,7 @@ flowchart LR
 Cordis 是 DSH 的核心引擎，理解它的概念等於理解整個框架的設計邏輯：
 
 ### 1. Plugin = Service
-插件就是一個帶生命周期的 Service對象，實現 `ctx.<key>` 接口。可以是簡單函數，也可以是完整的類。
+插件就是一個帶生命週期的 Service對象，實現 `ctx.<key>` 接口。可以是簡單函數，也可以是完整的類。
 
 ### 2. Context = 服務容器
 每個 Service 佔據一個穩定的 `ctx.<key>` 位置，其他插件透過 key 查找服務，**而非直接 import 實現**。這就是依賴反轉。
@@ -114,7 +114,7 @@ Cordis 是 DSH 的核心引擎，理解它的概念等於理解整個框架的�
 ```
 
 ### 5. 可逆註冊（ctx.effect）
-所有注册都是副作用，teardown 時自動撤銷。記憶體不會洩漏。
+所有註冊都是副作用，teardown 時自動撤銷。記憶體不會洩漏。
 
 ---
 
@@ -174,7 +174,7 @@ DSH 內建四種模式，針對不同場景：
 |------|------|
 | **Standard** | 完整工具集：file edit、shell、web search、skills、planning、subagents、workflows |
 | **Code** | 把工具包裝成 SDK，讓模型自己寫 TypeScript 程序來組合多步操作 |
-| **Minimal** | 極簡環境：只有 bash + file edit，用於基准測試模型能力 |
+| **Minimal** | 極簡環境：只有 bash + file edit，用於基準測試模型能力 |
 | **Creator** | 插件實驗室：即時檢查 Runtime、測試插件組合、創作新模式 |
 
 ```

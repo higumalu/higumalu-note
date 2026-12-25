@@ -15,7 +15,7 @@ categories: [AI研究]
 
 3D 場景理解（semantic segmentation、instance segmentation）長期依賴專門化骨幹網路（MinkowskiNet、SparseConvNet、Point Transformer），這些架構各自針對 3D 資料特性量身訂做，卻也因此與主流 Transformer 生態脫節，無法直接受惠於 ViT、LLaMA 等模型的軟硬體優化。
 
-Volt 的核心貢獻是：**以最少修改，將原生 ViT Encoder 直接應用於 3D 場景理解**。方法很直接——三個關鍵技術组合：
+Volt 的核心貢獻是：**以最少修改，將原生 ViT Encoder 直接應用於 3D 場景理解**。方法很直接——三個關鍵技術組合：
 
 1. **Volumetric Patch Tokenization**：將連續 3D 點雲離散化為不重疊的 3D 區塊，每個區塊聚合成為一個 token
 2. **3D Rotary Positional Embedding（3D RoPE）**：對 x/y/z 三軸分別計算旋轉位置編碼，讓模型理解每個 patch 的空間位置
@@ -145,7 +145,7 @@ class RoPE_Attention(nn.Module):
         return self.proj(x)
 ```
 
-**Variable-length sequence packing**：不同場景（scene）的 patch tokens **pack 到同一個序列中**，用 `cu_seqlens`（cumulative sequence lengths）標記每個場景的邊界。這樣可以 GPU 并行處理多個場景，避免 padding 浪費記憶體。
+**Variable-length sequence packing**：不同場景（scene）的 patch tokens **pack 到同一個序列中**，用 `cu_seqlens`（cumulative sequence lengths）標記每個場景的邊界。這樣可以 GPU 並行處理多個場景，避免 padding 浪費記憶體。
 
 ### 計算複雜度的實際影響
 
