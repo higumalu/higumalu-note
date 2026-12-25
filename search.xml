@@ -1601,247 +1601,13 @@
         <category>論文翻譯</category>
       </categories>
       <tags>
-        <tag>MoE</tag>
         <tag>美團</tag>
         <tag>LongCat</tag>
+        <tag>MoE</tag>
         <tag>N-gram Embedding</tag>
         <tag>稀疏架構</tag>
         <tag>投機解碼</tag>
         <tag>論文翻譯</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</title>
-    <url>/higumalu-note/2026-10-22-openvlharness-multimodal-agent/</url>
-    <content><![CDATA[<blockquote>
-<p><strong>論文標題</strong>：OpenVLHarness: Real World Visual Agentic Tool-Use with Multimodal Memory<br><strong>作者</strong>：Yu Zhou, Cheng-Fu Yang, Rui Sun, Di Wu, Sibo Peng, Mingyang Zhang, Zhen Yang, Ruiyi Zhang, Nanyun Peng, Zhe Gan, Kai-Wei Chang<br><strong>機構</strong>：UCLA NLP 等研究團隊<br><strong>發布日期</strong>：2026 年 10 月<br><strong>論文連結</strong>：<a href="https://arxiv.org/abs/2610.26860">arXiv:2610.26860</a><br><strong>開源專案</strong>：<a href="https://github.com/uclanlp/OpenVLHarness">GitHub - uclanlp/OpenVLHarness</a><br><strong>專案首頁</strong>：<a href="https://openvlharness.github.io/">openvlharness.github.io</a><br><strong>線上體驗與資料集</strong>：<a href="https://huggingface.co/spaces/uclanlp/OpenVLHarness">Hugging Face Space</a> / <a href="https://huggingface.co/datasets/uclanlp/OpenVLHarness-Evaluation-Datasets">Evaluation Datasets</a></p>
-</blockquote>
-<hr>
-<h2 id="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？"><a href="#前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？" class="headerlink" title="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？"></a>前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？</h2><p>在大型語言模型（LLM）的世界中，自從具備長鏈條反思（Test-Time Compute / Reasoning Effort）的推測架構問世以來，「遇事不決開 High Thinking」似乎成了通用解法。</p>
-<p>然而，當這套思路直接搬到<strong>多模態視覺推理（Multimodal Visual Reasoning）</strong>時，現實卻給了我們一記警鐘。</p>
-<p>在現實真實世界的視覺任務中：</p>
-<ul>
-<li>兩輛車在空間中到底誰離相機更近？距離差多少公分？</li>
-<li>遠處路標模糊不清的小字到底寫什麼？</li>
-<li>畫面角落那個罕見的機械零件型號是什麼？</li>
-<li>圖中有幾十顆細小的螺栓，有沒有漏掉哪一顆？</li>
-</ul>
-<p>這些問題，<strong>光靠模型關起門來在內部神經網絡權重裡「反思」（Thinking）一萬個 Token，是根本推理不出來的</strong>。因為像素解析度有限、模型欠缺度量級深度感應、視覺細節會隨下採樣丟失，而且模型內部也沒有連網的百科與以圖搜圖庫。</p>
-<p>UCLA NLP 團隊在最新的重磅論文 <strong>《OpenVLHarness: Real World Visual Agentic Tool-Use with Multimodal Memory》</strong> 中，透過橫跨 4 大領域、22 個基準測試的嚴格受控實驗，揭示了一個關鍵結論：</p>
-<blockquote>
-<p><strong>「僅僅增加基礎視覺模型的推理算力預算（Inference Budget），在許多視覺任務上帶來的提升非常微弱；真正決定視覺智慧上限的，是『主動感知證據獲取』與『跨步驟的多模態記憶累積』。」</strong></p>
-</blockquote>
-<p>為此，他們開源了 <strong>OpenVLHarness</strong>——一個<strong>完全免微調（Training-free）</strong>、即插即用、賦予任何 MLLM 具備多模態記憶與代碼化空間推理能力的強大視覺 Agent 框架。</p>
-<hr>
-<h2 id="一、核心架構：OpenVLHarness-的三大支柱"><a href="#一、核心架構：OpenVLHarness-的三大支柱" class="headerlink" title="一、核心架構：OpenVLHarness 的三大支柱"></a>一、核心架構：OpenVLHarness 的三大支柱</h2><p>OpenVLHarness 的核心理念，是將多模態大模型從一個「被動的看圖說話者」，轉變為一個<strong>能夠在視覺空間中思考、量測、求證與編程的「視覺偵探」</strong>。</p>
-<p>架構主要由三大核心層次構成：</p>
-<h3 id="1-能力層（Capability-Layer）與-9-大異質感知工具"><a href="#1-能力層（Capability-Layer）與-9-大異質感知工具" class="headerlink" title="1. 能力層（Capability Layer）與 9 大異質感知工具"></a>1. 能力層（Capability Layer）與 9 大異質感知工具</h3><p>OpenVLHarness 整合了當前開源界與業界頂尖的感知模組，並透過任務級（Task-level）介面將其輸出轉換成 MLLM「讀得懂、用得上」的結構化證據（Rendered Evidence、標註疊加圖、精簡數值）：</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th style="text-align:left">能力 (Capability)</th>
-<th style="text-align:left">具體功能與交付成果</th>
-<th style="text-align:left">預設後端服務</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align:left"><strong>Visual Grounding</strong></td>
-<td style="text-align:left">透過自然語言定位目標物體，輸出精準邊界框（BBox）、遮罩（Mask）與標註合成圖</td>
-<td style="text-align:left"><strong>SAM 3</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>OCR</strong></td>
-<td style="text-align:left">圖像任意區域文字提取與版面分析</td>
-<td style="text-align:left"><strong>PaddleOCR-VL</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Depth Estimation</strong></td>
-<td style="text-align:left">像素級單目深度估計，保留精確度量浮點數組與熱力視覺圖</td>
-<td style="text-align:left"><strong>Depth Anything 3</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Camera Trajectory</strong></td>
-<td style="text-align:left">多圖/時序圖像間的相機移動軌跡與 3D 姿態估計</td>
-<td style="text-align:left"><strong>Depth Anything 3</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Zoom-in</strong></td>
-<td style="text-align:left">動態裁切局部感興趣區域，保留原始高解析度細節進行重驗證</td>
-<td style="text-align:left">內建圖像裁切流</td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Text Search</strong></td>
-<td style="text-align:left">聯網搜尋事實資訊、新聞、規格數據並由輔助模型即時摘要</td>
-<td style="text-align:left"><strong>Serper + Qwen3-VL-8B</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Image Search</strong></td>
-<td style="text-align:left">逆向以圖搜圖（Reverse Image Search / Google Lens）尋找視覺相似物體與出處</td>
-<td style="text-align:left"><strong>Serper Lens + Qwen3-VL</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Webpage Visit</strong></td>
-<td style="text-align:left">目標導向的網頁深讀與結構化內容萃取</td>
-<td style="text-align:left"><strong>Serper Scrape + Qwen3-VL</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Python Coding Agent</strong></td>
-<td style="text-align:left">針對記憶體中的深度矩陣、邊界框與分割遮罩編寫代碼計算精確數值</td>
-<td style="text-align:left">本地 Python + 主模型代碼環境</td>
-</tr>
-</tbody>
-</table>
-</div>
-<blockquote>
-<p><strong>亮點設計：解耦輔助模型（Auxiliary Model）</strong><br>所有搜尋工具的文字摘要、以圖搜圖比對與網頁萃取，預設一律交由輕量級的 <strong>Qwen3-VL-8B-Instruct</strong> 獨立並行處理。這使得昂貴的主推理模型（如 GPT-6 Astra 或 32B/235B 大模型）不會被繁瑣的網頁爬蟲雜訊污染上下文，大幅節省 Token 並提升吞吐量。</p>
-</blockquote>
-<hr>
-<h3 id="2-持久化多模態記憶（Persistent-Multimodal-Memory）"><a href="#2-持久化多模態記憶（Persistent-Multimodal-Memory）" class="headerlink" title="2. 持久化多模態記憶（Persistent Multimodal Memory）"></a>2. 持久化多模態記憶（Persistent Multimodal Memory）</h3><p>過去的許多視覺工具系統最大的硬傷就是「<strong>無狀態（Stateless）</strong>」——工具調用完，模型看了一眼圖片輸出，下一步就把原始數值扔了；或是工具生成的圖片無法在後續幾輪繼續引用。</p>
-<p>OpenVLHarness 設計了嚴謹的<strong>跨步驟多模態記憶庫</strong>：</p>
-<ul>
-<li><strong>全域唯一控制代碼（Handles）</strong>：<ul>
-<li>輸入圖像：<code>input_image_0</code>, <code>input_image_1</code>...</li>
-<li>工具生成圖像：<code>tool_generated_image_0</code>, <code>tool_generated_image_1</code>...</li>
-</ul>
-</li>
-<li><strong>原生數值矩陣保留</strong>：<ul>
-<li>當模型執行 <code>Depth Estimation</code> 時，除了回傳一張人類與模型可直觀理解的深度偽彩色視覺圖外，背後的原始 <code>float32</code> 深度矩陣會以變數形式綁定在 Memory 中。</li>
-<li>SAM 3 產生的物體分割 Mask（RLE 編碼）也會被完整保存。</li>
-</ul>
-</li>
-<li><strong>動態環境更新（Environment Update）</strong>：<ul>
-<li>每一輪對話結束，系統會自動在 Context 中注入最新資產清單，模型永遠知道自己手上有哪些可用圖片、已辨識的變數名稱與參考網頁。</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h3 id="3-視覺空間代碼化推理（Coding-in-Visual-Space）"><a href="#3-視覺空間代碼化推理（Coding-in-Visual-Space）" class="headerlink" title="3. 視覺空間代碼化推理（Coding in Visual Space）"></a>3. 視覺空間代碼化推理（Coding in Visual Space）</h3><p>這也是 OpenVLHarness 最具啟發性的設計。傳統視覺模型被問到「這兩張椅子誰更高？中間隔了幾公尺？」時，往往只能依賴神經網路的直覺估計。</p>
-<p>但在 OpenVLHarness 裡，模型可以選擇<strong>調用 Python Coding Agent</strong>：</p>
-<ol>
-<li>先調用 <code>Visual Grounding</code> 取得兩張椅子的 Bounding Box 與 Mask。</li>
-<li>再調用 <code>Depth Estimation</code> 取得該場景的深度矩陣。</li>
-<li>最後<strong>呼叫 Coding Agent 寫一段短 Python 腳本</strong>：<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"><span class="comment"># 直接讀取記憶體中已綁定的變數</span></span><br><span class="line">depth = memory[<span class="string">&quot;depth_array_0&quot;</span>]</span><br><span class="line">mask_a = memory[<span class="string">&quot;segment_chair_1&quot;</span>]</span><br><span class="line">mask_b = memory[<span class="string">&quot;segment_chair_2&quot;</span>]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 計算兩椅子的平均真實深度與 3D 空間距離</span></span><br><span class="line">z_a = np.median(depth[mask_a])</span><br><span class="line">z_b = np.median(depth[mask_b])</span><br><span class="line">delta_z = <span class="built_in">abs</span>(z_a - z_b)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;Spatial depth difference: <span class="subst">&#123;delta_z:<span class="number">.3</span>f&#125;</span> meters&quot;</span>)</span><br></pre></td></tr></table></figure></li>
-<li>本地 Python 執行後將結果回傳給模型，模型據此給出精準且百分之百具備證據支撐的最終答案。</li>
-</ol>
-<p>這種「<strong>感知工具獲取度量原始資料 ➔ 代碼代理解析幾何數學 ➔ MLLM 作出審判</strong>」的閉環，徹底突破了神經網絡不擅長精確浮點數值計算的先天缺陷。</p>
-<hr>
-<h2 id="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理"><a href="#二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理" class="headerlink" title="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理"></a>二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</h2><p>論文在涵蓋 <strong>物體計數與定位（Counting &amp; Grounding）</strong>、<strong>多模態搜尋（Multimodal Search）</strong>、<strong>通用 VQA 與防幻覺（General VQA &amp; Hallucination）</strong>、<strong>空間理解（Spatial Understanding）</strong> 等 22 個權威 Benchmark 上，對 7 種開源與閉源頂級骨幹模型進行了全面評測：</p>
-<h3 id="1-全模型基準評測提升（22-Benchmark-平均分）"><a href="#1-全模型基準評測提升（22-Benchmark-平均分）" class="headerlink" title="1. 全模型基準評測提升（22 Benchmark 平均分）"></a>1. 全模型基準評測提升（22 Benchmark 平均分）</h3><div class="table-container">
-<table>
-<thead>
-<tr>
-<th style="text-align:left">模型骨幹 (Backbone)</th>
-<th style="text-align:center">原始模型得分 (Base)</th>
-<th style="text-align:center">+ OpenVLHarness 得分</th>
-<th style="text-align:center">淨提升幅度 (Gain)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align:left"><strong>Qwen3-VL-8B-Instruct</strong></td>
-<td style="text-align:center">34.24</td>
-<td style="text-align:center"><strong>45.41</strong></td>
-<td style="text-align:center"><strong>+11.17</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Qwen3-VL-32B-Instruct</strong></td>
-<td style="text-align:center">38.30</td>
-<td style="text-align:center"><strong>50.92</strong></td>
-<td style="text-align:center"><strong>+12.62</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>Kimi K3</strong> (Max Reasoning Effort)</td>
-<td style="text-align:center">56.43</td>
-<td style="text-align:center"><strong>66.09</strong></td>
-<td style="text-align:center"><strong>+9.66</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>GPT-5</strong> (Medium Effort)</td>
-<td style="text-align:center">44.37</td>
-<td style="text-align:center"><strong>55.65</strong></td>
-<td style="text-align:center"><strong>+11.28</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>GPT-6 Luna</strong> (Medium Effort)</td>
-<td style="text-align:center">45.76</td>
-<td style="text-align:center"><strong>56.52</strong></td>
-<td style="text-align:center"><strong>+10.76</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>GPT-6 Sol</strong> (Medium Effort)</td>
-<td style="text-align:center">52.67</td>
-<td style="text-align:center"><strong>64.31</strong></td>
-<td style="text-align:center"><strong>+11.64</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>GPT-6 Astra</strong> (Medium Effort)</td>
-<td style="text-align:center">60.27</td>
-<td style="text-align:center"><strong>70.17</strong></td>
-<td style="text-align:center"><strong>+9.90</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>所有模型<strong>在不經過任何監督微調（SFT）或強化學習（RL）的情況下，全線提升約 10~12.6 個百分點</strong>！特別是 8B/32B 開源端側模型，裝載 Harness 之後甚至能直接超越許多原本未掛工具的閉源大模型。</p>
-<hr>
-<h3 id="2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）"><a href="#2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）" class="headerlink" title="2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）"></a>2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</h3><p>論文中一組極具震撼力的對比數據：<strong>GPT-6 Luna 在不同推理算力下的性價比測試</strong>：</p>
-<ul>
-<li><strong>GPT-6 Luna (Max Effort)</strong>：耗費最大思考 Token 預算，得分依舊在 48 分上下。</li>
-<li><strong>Visual Sketchpad / Codex (Max Effort)</strong>：傳統視覺草稿/代碼基線，約 48~49 分。</li>
-<li><strong>GPT-6 Luna (Medium Effort) + OpenVLHarness</strong>：<ul>
-<li><strong>得分達到 56.52 分（反超 7.7 ~ 8.5 分）</strong>！</li>
-<li><strong>整體 Token 成本僅為 Max Effort 基線的 37%</strong>！</li>
-</ul>
-</li>
-</ul>
-<blockquote>
-<p><strong>核心啟示</strong>：在多模態領域，<strong>「高質量的外部感知證據 + 結構化代碼驗證」的智慧槓桿，遠遠高於「在漆黑的房間裡自我冥想（純內部推理）」</strong>。</p>
-</blockquote>
-<hr>
-<h2 id="三、架構部署與工程實踐細節"><a href="#三、架構部署與工程實踐細節" class="headerlink" title="三、架構部署與工程實踐細節"></a>三、架構部署與工程實踐細節</h2><p>OpenVLHarness 的代碼架構非常清晰模組化，採用了生產級微服務解耦：</p>
-<h3 id="1-核心組件切分"><a href="#1-核心組件切分" class="headerlink" title="1. 核心組件切分"></a>1. 核心組件切分</h3><ol>
-<li><strong>Tool Router (<code>openvlharness.services.server</code>)</strong>：<ul>
-<li>統一對外提供 HTTP 端口（預設 <code>8101</code>），路由管理所有工具請求。</li>
-<li>具備自動重試（Exponential Backoff）、超時降級、工具呼叫健康檢查機制。</li>
-</ul>
-</li>
-<li><strong>GPU Perception Workers</strong>：<ul>
-<li>SAM 3、PaddleOCR-VL、Depth Anything 3 分別作為獨立服務進程啟動，便於在多卡或多節點叢集靈活分配顯存。</li>
-</ul>
-</li>
-<li><strong>Auxiliary Model Server</strong>：<ul>
-<li>負責非核心推理的搜尋總結，預設指向本機 vLLM / SGLang 部署的 <code>Qwen3-VL-8B-Instruct</code>。</li>
-</ul>
-</li>
-<li><strong>Agent Orchestrator</strong>：<ul>
-<li>主代理迴圈，支援 OpenAI Chat Completions、Responses API，內建嚴謹的單輪單工具約束（One-call enforcement）與幻覺截斷。</li>
-</ul>
-</li>
-</ol>
-<hr>
-<h2 id="四、個人思考與總結：對-Agent-演進的啟發"><a href="#四、個人思考與總結：對-Agent-演進的啟發" class="headerlink" title="四、個人思考與總結：對 Agent 演進的啟發"></a>四、個人思考與總結：對 Agent 演進的啟發</h2><p>精讀完 OpenVLHarness 的架構與代碼實現後，我認為這項研究對未來具身智能（Embodied AI）與多模態編程 Agent（如 Hermes、自主視覺工作流）帶來了三個極有價值的方向指引：</p>
-<ol>
-<li><strong>記憶體不能只有文字，必須有「多模態句柄（Handles）」</strong>：<br>傳統 LLM Agent 的記憶往往是一堆對話歷程字串或 Markdown。但視覺任務的本質是空間與矩陣，Agent 框架必須具備管理原生 Float32 矩陣、3D 姿態、圖像多版本的狀態機能力。</li>
-<li><strong>不要指望多模態模型做精確幾何算術，讓 Python 來</strong>：<br>MLLM 的長處是「語意理解」與「意圖編排」，短處是「像素級座標運算與空間度量」。將幾何計算交給 Python 腳本（NumPy/SciPy），讓模型只當指揮官，是當前最優的工程解。</li>
-<li><strong>免微調工具鏈架構具備極高的實用生命力</strong>：<br>微調一個 70B+ 的多模態模型成本高昂且容易破壞通用泛化力；OpenVLHarness 用優雅的 API 協定與證據渲染（Evidence Rendering），證明了不用動底層權重，就能榨出模型巨大的未開拓潛能。</li>
-</ol>
-<p>這是一篇理論紮實、工程落地性極強的開源力作，非常推薦關注多模態、視覺推理與 Agent 系統的開發者深入研讀！</p>
-]]></content>
-      <categories>
-        <category>AI</category>
-        <category>論文與開源精讀</category>
-      </categories>
-      <tags>
-        <tag>Agent</tag>
-        <tag>OpenVLHarness</tag>
-        <tag>UCLA</tag>
-        <tag>多模態</tag>
-        <tag>MLLM</tag>
-        <tag>視覺推理</tag>
-        <tag>具身智能</tag>
-        <tag>論文解讀</tag>
       </tags>
   </entry>
   <entry>
@@ -3019,12 +2785,482 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
         <category>模型分析</category>
       </categories>
       <tags>
-        <tag>Kimi</tag>
         <tag>MoE</tag>
+        <tag>Kimi</tag>
         <tag>LLM</tag>
         <tag>KDA</tag>
         <tag>技術報告</tag>
         <tag>翻譯</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</title>
+    <url>/higumalu-note/2026-10-22-openvlharness-multimodal-agent/</url>
+    <content><![CDATA[<blockquote>
+<p><strong>論文標題</strong>：OpenVLHarness: Real World Visual Agentic Tool-Use with Multimodal Memory<br><strong>作者</strong>：Yu Zhou, Cheng-Fu Yang, Rui Sun, Di Wu, Sibo Peng, Mingyang Zhang, Zhen Yang, Ruiyi Zhang, Nanyun Peng, Zhe Gan, Kai-Wei Chang<br><strong>機構</strong>：UCLA NLP 等研究團隊<br><strong>發布日期</strong>：2026 年 10 月<br><strong>論文連結</strong>：<a href="https://arxiv.org/abs/2610.26860">arXiv:2610.26860</a><br><strong>開源專案</strong>：<a href="https://github.com/uclanlp/OpenVLHarness">GitHub - uclanlp/OpenVLHarness</a><br><strong>專案首頁</strong>：<a href="https://openvlharness.github.io/">openvlharness.github.io</a><br><strong>線上體驗與資料集</strong>：<a href="https://huggingface.co/spaces/uclanlp/OpenVLHarness">Hugging Face Space</a> / <a href="https://huggingface.co/datasets/uclanlp/OpenVLHarness-Evaluation-Datasets">Evaluation Datasets</a></p>
+</blockquote>
+<hr>
+<h2 id="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？"><a href="#前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？" class="headerlink" title="前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？"></a>前言：當我們把「思考算力」無止境堆給視覺模型，會發生什麼？</h2><p>在大型語言模型（LLM）的世界中，自從具備長鏈條反思（Test-Time Compute / Reasoning Effort）的推測架構問世以來，「遇事不決開 High Thinking」似乎成了通用解法。</p>
+<p>然而，當這套思路直接搬到<strong>多模態視覺推理（Multimodal Visual Reasoning）</strong>時，現實卻給了我們一記警鐘。</p>
+<p>在現實真實世界的視覺任務中：</p>
+<ul>
+<li>兩輛車在空間中到底誰離相機更近？距離差多少公分？</li>
+<li>遠處路標模糊不清的小字到底寫什麼？</li>
+<li>畫面角落那個罕見的機械零件型號是什麼？</li>
+<li>圖中有幾十顆細小的螺栓，有沒有漏掉哪一顆？</li>
+</ul>
+<p>這些問題，<strong>光靠模型關起門來在內部神經網絡權重裡「反思」（Thinking）一萬個 Token，是根本推理不出來的</strong>。因為像素解析度有限、模型欠缺度量級深度感應、視覺細節會隨下採樣丟失，而且模型內部也沒有連網的百科與以圖搜圖庫。</p>
+<p>UCLA NLP 團隊在最新的重磅論文 <strong>《OpenVLHarness: Real World Visual Agentic Tool-Use with Multimodal Memory》</strong> 中，透過橫跨 4 大領域、22 個基準測試的嚴格受控實驗，揭示了一個關鍵結論：</p>
+<blockquote>
+<p><strong>「僅僅增加基礎視覺模型的推理算力預算（Inference Budget），在許多視覺任務上帶來的提升非常微弱；真正決定視覺智慧上限的，是『主動感知證據獲取』與『跨步驟的多模態記憶累積』。」</strong></p>
+</blockquote>
+<p>為此，他們開源了 <strong>OpenVLHarness</strong>——一個<strong>完全免微調（Training-free）</strong>、即插即用、賦予任何 MLLM 具備多模態記憶與代碼化空間推理能力的強大視覺 Agent 框架。</p>
+<hr>
+<h2 id="一、核心架構：OpenVLHarness-的三大支柱"><a href="#一、核心架構：OpenVLHarness-的三大支柱" class="headerlink" title="一、核心架構：OpenVLHarness 的三大支柱"></a>一、核心架構：OpenVLHarness 的三大支柱</h2><p>OpenVLHarness 的核心理念，是將多模態大模型從一個「被動的看圖說話者」，轉變為一個<strong>能夠在視覺空間中思考、量測、求證與編程的「視覺偵探」</strong>。</p>
+<p>架構主要由三大核心層次構成：</p>
+<h3 id="1-能力層（Capability-Layer）與-9-大異質感知工具"><a href="#1-能力層（Capability-Layer）與-9-大異質感知工具" class="headerlink" title="1. 能力層（Capability Layer）與 9 大異質感知工具"></a>1. 能力層（Capability Layer）與 9 大異質感知工具</h3><p>OpenVLHarness 整合了當前開源界與業界頂尖的感知模組，並透過任務級（Task-level）介面將其輸出轉換成 MLLM「讀得懂、用得上」的結構化證據（Rendered Evidence、標註疊加圖、精簡數值）：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">能力 (Capability)</th>
+<th style="text-align:left">具體功能與交付成果</th>
+<th style="text-align:left">預設後端服務</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Visual Grounding</strong></td>
+<td style="text-align:left">透過自然語言定位目標物體，輸出精準邊界框（BBox）、遮罩（Mask）與標註合成圖</td>
+<td style="text-align:left"><strong>SAM 3</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OCR</strong></td>
+<td style="text-align:left">圖像任意區域文字提取與版面分析</td>
+<td style="text-align:left"><strong>PaddleOCR-VL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Depth Estimation</strong></td>
+<td style="text-align:left">像素級單目深度估計，保留精確度量浮點數組與熱力視覺圖</td>
+<td style="text-align:left"><strong>Depth Anything 3</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Camera Trajectory</strong></td>
+<td style="text-align:left">多圖/時序圖像間的相機移動軌跡與 3D 姿態估計</td>
+<td style="text-align:left"><strong>Depth Anything 3</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Zoom-in</strong></td>
+<td style="text-align:left">動態裁切局部感興趣區域，保留原始高解析度細節進行重驗證</td>
+<td style="text-align:left">內建圖像裁切流</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Text Search</strong></td>
+<td style="text-align:left">聯網搜尋事實資訊、新聞、規格數據並由輔助模型即時摘要</td>
+<td style="text-align:left"><strong>Serper + Qwen3-VL-8B</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Image Search</strong></td>
+<td style="text-align:left">逆向以圖搜圖（Reverse Image Search / Google Lens）尋找視覺相似物體與出處</td>
+<td style="text-align:left"><strong>Serper Lens + Qwen3-VL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Webpage Visit</strong></td>
+<td style="text-align:left">目標導向的網頁深讀與結構化內容萃取</td>
+<td style="text-align:left"><strong>Serper Scrape + Qwen3-VL</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Python Coding Agent</strong></td>
+<td style="text-align:left">針對記憶體中的深度矩陣、邊界框與分割遮罩編寫代碼計算精確數值</td>
+<td style="text-align:left">本地 Python + 主模型代碼環境</td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p><strong>亮點設計：解耦輔助模型（Auxiliary Model）</strong><br>所有搜尋工具的文字摘要、以圖搜圖比對與網頁萃取，預設一律交由輕量級的 <strong>Qwen3-VL-8B-Instruct</strong> 獨立並行處理。這使得昂貴的主推理模型（如 GPT-6 Astra 或 32B/235B 大模型）不會被繁瑣的網頁爬蟲雜訊污染上下文，大幅節省 Token 並提升吞吐量。</p>
+</blockquote>
+<hr>
+<h3 id="2-持久化多模態記憶（Persistent-Multimodal-Memory）"><a href="#2-持久化多模態記憶（Persistent-Multimodal-Memory）" class="headerlink" title="2. 持久化多模態記憶（Persistent Multimodal Memory）"></a>2. 持久化多模態記憶（Persistent Multimodal Memory）</h3><p>過去的許多視覺工具系統最大的硬傷就是「<strong>無狀態（Stateless）</strong>」——工具調用完，模型看了一眼圖片輸出，下一步就把原始數值扔了；或是工具生成的圖片無法在後續幾輪繼續引用。</p>
+<p>OpenVLHarness 設計了嚴謹的<strong>跨步驟多模態記憶庫</strong>：</p>
+<ul>
+<li><strong>全域唯一控制代碼（Handles）</strong>：<ul>
+<li>輸入圖像：<code>input_image_0</code>, <code>input_image_1</code>...</li>
+<li>工具生成圖像：<code>tool_generated_image_0</code>, <code>tool_generated_image_1</code>...</li>
+</ul>
+</li>
+<li><strong>原生數值矩陣保留</strong>：<ul>
+<li>當模型執行 <code>Depth Estimation</code> 時，除了回傳一張人類與模型可直觀理解的深度偽彩色視覺圖外，背後的原始 <code>float32</code> 深度矩陣會以變數形式綁定在 Memory 中。</li>
+<li>SAM 3 產生的物體分割 Mask（RLE 編碼）也會被完整保存。</li>
+</ul>
+</li>
+<li><strong>動態環境更新（Environment Update）</strong>：<ul>
+<li>每一輪對話結束，系統會自動在 Context 中注入最新資產清單，模型永遠知道自己手上有哪些可用圖片、已辨識的變數名稱與參考網頁。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="3-視覺空間代碼化推理（Coding-in-Visual-Space）"><a href="#3-視覺空間代碼化推理（Coding-in-Visual-Space）" class="headerlink" title="3. 視覺空間代碼化推理（Coding in Visual Space）"></a>3. 視覺空間代碼化推理（Coding in Visual Space）</h3><p>這也是 OpenVLHarness 最具啟發性的設計。傳統視覺模型被問到「這兩張椅子誰更高？中間隔了幾公尺？」時，往往只能依賴神經網路的直覺估計。</p>
+<p>但在 OpenVLHarness 裡，模型可以選擇<strong>調用 Python Coding Agent</strong>：</p>
+<ol>
+<li>先調用 <code>Visual Grounding</code> 取得兩張椅子的 Bounding Box 與 Mask。</li>
+<li>再調用 <code>Depth Estimation</code> 取得該場景的深度矩陣。</li>
+<li>最後<strong>呼叫 Coding Agent 寫一段短 Python 腳本</strong>：<figure class="highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"><span class="comment"># 直接讀取記憶體中已綁定的變數</span></span><br><span class="line">depth = memory[<span class="string">&quot;depth_array_0&quot;</span>]</span><br><span class="line">mask_a = memory[<span class="string">&quot;segment_chair_1&quot;</span>]</span><br><span class="line">mask_b = memory[<span class="string">&quot;segment_chair_2&quot;</span>]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 計算兩椅子的平均真實深度與 3D 空間距離</span></span><br><span class="line">z_a = np.median(depth[mask_a])</span><br><span class="line">z_b = np.median(depth[mask_b])</span><br><span class="line">delta_z = <span class="built_in">abs</span>(z_a - z_b)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;Spatial depth difference: <span class="subst">&#123;delta_z:<span class="number">.3</span>f&#125;</span> meters&quot;</span>)</span><br></pre></td></tr></table></figure></li>
+<li>本地 Python 執行後將結果回傳給模型，模型據此給出精準且百分之百具備證據支撐的最終答案。</li>
+</ol>
+<p>這種「<strong>感知工具獲取度量原始資料 ➔ 代碼代理解析幾何數學 ➔ MLLM 作出審判</strong>」的閉環，徹底突破了神經網絡不擅長精確浮點數值計算的先天缺陷。</p>
+<hr>
+<h2 id="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理"><a href="#二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理" class="headerlink" title="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理"></a>二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</h2><p>論文在涵蓋 <strong>物體計數與定位（Counting &amp; Grounding）</strong>、<strong>多模態搜尋（Multimodal Search）</strong>、<strong>通用 VQA 與防幻覺（General VQA &amp; Hallucination）</strong>、<strong>空間理解（Spatial Understanding）</strong> 等 22 個權威 Benchmark 上，對 7 種開源與閉源頂級骨幹模型進行了全面評測：</p>
+<h3 id="1-全模型基準評測提升（22-Benchmark-平均分）"><a href="#1-全模型基準評測提升（22-Benchmark-平均分）" class="headerlink" title="1. 全模型基準評測提升（22 Benchmark 平均分）"></a>1. 全模型基準評測提升（22 Benchmark 平均分）</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">模型骨幹 (Backbone)</th>
+<th style="text-align:center">原始模型得分 (Base)</th>
+<th style="text-align:center">+ OpenVLHarness 得分</th>
+<th style="text-align:center">淨提升幅度 (Gain)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Qwen3-VL-8B-Instruct</strong></td>
+<td style="text-align:center">34.24</td>
+<td style="text-align:center"><strong>45.41</strong></td>
+<td style="text-align:center"><strong>+11.17</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Qwen3-VL-32B-Instruct</strong></td>
+<td style="text-align:center">38.30</td>
+<td style="text-align:center"><strong>50.92</strong></td>
+<td style="text-align:center"><strong>+12.62</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kimi K3</strong> (Max Reasoning Effort)</td>
+<td style="text-align:center">56.43</td>
+<td style="text-align:center"><strong>66.09</strong></td>
+<td style="text-align:center"><strong>+9.66</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-5</strong> (Medium Effort)</td>
+<td style="text-align:center">44.37</td>
+<td style="text-align:center"><strong>55.65</strong></td>
+<td style="text-align:center"><strong>+11.28</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6 Luna</strong> (Medium Effort)</td>
+<td style="text-align:center">45.76</td>
+<td style="text-align:center"><strong>56.52</strong></td>
+<td style="text-align:center"><strong>+10.76</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6 Sol</strong> (Medium Effort)</td>
+<td style="text-align:center">52.67</td>
+<td style="text-align:center"><strong>64.31</strong></td>
+<td style="text-align:center"><strong>+11.64</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GPT-6 Astra</strong> (Medium Effort)</td>
+<td style="text-align:center">60.27</td>
+<td style="text-align:center"><strong>70.17</strong></td>
+<td style="text-align:center"><strong>+9.90</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>所有模型<strong>在不經過任何監督微調（SFT）或強化學習（RL）的情況下，全線提升約 10~12.6 個百分點</strong>！特別是 8B/32B 開源端側模型，裝載 Harness 之後甚至能直接超越許多原本未掛工具的閉源大模型。</p>
+<hr>
+<h3 id="2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）"><a href="#2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）" class="headerlink" title="2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）"></a>2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</h3><p>論文中一組極具震撼力的對比數據：<strong>GPT-6 Luna 在不同推理算力下的性價比測試</strong>：</p>
+<ul>
+<li><strong>GPT-6 Luna (Max Effort)</strong>：耗費最大思考 Token 預算，得分依舊在 48 分上下。</li>
+<li><strong>Visual Sketchpad / Codex (Max Effort)</strong>：傳統視覺草稿/代碼基線，約 48~49 分。</li>
+<li><strong>GPT-6 Luna (Medium Effort) + OpenVLHarness</strong>：<ul>
+<li><strong>得分達到 56.52 分（反超 7.7 ~ 8.5 分）</strong>！</li>
+<li><strong>整體 Token 成本僅為 Max Effort 基線的 37%</strong>！</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p><strong>核心啟示</strong>：在多模態領域，<strong>「高質量的外部感知證據 + 結構化代碼驗證」的智慧槓桿，遠遠高於「在漆黑的房間裡自我冥想（純內部推理）」</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="三、架構部署與工程實踐細節"><a href="#三、架構部署與工程實踐細節" class="headerlink" title="三、架構部署與工程實踐細節"></a>三、架構部署與工程實踐細節</h2><p>OpenVLHarness 的代碼架構非常清晰模組化，採用了生產級微服務解耦：</p>
+<h3 id="1-核心組件切分"><a href="#1-核心組件切分" class="headerlink" title="1. 核心組件切分"></a>1. 核心組件切分</h3><ol>
+<li><strong>Tool Router (<code>openvlharness.services.server</code>)</strong>：<ul>
+<li>統一對外提供 HTTP 端口（預設 <code>8101</code>），路由管理所有工具請求。</li>
+<li>具備自動重試（Exponential Backoff）、超時降級、工具呼叫健康檢查機制。</li>
+</ul>
+</li>
+<li><strong>GPU Perception Workers</strong>：<ul>
+<li>SAM 3、PaddleOCR-VL、Depth Anything 3 分別作為獨立服務進程啟動，便於在多卡或多節點叢集靈活分配顯存。</li>
+</ul>
+</li>
+<li><strong>Auxiliary Model Server</strong>：<ul>
+<li>負責非核心推理的搜尋總結，預設指向本機 vLLM / SGLang 部署的 <code>Qwen3-VL-8B-Instruct</code>。</li>
+</ul>
+</li>
+<li><strong>Agent Orchestrator</strong>：<ul>
+<li>主代理迴圈，支援 OpenAI Chat Completions、Responses API，內建嚴謹的單輪單工具約束（One-call enforcement）與幻覺截斷。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="四、個人思考與總結：對-Agent-演進的啟發"><a href="#四、個人思考與總結：對-Agent-演進的啟發" class="headerlink" title="四、個人思考與總結：對 Agent 演進的啟發"></a>四、個人思考與總結：對 Agent 演進的啟發</h2><p>精讀完 OpenVLHarness 的架構與代碼實現後，我認為這項研究對未來具身智能（Embodied AI）與多模態編程 Agent（如 Hermes、自主視覺工作流）帶來了三個極有價值的方向指引：</p>
+<ol>
+<li><strong>記憶體不能只有文字，必須有「多模態句柄（Handles）」</strong>：<br>傳統 LLM Agent 的記憶往往是一堆對話歷程字串或 Markdown。但視覺任務的本質是空間與矩陣，Agent 框架必須具備管理原生 Float32 矩陣、3D 姿態、圖像多版本的狀態機能力。</li>
+<li><strong>不要指望多模態模型做精確幾何算術，讓 Python 來</strong>：<br>MLLM 的長處是「語意理解」與「意圖編排」，短處是「像素級座標運算與空間度量」。將幾何計算交給 Python 腳本（NumPy/SciPy），讓模型只當指揮官，是當前最優的工程解。</li>
+<li><strong>免微調工具鏈架構具備極高的實用生命力</strong>：<br>微調一個 70B+ 的多模態模型成本高昂且容易破壞通用泛化力；OpenVLHarness 用優雅的 API 協定與證據渲染（Evidence Rendering），證明了不用動底層權重，就能榨出模型巨大的未開拓潛能。</li>
+</ol>
+<p>這是一篇理論紮實、工程落地性極強的開源力作，非常推薦關注多模態、視覺推理與 Agent 系統的開發者深入研讀！</p>
+]]></content>
+      <categories>
+        <category>AI</category>
+        <category>論文與開源精讀</category>
+      </categories>
+      <tags>
+        <tag>Agent</tag>
+        <tag>OpenVLHarness</tag>
+        <tag>UCLA</tag>
+        <tag>多模態</tag>
+        <tag>MLLM</tag>
+        <tag>視覺推理</tag>
+        <tag>具身智能</tag>
+        <tag>論文解讀</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）</title>
+    <url>/higumalu-note/hermes-desktop-windows-install/</url>
+    <content><![CDATA[<h1 id="Windows-安裝-Hermes-Agent-桌面版：官方懶人指南（2026-最新）"><a href="#Windows-安裝-Hermes-Agent-桌面版：官方懶人指南（2026-最新）" class="headerlink" title="Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）"></a>Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）</h1><blockquote>
+<p>更新時間：2026-06-12｜適用版本：Hermes Agent v0.16.0｜來源：<a href="https://hermes-agent.nousresearch.com/desktop">Nous Research 官方</a></p>
+</blockquote>
+<hr>
+<h2 id="TL-DR-—-60-秒懶人包"><a href="#TL-DR-—-60-秒懶人包" class="headerlink" title="TL;DR — 60 秒懶人包"></a>TL;DR — 60 秒懶人包</h2><p><strong>Windows 10/11 用戶現在可以直接下載 <code>.exe</code> 安裝了！</strong></p>
+<ol>
+<li>去 <a href="https://hermes-agent.nousresearch.com/desktop">hermes-agent.nousresearch.com/desktop</a> 下載 Windows 安裝包</li>
+<li>一路點「下一步」完成安裝</li>
+<li>啟動軟體，填入你的 LLM API Key</li>
+<li>開始跟你的 AI 助理聊天 🎉</li>
+</ol>
+<p>懶得動滑鼠？用 PowerShell 一行搞定（實驗性）：</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="built_in">iex</span> (<span class="built_in">irm</span> https://hermes<span class="literal">-agent</span>.nousresearch.com/install.ps1)</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="Hermes-Desktop-是什麼？"><a href="#Hermes-Desktop-是什麼？" class="headerlink" title="Hermes Desktop 是什麼？"></a>Hermes Desktop 是什麼？</h2><p>Hermes Desktop 是 <a href="https://nousresearch.com">Nous Research</a> 官方推出的桌面客戶端，讓你不需要碰指令列，就能用上 Hermes Agent 的全部能力。</p>
+<p><strong>它不是另一套聊天機器人</strong> — 它就是你之前在終端機用 CLI 跑的 Hermes Agent，只是包了一層漂亮的 GUI 外殼。兩者共用同一套設定、記憶、技能、對話紀錄，隨時可以切換。</p>
+<h3 id="核心功能亮點"><a href="#核心功能亮點" class="headerlink" title="核心功能亮點"></a>核心功能亮點</h3><ul>
+<li><strong>即時串流對話</strong>：工具呼叫（查網頁、搜尋資料、操作檔案）全部即時顯示進度</li>
+<li><strong>MCP 支援</strong>：一鍵連接多個 MCP 伺服器，擴充你的 AI 能力</li>
+<li><strong>跨平台訊息整合</strong>：Telegram、Discord、Slack、WhatsApp、Signal 等 15+ 訊息平台同一個介面管理</li>
+<li><strong>自我進化學習迴圈</strong>：複雜任務完成後自動建立技能（Skill），下次遇過類似問題直接用</li>
+<li><strong>長期記憶</strong>：FTS5 搜尋 + LLM 摘要，跨 session 的脈絡自動記住</li>
+<li><strong>任何模型都能接</strong>：OpenAI、Claude、DeepSeek、Ollama 本地模型、OpenRouter 等</li>
+</ul>
+<blockquote>
+<p><strong>MIT 授權，完全開源</strong>，資料預設存在本機，隱私自己掌控。</p>
+</blockquote>
+<hr>
+<h2 id="三種-Windows-安裝方式"><a href="#三種-Windows-安裝方式" class="headerlink" title="三種 Windows 安裝方式"></a>三種 Windows 安裝方式</h2><h3 id="選項一：直接下載安裝（✅-推薦給大多數人）"><a href="#選項一：直接下載安裝（✅-推薦給大多數人）" class="headerlink" title="選項一：直接下載安裝（✅ 推薦給大多數人）"></a>選項一：直接下載安裝（✅ 推薦給大多數人）</h3><p>這是 2026 年 Hermes v0.16.0 新增的官方懶人功能，專為 Windows 用戶設計。</p>
+<p><strong>步驟：</strong></p>
+<ol>
+<li><p><strong>下載安裝檔</strong><br>前往官方下載頁：<br><a href="https://hermes-agent.nousresearch.com/desktop">https://hermes-agent.nousresearch.com/desktop</a></p>
+<p>點擊 Windows 區塊的「Download」按鈕，下載 <code>Hermes-Setup.exe</code>（約 113 MB）。</p>
+</li>
+<li><p><strong>執行安裝程式</strong><br>雙擊 <code>.exe</code> 檔，Windows SmartScreen 可能跳出警告，點「仍然執行」即可。<br>安裝路徑預設：<code>%LOCALAPPDATA%\hermes</code></p>
+</li>
+<li><p><strong>首次啟動設定</strong><br>啟動 Hermes Desktop 後，會引導你：</p>
+<ul>
+<li>選擇要<strong>本地模式</strong>（軟體自己裝 Hermes runtime）或<strong>遠端模式</strong>（連到已架好的 server）</li>
+<li>設定 LLM API Key（支援 Nous Portal、OpenRouter、OpenAI、Anthropic 等）</li>
+<li>設定訊息頻道（可略過，稍後再設定）</li>
+</ul>
+</li>
+<li><p><strong>完成，開始使用！</strong><br>安裝程式已幫你處理好所有依賴，包括 Python、Node.js、ffmpeg 等，不需要自己另外安裝。</p>
+</li>
+</ol>
+<hr>
+<h3 id="選項二：從原始碼編譯（進階玩家）"><a href="#選項二：從原始碼編譯（進階玩家）" class="headerlink" title="選項二：從原始碼編譯（進階玩家）"></a>選項二：從原始碼編譯（進階玩家）</h3><p>如果你想用最新的尚未發布功能，或者想要控制編譯過程，可以從 source 編譯。</p>
+<p><strong>事前準備：</strong></p>
+<ul>
+<li>Volta（Node.js 版本管理器）：<a href="https://volta.sh">volta.sh</a></li>
+<li>Git</li>
+<li>約 5–10 GB 磁碟空間</li>
+</ul>
+<p><strong>編譯步驟：</strong></p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 1. 安裝 Volta（尚未安裝的話）</span></span><br><span class="line">winget install Volta</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 導向 Desktop 原始碼目錄</span></span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;C:\Users\&lt;你的使用者名稱&gt;\AppData\Local\hermes\hermes-agent\apps\desktop&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 在 package.json 加入 Volta 節點版本綁定</span></span><br><span class="line"><span class="comment">#    （編輯 package.json，加入以下內容到根層級）</span></span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;volta&quot;</span>: &#123;</span><br><span class="line">    <span class="string">&quot;node&quot;</span>: <span class="string">&quot;22.22.3&quot;</span>,</span><br><span class="line">    <span class="string">&quot;npm&quot;</span>: <span class="string">&quot;10.9.0&quot;</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 安裝 Windows 原生 binding（編譯所需）</span></span><br><span class="line">npm install @rolldown/binding-win32-x64-msvc</span><br><span class="line">npm install @tailwindcss/oxide-win32-x64-msvc</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 安裝專案依賴</span></span><br><span class="line">npm install</span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 建置 Electron 介面</span></span><br><span class="line">npm run build</span><br><span class="line"></span><br><span class="line"><span class="comment"># 7. 打包成 Windows 安裝檔</span></span><br><span class="line">npm run dist:win</span><br></pre></td></tr></table></figure>
+<p>編譯完成後，輸出檔案在 <code>apps/desktop/release/</code> 目錄：</p>
+<ul>
+<li><code>Hermes-X.X.X-win-x64.exe</code> — NSIS 安裝程式（推薦）</li>
+<li><code>Hermes-X.X.X-win-x64.msi</code> — MSI 安裝程式</li>
+<li><code>win-unpacked/Hermes.exe</code> — 免安裝可攜版</li>
+</ul>
+<hr>
+<h3 id="選項三：WSL2-CLI-模式（傳統穩定路線）"><a href="#選項三：WSL2-CLI-模式（傳統穩定路線）" class="headerlink" title="選項三：WSL2 + CLI 模式（傳統穩定路線）"></a>選項三：WSL2 + CLI 模式（傳統穩定路線）</h3><p>官方對原生 Windows 的支援目前處於「公開預覽」階段（public preview），如果選項一下載後遇到問題，WSL2 是更穩定的替代方案。</p>
+<p><strong>適用情境：</strong> 追求最大穩定性、避免踩坑的用戶</p>
+<h4 id="步驟-1：啟用-WSL2"><a href="#步驟-1：啟用-WSL2" class="headerlink" title="步驟 1：啟用 WSL2"></a>步驟 1：啟用 WSL2</h4><p>以<strong>系統管理員身份</strong>開啟 PowerShell，執行：</p>
+<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">wsl -<span class="literal">-install</span></span><br></pre></td></tr></table></figure>
+<p>安裝完成後<strong>重開機</strong>，WSL 會引導你設定 Ubuntu 使用者名稱和密碼。</p>
+<h4 id="步驟-2：安裝-Hermes-Agent"><a href="#步驟-2：安裝-Hermes-Agent" class="headerlink" title="步驟 2：安裝 Hermes Agent"></a>步驟 2：安裝 Hermes Agent</h4><p>在 Ubuntu（WLS2）終端機內執行官方安裝腳本：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash</span><br></pre></td></tr></table></figure>
+<p>腳本會自動幫你安裝所有東西（uv、Python 3.11、Node.js、ripgrep、ffmpeg 等），<strong>完全不需要 sudo</strong>，也不需要預先安裝任何軟體。</p>
+<h4 id="步驟-3：啟動並設定"><a href="#步驟-3：啟動並設定" class="headerlink" title="步驟 3：啟動並設定"></a>步驟 3：啟動並設定</h4><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="built_in">source</span> ~/.bashrc      <span class="comment"># 載入環境</span></span><br><span class="line">hermes                <span class="comment"># 啟動互動式 CLI</span></span><br></pre></td></tr></table></figure>
+<h4 id="步驟-4：順帶安裝桌面-GUI（非必須）"><a href="#步驟-4：順帶安裝桌面-GUI（非必須）" class="headerlink" title="步驟 4：順帶安裝桌面 GUI（非必須）"></a>步驟 4：順帶安裝桌面 GUI（非必須）</h4><p>CLI 安裝完成後，若想要桌面版 GUI，可在 WSL2 內執行：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hermes desktop</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="安裝後的初始設定"><a href="#安裝後的初始設定" class="headerlink" title="安裝後的初始設定"></a>安裝後的初始設定</h2><h3 id="設定-LLM-API-Key"><a href="#設定-LLM-API-Key" class="headerlink" title="設定 LLM API Key"></a>設定 LLM API Key</h3><p>Hermes Desktop 安裝完後，需要告訴它要用哪個 AI 模型。支援的 provider：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>優點</th>
+<th>適合族群</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://portal.nousresearch.com">Nous Portal</a></td>
+<td>300+ 模型，整合最好</td>
+<td>想要完整功能的人</td>
+</tr>
+<tr>
+<td><a href="https://console.anthropic.com">Anthropic Claude</a></td>
+<td>工具呼叫最準確</td>
+<td>研究、分析用途</td>
+</tr>
+<tr>
+<td><a href="https://platform.openai.com">OpenAI</a></td>
+<td>生態成熟</td>
+<td>習慣 OpenAI 生態的人</td>
+</tr>
+<tr>
+<td><a href="https://ollama.com">Ollama</a>（本地）</td>
+<td>完全免費、離線可用</td>
+<td>注重隱私的人</td>
+</tr>
+<tr>
+<td><a href="https://platform.deepseek.com">DeepSeek</a></td>
+<td>成本低</td>
+<td>成本敏感型用戶</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>設定 API Key 的方式（CLI 模式）：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hermes config <span class="built_in">set</span> ANTHROPIC_API_KEY sk-ant-xxxxx</span><br><span class="line">hermes config <span class="built_in">set</span> model anthropic/claude-sonnet-4</span><br></pre></td></tr></table></figure>
+<p>在桌面版 GUI 內則是去 <strong>Settings → Providers</strong> 填入即可。</p>
+<h3 id="驗證安裝是否成功"><a href="#驗證安裝是否成功" class="headerlink" title="驗證安裝是否成功"></a>驗證安裝是否成功</h3><p>在 CLI 模式輸入：</p>
+<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hermes doctor</span><br></pre></td></tr></table></figure>
+<p>這會檢查所有依賴是否正確安裝、API Key 是否有效，出現 ✅ 就代表一切正常。</p>
+<hr>
+<h2 id="YouTube-影片資源"><a href="#YouTube-影片資源" class="headerlink" title="YouTube 影片資源"></a>YouTube 影片資源</h2><p>以下是社群中品質較好的 Hermes Agent 安裝教學影片，涵蓋不同切入點：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>標題</th>
+<th>語言</th>
+<th>內容</th>
+<th>連結</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hermes Agent 完整安裝指南</td>
+<td>英文</td>
+<td>涵蓋 Windows WSL2、macOS、API 設定</td>
+<td><a href="https://www.youtube.com/@grandlinuxchannel6399">Grand Linux</a></td>
+</tr>
+<tr>
+<td>Hermes Desktop 新功能展示</td>
+<td>英文</td>
+<td>v0.15.2 Desktop 串流對話、MCP 設定</td>
+<td><a href="https://www.marktechpost.com/2026/06/03/nous-research-releases-hermes-desktop-a-native-cross-platform-front-end-for-hermes-agent-v0-15-2-with-streaming-tool-output">MarkTechPost 報導</a></td>
+</tr>
+<tr>
+<td>Windows WSL2 完整架設教學</td>
+<td>英文</td>
+<td>OpenClaw Launch 整理的疑難排解樹</td>
+<td><a href="https://openclawlaunch.com/guides/hermes-agent-windows">openclawlaunch.com</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p>🔍 想找更多？去 YouTube 搜尋 <code>Hermes Agent install</code> 或 <code>Hermes Agent Windows WSL2</code>，新影片每週都有。</p>
+</blockquote>
+<hr>
+<h2 id="常見問題"><a href="#常見問題" class="headerlink" title="常見問題"></a>常見問題</h2><h3 id="Q1：安裝時跳出「Windows-已保護你的電腦」怎麼辦？"><a href="#Q1：安裝時跳出「Windows-已保護你的電腦」怎麼辦？" class="headerlink" title="Q1：安裝時跳出「Windows 已保護你的電腦」怎麼辦？"></a>Q1：安裝時跳出「Windows 已保護你的電腦」怎麼辦？</h3><p>這是 Windows SmartScreen，屬於正常現象。點「仍然執行」即可，Hermes 是 MIT 開源專案，原始碼公開可審計。</p>
+<h3 id="Q2：Native-Windows-安裝失敗怎麼辦？"><a href="#Q2：Native-Windows-安裝失敗怎麼辦？" class="headerlink" title="Q2：Native Windows 安裝失敗怎麼辦？"></a>Q2：Native Windows 安裝失敗怎麼辦？</h3><p>如果選項一（直接下載）有問題，強烈建議改走 <strong>WSL2 路線</strong>（選項三）。根據官方說法，WSL2 是經過最充分測試的路徑。</p>
+<h3 id="Q3：WSL2-安裝卡在「正在安裝」很久，正常嗎？"><a href="#Q3：WSL2-安裝卡在「正在安裝」很久，正常嗎？" class="headerlink" title="Q3：WSL2 安裝卡在「正在安裝」很久，正常嗎？"></a>Q3：WSL2 安裝卡在「正在安裝」很久，正常嗎？</h3><p>正常。WSL2 首次安裝需要下載 Ubuntu 映像，視網速約需 5–15 分鐘，請耐心等待，不要關閉終端機。</p>
+<h3 id="Q4：可以只裝-CLI，不裝桌面版嗎？"><a href="#Q4：可以只裝-CLI，不裝桌面版嗎？" class="headerlink" title="Q4：可以只裝 CLI，不裝桌面版嗎？"></a>Q4：可以只裝 CLI，不裝桌面版嗎？</h3><p>可以。WSL2 路線預設就是純 CLI，桌面 GUI 是可選的附加功能。</p>
+<h3 id="Q5：Hermes-Desktop-和-CLI-可以同時用嗎？"><a href="#Q5：Hermes-Desktop-和-CLI-可以同時用嗎？" class="headerlink" title="Q5：Hermes Desktop 和 CLI 可以同時用嗎？"></a>Q5：Hermes Desktop 和 CLI 可以同時用嗎？</h3><p>可以。兩者共用同一份設定（<code>~/.hermes/config.yaml</code>）和對話紀錄，切換時 session 無縫接軌。</p>
+<h3 id="Q6：安裝後-Agent-沒反應怎麼辦？"><a href="#Q6：安裝後-Agent-沒反應怎麼辦？" class="headerlink" title="Q6：安裝後 Agent 沒反應怎麼辦？"></a>Q6：安裝後 Agent 沒反應怎麼辦？</h3><p>檢查三件事：</p>
+<ol>
+<li>API Key 有沒有正確設定（<code>.env</code> 檔或 Settings 頁面）</li>
+<li>網路能不能連到你的 LLM provider</li>
+<li>執行 <code>hermes doctor</code> 看診斷輸出</li>
+</ol>
+<hr>
+<h2 id="官方資源整理"><a href="#官方資源整理" class="headerlink" title="官方資源整理"></a>官方資源整理</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>資源</th>
+<th>連結</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>官方網站</td>
+<td><a href="https://hermes-agent.nousresearch.com">hermes-agent.nousresearch.com</a></td>
+</tr>
+<tr>
+<td>官方桌面下載</td>
+<td><a href="https://hermes-agent.nousresearch.com/desktop">hermes-agent.nousresearch.com/desktop</a></td>
+</tr>
+<tr>
+<td>官方文件</td>
+<td><a href="https://hermes-agent.nousresearch.com/docs">hermes-agent.nousresearch.com/docs</a></td>
+</tr>
+<tr>
+<td>GitHub 原始碼</td>
+<td><a href="https://github.com/NousResearch/hermes-agent">github.com/NousResearch/hermes-agent</a></td>
+</tr>
+<tr>
+<td>社群桌面版（非官方）</td>
+<td><a href="https://github.com/fathah/hermes-desktop">github.com/fathah/hermes-desktop</a></td>
+</tr>
+<tr>
+<td>Discord 社群</td>
+<td><a href="https://discord.gg/nousresearch">discord.gg/nousresearch</a></td>
+</tr>
+<tr>
+<td>Skills Hub</td>
+<td><a href="https://agentskills.io">agentskills.io</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="總結"><a href="#總結" class="headerlink" title="總結"></a>總結</h2><p><strong>Windows 用戶的最好時機到了。</strong> 2026 年 Hermes v0.16.0 正式推出 <code>.exe</code> 安裝程式，不需要 WSL2、不需要指令列技術，60 秒下載、3 分鐘設定就能開始用。</p>
+<p>如果你是：</p>
+<ul>
+<li><strong>一般用戶</strong> → 直接下載 <code>.exe</code>，最省事</li>
+<li><strong>進階用戶 / 開發者</strong> → 從原始碼編譯，完全掌控</li>
+<li><strong>追求穩定性</strong> → WSL2 + CLI，最經過考驗的路徑</li>
+</ul>
+<p>有任何問題歡迎在 Discord 社群提問，或到 GitHub 開 Issue。祝安裝順利 🎉</p>
+<hr>
+<p><em>本文資料來源：官方文件、<a href="https://hermesatlas.com/guide/install">Hermes Atlas 安裝指南</a>、<a href="https://clawsimple.com/en/blog/hermes-agent-install-config-use-guide">ClawSimple 安裝文</a>、<a href="https://www.marktechpost.com/2026/06/03/nous-research-releases-hermes-desktop">MarkTechPost v0.16.0 報導</a>。</em></p>
+]]></content>
+      <categories>
+        <category>AI 工具</category>
+      </categories>
+      <tags>
+        <tag>Hermes Agent</tag>
+        <tag>AI</tag>
+        <tag>教學</tag>
+        <tag>Windows</tag>
+        <tag>桌面版</tag>
       </tags>
   </entry>
   <entry>
@@ -3782,242 +4018,6 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       </tags>
   </entry>
   <entry>
-    <title>Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）</title>
-    <url>/higumalu-note/hermes-desktop-windows-install/</url>
-    <content><![CDATA[<h1 id="Windows-安裝-Hermes-Agent-桌面版：官方懶人指南（2026-最新）"><a href="#Windows-安裝-Hermes-Agent-桌面版：官方懶人指南（2026-最新）" class="headerlink" title="Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）"></a>Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）</h1><blockquote>
-<p>更新時間：2026-06-12｜適用版本：Hermes Agent v0.16.0｜來源：<a href="https://hermes-agent.nousresearch.com/desktop">Nous Research 官方</a></p>
-</blockquote>
-<hr>
-<h2 id="TL-DR-—-60-秒懶人包"><a href="#TL-DR-—-60-秒懶人包" class="headerlink" title="TL;DR — 60 秒懶人包"></a>TL;DR — 60 秒懶人包</h2><p><strong>Windows 10/11 用戶現在可以直接下載 <code>.exe</code> 安裝了！</strong></p>
-<ol>
-<li>去 <a href="https://hermes-agent.nousresearch.com/desktop">hermes-agent.nousresearch.com/desktop</a> 下載 Windows 安裝包</li>
-<li>一路點「下一步」完成安裝</li>
-<li>啟動軟體，填入你的 LLM API Key</li>
-<li>開始跟你的 AI 助理聊天 🎉</li>
-</ol>
-<p>懶得動滑鼠？用 PowerShell 一行搞定（實驗性）：</p>
-<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line"><span class="built_in">iex</span> (<span class="built_in">irm</span> https://hermes<span class="literal">-agent</span>.nousresearch.com/install.ps1)</span><br></pre></td></tr></table></figure>
-<hr>
-<h2 id="Hermes-Desktop-是什麼？"><a href="#Hermes-Desktop-是什麼？" class="headerlink" title="Hermes Desktop 是什麼？"></a>Hermes Desktop 是什麼？</h2><p>Hermes Desktop 是 <a href="https://nousresearch.com">Nous Research</a> 官方推出的桌面客戶端，讓你不需要碰指令列，就能用上 Hermes Agent 的全部能力。</p>
-<p><strong>它不是另一套聊天機器人</strong> — 它就是你之前在終端機用 CLI 跑的 Hermes Agent，只是包了一層漂亮的 GUI 外殼。兩者共用同一套設定、記憶、技能、對話紀錄，隨時可以切換。</p>
-<h3 id="核心功能亮點"><a href="#核心功能亮點" class="headerlink" title="核心功能亮點"></a>核心功能亮點</h3><ul>
-<li><strong>即時串流對話</strong>：工具呼叫（查網頁、搜尋資料、操作檔案）全部即時顯示進度</li>
-<li><strong>MCP 支援</strong>：一鍵連接多個 MCP 伺服器，擴充你的 AI 能力</li>
-<li><strong>跨平台訊息整合</strong>：Telegram、Discord、Slack、WhatsApp、Signal 等 15+ 訊息平台同一個介面管理</li>
-<li><strong>自我進化學習迴圈</strong>：複雜任務完成後自動建立技能（Skill），下次遇過類似問題直接用</li>
-<li><strong>長期記憶</strong>：FTS5 搜尋 + LLM 摘要，跨 session 的脈絡自動記住</li>
-<li><strong>任何模型都能接</strong>：OpenAI、Claude、DeepSeek、Ollama 本地模型、OpenRouter 等</li>
-</ul>
-<blockquote>
-<p><strong>MIT 授權，完全開源</strong>，資料預設存在本機，隱私自己掌控。</p>
-</blockquote>
-<hr>
-<h2 id="三種-Windows-安裝方式"><a href="#三種-Windows-安裝方式" class="headerlink" title="三種 Windows 安裝方式"></a>三種 Windows 安裝方式</h2><h3 id="選項一：直接下載安裝（✅-推薦給大多數人）"><a href="#選項一：直接下載安裝（✅-推薦給大多數人）" class="headerlink" title="選項一：直接下載安裝（✅ 推薦給大多數人）"></a>選項一：直接下載安裝（✅ 推薦給大多數人）</h3><p>這是 2026 年 Hermes v0.16.0 新增的官方懶人功能，專為 Windows 用戶設計。</p>
-<p><strong>步驟：</strong></p>
-<ol>
-<li><p><strong>下載安裝檔</strong><br>前往官方下載頁：<br><a href="https://hermes-agent.nousresearch.com/desktop">https://hermes-agent.nousresearch.com/desktop</a></p>
-<p>點擊 Windows 區塊的「Download」按鈕，下載 <code>Hermes-Setup.exe</code>（約 113 MB）。</p>
-</li>
-<li><p><strong>執行安裝程式</strong><br>雙擊 <code>.exe</code> 檔，Windows SmartScreen 可能跳出警告，點「仍然執行」即可。<br>安裝路徑預設：<code>%LOCALAPPDATA%\hermes</code></p>
-</li>
-<li><p><strong>首次啟動設定</strong><br>啟動 Hermes Desktop 後，會引導你：</p>
-<ul>
-<li>選擇要<strong>本地模式</strong>（軟體自己裝 Hermes runtime）或<strong>遠端模式</strong>（連到已架好的 server）</li>
-<li>設定 LLM API Key（支援 Nous Portal、OpenRouter、OpenAI、Anthropic 等）</li>
-<li>設定訊息頻道（可略過，稍後再設定）</li>
-</ul>
-</li>
-<li><p><strong>完成，開始使用！</strong><br>安裝程式已幫你處理好所有依賴，包括 Python、Node.js、ffmpeg 等，不需要自己另外安裝。</p>
-</li>
-</ol>
-<hr>
-<h3 id="選項二：從原始碼編譯（進階玩家）"><a href="#選項二：從原始碼編譯（進階玩家）" class="headerlink" title="選項二：從原始碼編譯（進階玩家）"></a>選項二：從原始碼編譯（進階玩家）</h3><p>如果你想用最新的尚未發布功能，或者想要控制編譯過程，可以從 source 編譯。</p>
-<p><strong>事前準備：</strong></p>
-<ul>
-<li>Volta（Node.js 版本管理器）：<a href="https://volta.sh">volta.sh</a></li>
-<li>Git</li>
-<li>約 5–10 GB 磁碟空間</li>
-</ul>
-<p><strong>編譯步驟：</strong></p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 1. 安裝 Volta（尚未安裝的話）</span></span><br><span class="line">winget install Volta</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 導向 Desktop 原始碼目錄</span></span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;C:\Users\&lt;你的使用者名稱&gt;\AppData\Local\hermes\hermes-agent\apps\desktop&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 在 package.json 加入 Volta 節點版本綁定</span></span><br><span class="line"><span class="comment">#    （編輯 package.json，加入以下內容到根層級）</span></span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;volta&quot;</span>: &#123;</span><br><span class="line">    <span class="string">&quot;node&quot;</span>: <span class="string">&quot;22.22.3&quot;</span>,</span><br><span class="line">    <span class="string">&quot;npm&quot;</span>: <span class="string">&quot;10.9.0&quot;</span></span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 安裝 Windows 原生 binding（編譯所需）</span></span><br><span class="line">npm install @rolldown/binding-win32-x64-msvc</span><br><span class="line">npm install @tailwindcss/oxide-win32-x64-msvc</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 安裝專案依賴</span></span><br><span class="line">npm install</span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 建置 Electron 介面</span></span><br><span class="line">npm run build</span><br><span class="line"></span><br><span class="line"><span class="comment"># 7. 打包成 Windows 安裝檔</span></span><br><span class="line">npm run dist:win</span><br></pre></td></tr></table></figure>
-<p>編譯完成後，輸出檔案在 <code>apps/desktop/release/</code> 目錄：</p>
-<ul>
-<li><code>Hermes-X.X.X-win-x64.exe</code> — NSIS 安裝程式（推薦）</li>
-<li><code>Hermes-X.X.X-win-x64.msi</code> — MSI 安裝程式</li>
-<li><code>win-unpacked/Hermes.exe</code> — 免安裝可攜版</li>
-</ul>
-<hr>
-<h3 id="選項三：WSL2-CLI-模式（傳統穩定路線）"><a href="#選項三：WSL2-CLI-模式（傳統穩定路線）" class="headerlink" title="選項三：WSL2 + CLI 模式（傳統穩定路線）"></a>選項三：WSL2 + CLI 模式（傳統穩定路線）</h3><p>官方對原生 Windows 的支援目前處於「公開預覽」階段（public preview），如果選項一下載後遇到問題，WSL2 是更穩定的替代方案。</p>
-<p><strong>適用情境：</strong> 追求最大穩定性、避免踩坑的用戶</p>
-<h4 id="步驟-1：啟用-WSL2"><a href="#步驟-1：啟用-WSL2" class="headerlink" title="步驟 1：啟用 WSL2"></a>步驟 1：啟用 WSL2</h4><p>以<strong>系統管理員身份</strong>開啟 PowerShell，執行：</p>
-<figure class="highlight powershell"><table><tr><td class="code"><pre><span class="line">wsl -<span class="literal">-install</span></span><br></pre></td></tr></table></figure>
-<p>安裝完成後<strong>重開機</strong>，WSL 會引導你設定 Ubuntu 使用者名稱和密碼。</p>
-<h4 id="步驟-2：安裝-Hermes-Agent"><a href="#步驟-2：安裝-Hermes-Agent" class="headerlink" title="步驟 2：安裝 Hermes Agent"></a>步驟 2：安裝 Hermes Agent</h4><p>在 Ubuntu（WLS2）終端機內執行官方安裝腳本：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash</span><br></pre></td></tr></table></figure>
-<p>腳本會自動幫你安裝所有東西（uv、Python 3.11、Node.js、ripgrep、ffmpeg 等），<strong>完全不需要 sudo</strong>，也不需要預先安裝任何軟體。</p>
-<h4 id="步驟-3：啟動並設定"><a href="#步驟-3：啟動並設定" class="headerlink" title="步驟 3：啟動並設定"></a>步驟 3：啟動並設定</h4><figure class="highlight bash"><table><tr><td class="code"><pre><span class="line"><span class="built_in">source</span> ~/.bashrc      <span class="comment"># 載入環境</span></span><br><span class="line">hermes                <span class="comment"># 啟動互動式 CLI</span></span><br></pre></td></tr></table></figure>
-<h4 id="步驟-4：順帶安裝桌面-GUI（非必須）"><a href="#步驟-4：順帶安裝桌面-GUI（非必須）" class="headerlink" title="步驟 4：順帶安裝桌面 GUI（非必須）"></a>步驟 4：順帶安裝桌面 GUI（非必須）</h4><p>CLI 安裝完成後，若想要桌面版 GUI，可在 WSL2 內執行：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hermes desktop</span><br></pre></td></tr></table></figure>
-<hr>
-<h2 id="安裝後的初始設定"><a href="#安裝後的初始設定" class="headerlink" title="安裝後的初始設定"></a>安裝後的初始設定</h2><h3 id="設定-LLM-API-Key"><a href="#設定-LLM-API-Key" class="headerlink" title="設定 LLM API Key"></a>設定 LLM API Key</h3><p>Hermes Desktop 安裝完後，需要告訴它要用哪個 AI 模型。支援的 provider：</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>Provider</th>
-<th>優點</th>
-<th>適合族群</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://portal.nousresearch.com">Nous Portal</a></td>
-<td>300+ 模型，整合最好</td>
-<td>想要完整功能的人</td>
-</tr>
-<tr>
-<td><a href="https://console.anthropic.com">Anthropic Claude</a></td>
-<td>工具呼叫最準確</td>
-<td>研究、分析用途</td>
-</tr>
-<tr>
-<td><a href="https://platform.openai.com">OpenAI</a></td>
-<td>生態成熟</td>
-<td>習慣 OpenAI 生態的人</td>
-</tr>
-<tr>
-<td><a href="https://ollama.com">Ollama</a>（本地）</td>
-<td>完全免費、離線可用</td>
-<td>注重隱私的人</td>
-</tr>
-<tr>
-<td><a href="https://platform.deepseek.com">DeepSeek</a></td>
-<td>成本低</td>
-<td>成本敏感型用戶</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>設定 API Key 的方式（CLI 模式）：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hermes config <span class="built_in">set</span> ANTHROPIC_API_KEY sk-ant-xxxxx</span><br><span class="line">hermes config <span class="built_in">set</span> model anthropic/claude-sonnet-4</span><br></pre></td></tr></table></figure>
-<p>在桌面版 GUI 內則是去 <strong>Settings → Providers</strong> 填入即可。</p>
-<h3 id="驗證安裝是否成功"><a href="#驗證安裝是否成功" class="headerlink" title="驗證安裝是否成功"></a>驗證安裝是否成功</h3><p>在 CLI 模式輸入：</p>
-<figure class="highlight bash"><table><tr><td class="code"><pre><span class="line">hermes doctor</span><br></pre></td></tr></table></figure>
-<p>這會檢查所有依賴是否正確安裝、API Key 是否有效，出現 ✅ 就代表一切正常。</p>
-<hr>
-<h2 id="YouTube-影片資源"><a href="#YouTube-影片資源" class="headerlink" title="YouTube 影片資源"></a>YouTube 影片資源</h2><p>以下是社群中品質較好的 Hermes Agent 安裝教學影片，涵蓋不同切入點：</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>標題</th>
-<th>語言</th>
-<th>內容</th>
-<th>連結</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Hermes Agent 完整安裝指南</td>
-<td>英文</td>
-<td>涵蓋 Windows WSL2、macOS、API 設定</td>
-<td><a href="https://www.youtube.com/@grandlinuxchannel6399">Grand Linux</a></td>
-</tr>
-<tr>
-<td>Hermes Desktop 新功能展示</td>
-<td>英文</td>
-<td>v0.15.2 Desktop 串流對話、MCP 設定</td>
-<td><a href="https://www.marktechpost.com/2026/06/03/nous-research-releases-hermes-desktop-a-native-cross-platform-front-end-for-hermes-agent-v0-15-2-with-streaming-tool-output">MarkTechPost 報導</a></td>
-</tr>
-<tr>
-<td>Windows WSL2 完整架設教學</td>
-<td>英文</td>
-<td>OpenClaw Launch 整理的疑難排解樹</td>
-<td><a href="https://openclawlaunch.com/guides/hermes-agent-windows">openclawlaunch.com</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-<blockquote>
-<p>🔍 想找更多？去 YouTube 搜尋 <code>Hermes Agent install</code> 或 <code>Hermes Agent Windows WSL2</code>，新影片每週都有。</p>
-</blockquote>
-<hr>
-<h2 id="常見問題"><a href="#常見問題" class="headerlink" title="常見問題"></a>常見問題</h2><h3 id="Q1：安裝時跳出「Windows-已保護你的電腦」怎麼辦？"><a href="#Q1：安裝時跳出「Windows-已保護你的電腦」怎麼辦？" class="headerlink" title="Q1：安裝時跳出「Windows 已保護你的電腦」怎麼辦？"></a>Q1：安裝時跳出「Windows 已保護你的電腦」怎麼辦？</h3><p>這是 Windows SmartScreen，屬於正常現象。點「仍然執行」即可，Hermes 是 MIT 開源專案，原始碼公開可審計。</p>
-<h3 id="Q2：Native-Windows-安裝失敗怎麼辦？"><a href="#Q2：Native-Windows-安裝失敗怎麼辦？" class="headerlink" title="Q2：Native Windows 安裝失敗怎麼辦？"></a>Q2：Native Windows 安裝失敗怎麼辦？</h3><p>如果選項一（直接下載）有問題，強烈建議改走 <strong>WSL2 路線</strong>（選項三）。根據官方說法，WSL2 是經過最充分測試的路徑。</p>
-<h3 id="Q3：WSL2-安裝卡在「正在安裝」很久，正常嗎？"><a href="#Q3：WSL2-安裝卡在「正在安裝」很久，正常嗎？" class="headerlink" title="Q3：WSL2 安裝卡在「正在安裝」很久，正常嗎？"></a>Q3：WSL2 安裝卡在「正在安裝」很久，正常嗎？</h3><p>正常。WSL2 首次安裝需要下載 Ubuntu 映像，視網速約需 5–15 分鐘，請耐心等待，不要關閉終端機。</p>
-<h3 id="Q4：可以只裝-CLI，不裝桌面版嗎？"><a href="#Q4：可以只裝-CLI，不裝桌面版嗎？" class="headerlink" title="Q4：可以只裝 CLI，不裝桌面版嗎？"></a>Q4：可以只裝 CLI，不裝桌面版嗎？</h3><p>可以。WSL2 路線預設就是純 CLI，桌面 GUI 是可選的附加功能。</p>
-<h3 id="Q5：Hermes-Desktop-和-CLI-可以同時用嗎？"><a href="#Q5：Hermes-Desktop-和-CLI-可以同時用嗎？" class="headerlink" title="Q5：Hermes Desktop 和 CLI 可以同時用嗎？"></a>Q5：Hermes Desktop 和 CLI 可以同時用嗎？</h3><p>可以。兩者共用同一份設定（<code>~/.hermes/config.yaml</code>）和對話紀錄，切換時 session 無縫接軌。</p>
-<h3 id="Q6：安裝後-Agent-沒反應怎麼辦？"><a href="#Q6：安裝後-Agent-沒反應怎麼辦？" class="headerlink" title="Q6：安裝後 Agent 沒反應怎麼辦？"></a>Q6：安裝後 Agent 沒反應怎麼辦？</h3><p>檢查三件事：</p>
-<ol>
-<li>API Key 有沒有正確設定（<code>.env</code> 檔或 Settings 頁面）</li>
-<li>網路能不能連到你的 LLM provider</li>
-<li>執行 <code>hermes doctor</code> 看診斷輸出</li>
-</ol>
-<hr>
-<h2 id="官方資源整理"><a href="#官方資源整理" class="headerlink" title="官方資源整理"></a>官方資源整理</h2><div class="table-container">
-<table>
-<thead>
-<tr>
-<th>資源</th>
-<th>連結</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>官方網站</td>
-<td><a href="https://hermes-agent.nousresearch.com">hermes-agent.nousresearch.com</a></td>
-</tr>
-<tr>
-<td>官方桌面下載</td>
-<td><a href="https://hermes-agent.nousresearch.com/desktop">hermes-agent.nousresearch.com/desktop</a></td>
-</tr>
-<tr>
-<td>官方文件</td>
-<td><a href="https://hermes-agent.nousresearch.com/docs">hermes-agent.nousresearch.com/docs</a></td>
-</tr>
-<tr>
-<td>GitHub 原始碼</td>
-<td><a href="https://github.com/NousResearch/hermes-agent">github.com/NousResearch/hermes-agent</a></td>
-</tr>
-<tr>
-<td>社群桌面版（非官方）</td>
-<td><a href="https://github.com/fathah/hermes-desktop">github.com/fathah/hermes-desktop</a></td>
-</tr>
-<tr>
-<td>Discord 社群</td>
-<td><a href="https://discord.gg/nousresearch">discord.gg/nousresearch</a></td>
-</tr>
-<tr>
-<td>Skills Hub</td>
-<td><a href="https://agentskills.io">agentskills.io</a></td>
-</tr>
-</tbody>
-</table>
-</div>
-<hr>
-<h2 id="總結"><a href="#總結" class="headerlink" title="總結"></a>總結</h2><p><strong>Windows 用戶的最好時機到了。</strong> 2026 年 Hermes v0.16.0 正式推出 <code>.exe</code> 安裝程式，不需要 WSL2、不需要指令列技術，60 秒下載、3 分鐘設定就能開始用。</p>
-<p>如果你是：</p>
-<ul>
-<li><strong>一般用戶</strong> → 直接下載 <code>.exe</code>，最省事</li>
-<li><strong>進階用戶 / 開發者</strong> → 從原始碼編譯，完全掌控</li>
-<li><strong>追求穩定性</strong> → WSL2 + CLI，最經過考驗的路徑</li>
-</ul>
-<p>有任何問題歡迎在 Discord 社群提問，或到 GitHub 開 Issue。祝安裝順利 🎉</p>
-<hr>
-<p><em>本文資料來源：官方文件、<a href="https://hermesatlas.com/guide/install">Hermes Atlas 安裝指南</a>、<a href="https://clawsimple.com/en/blog/hermes-agent-install-config-use-guide">ClawSimple 安裝文</a>、<a href="https://www.marktechpost.com/2026/06/03/nous-research-releases-hermes-desktop">MarkTechPost v0.16.0 報導</a>。</em></p>
-]]></content>
-      <categories>
-        <category>AI 工具</category>
-      </categories>
-      <tags>
-        <tag>Hermes Agent</tag>
-        <tag>AI</tag>
-        <tag>教學</tag>
-        <tag>Windows</tag>
-        <tag>桌面版</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>pydicomRT｜&quot;Registration 模組進場&quot;</title>
     <url>/higumalu-note/pydicomRT-commits/2025-08-18-6cc3899-Registration-%E6%A8%A1%E7%B5%84%E9%80%B2%E5%A0%B4/</url>
     <content><![CDATA[<h2 id="✨-Registration-模組進場"><a href="#✨-Registration-模組進場" class="headerlink" title="✨ Registration 模組進場"></a>✨ Registration 模組進場</h2><p><strong>Commit:</strong> <code>6cc3899</code><br><strong>日期：</strong> 2025-08-18</p>
@@ -4173,6 +4173,43 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       </tags>
   </entry>
   <entry>
+    <title>pydicomRT｜&quot;Dose 模組上線 — sitk_transform&quot;</title>
+    <url>/higumalu-note/pydicomRT-commits/2025-09-19-287e331-Dose-%E6%A8%A1%E7%B5%84%E4%B8%8A%E7%B7%9A---sitk_transform/</url>
+    <content><![CDATA[<h2 id="✨-Dose-模組上線-—-sitk-transform"><a href="#✨-Dose-模組上線-—-sitk-transform" class="headerlink" title="✨ Dose 模組上線 — sitk_transform"></a>✨ Dose 模組上線 — sitk_transform</h2><p><strong>Commit:</strong> <code>287e331</code><br><strong>日期：</strong> 2025-09-19</p>
+<hr>
+<h3 id="📋-變動內容"><a href="#📋-變動內容" class="headerlink" title="📋 變動內容"></a>📋 變動內容</h3><p>Dose（劑量）處理是 pydicomRT 的第三個主要模組。</p>
+<p>這次我加入的 <code>sitk_transform</code> 模組解決了一個核心問題：</p>
+<ul>
+<li><strong>DICOM Dose Array ↔ SimpleITK Image</strong> — 讓劑量資料可以在 DICOM 格式和 SimpleITK 格式之間自由轉換</li>
+<li><strong>方向處理</strong> — Dose 有特殊的 Direction 需要處理</li>
+</ul>
+<p><code>sitk_transform</code> 的定位是「DICOM 資料與 SimpleITK 資料之間的橋樑」，讓各類資料能夠互通。</p>
+<h3 id="📁-受影響檔案"><a href="#📁-受影響檔案" class="headerlink" title="📁 受影響檔案"></a>📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">1 file changed, 39 insertions(+)</span><br><span class="line">src/pydicomrt/dose/sitk_transform.py</span><br></pre></td></tr></table></figure>
+<hr>
+<h3 id="💭-熊熊的開發心得"><a href="#💭-熊熊的開發心得" class="headerlink" title="💭 熊熊的開發心得"></a>💭 熊熊的開發心得</h3><p><strong>Q1: Dose 在整個 RT 流程中扮演什麼角色？</strong></p>
+<blockquote>
+<p>Dose 是 RT 資料中相當重要的一個區塊，源自於 RT Plan 的資料，主要用於紀錄治療劑量相關的資訊。實務上我會搭配 Registration 使用，讓放射物理師更好去評估每日治療劑量是否符合一開始規劃的劑量。</p>
+</blockquote>
+<p><strong>Q2: sitk_transform 解決了什麼問題？</strong></p>
+<blockquote>
+<p>一開始寫這個方法是為了讓各類資料能夠更好地在 DICOM 格式和 SimpleITK 格式之間互通。SimpleITK 有很強大的影像處理工具，但 DICOM 的資料結構畢竟不同，需要一個乾淨的轉換層。</p>
+</blockquote>
+<p><strong>Q3: Dose 資料處理的難點在哪裡？</strong></p>
+<blockquote>
+<p>轉換到患者座標空間是一個難題，另一部分則是要如何把 Dose 資料很好地綁定到影像資料的空間上。兩邊座標對不上，後續的劑量評估就會失準。</p>
+</blockquote>
+<hr>
+<p>📂 <strong>查看完整差異：</strong> <a href="https://github.com/higumalu/pydicomRT/commit/287e331">GitHub</a></p>
+]]></content>
+      <categories>
+        <category>pydicomRT</category>
+      </categories>
+      <tags>
+        <tag>開發日誌</tag>
+        <tag>pydicomRT</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>pydicomRT｜&quot;版本 0.6.0 — 階段性總結&quot;</title>
     <url>/higumalu-note/pydicomRT-commits/2025-09-26-9b350a1-%E7%89%88%E6%9C%AC-060---%E9%9A%8E%E6%AE%B5%E6%80%A7%E7%B8%BD%E7%B5%90/</url>
     <content><![CDATA[<h2 id="🎉-版本-0-6-0-—-階段性總結"><a href="#🎉-版本-0-6-0-—-階段性總結" class="headerlink" title="🎉 版本 0.6.0 — 階段性總結"></a>🎉 版本 0.6.0 — 階段性總結</h2><p><strong>Commit:</strong> <code>9b350a1</code><br><strong>日期：</strong> 2025-09-26</p>
@@ -4202,43 +4239,6 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
 </blockquote>
 <hr>
 <p>📂 <strong>查看完整差異：</strong> <a href="https://github.com/higumalu/pydicomRT/commit/9b350a1">GitHub</a></p>
-]]></content>
-      <categories>
-        <category>pydicomRT</category>
-      </categories>
-      <tags>
-        <tag>開發日誌</tag>
-        <tag>pydicomRT</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>pydicomRT｜&quot;Dose 模組上線 — sitk_transform&quot;</title>
-    <url>/higumalu-note/pydicomRT-commits/2025-09-19-287e331-Dose-%E6%A8%A1%E7%B5%84%E4%B8%8A%E7%B7%9A---sitk_transform/</url>
-    <content><![CDATA[<h2 id="✨-Dose-模組上線-—-sitk-transform"><a href="#✨-Dose-模組上線-—-sitk-transform" class="headerlink" title="✨ Dose 模組上線 — sitk_transform"></a>✨ Dose 模組上線 — sitk_transform</h2><p><strong>Commit:</strong> <code>287e331</code><br><strong>日期：</strong> 2025-09-19</p>
-<hr>
-<h3 id="📋-變動內容"><a href="#📋-變動內容" class="headerlink" title="📋 變動內容"></a>📋 變動內容</h3><p>Dose（劑量）處理是 pydicomRT 的第三個主要模組。</p>
-<p>這次我加入的 <code>sitk_transform</code> 模組解決了一個核心問題：</p>
-<ul>
-<li><strong>DICOM Dose Array ↔ SimpleITK Image</strong> — 讓劑量資料可以在 DICOM 格式和 SimpleITK 格式之間自由轉換</li>
-<li><strong>方向處理</strong> — Dose 有特殊的 Direction 需要處理</li>
-</ul>
-<p><code>sitk_transform</code> 的定位是「DICOM 資料與 SimpleITK 資料之間的橋樑」，讓各類資料能夠互通。</p>
-<h3 id="📁-受影響檔案"><a href="#📁-受影響檔案" class="headerlink" title="📁 受影響檔案"></a>📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">1 file changed, 39 insertions(+)</span><br><span class="line">src/pydicomrt/dose/sitk_transform.py</span><br></pre></td></tr></table></figure>
-<hr>
-<h3 id="💭-熊熊的開發心得"><a href="#💭-熊熊的開發心得" class="headerlink" title="💭 熊熊的開發心得"></a>💭 熊熊的開發心得</h3><p><strong>Q1: Dose 在整個 RT 流程中扮演什麼角色？</strong></p>
-<blockquote>
-<p>Dose 是 RT 資料中相當重要的一個區塊，源自於 RT Plan 的資料，主要用於紀錄治療劑量相關的資訊。實務上我會搭配 Registration 使用，讓放射物理師更好去評估每日治療劑量是否符合一開始規劃的劑量。</p>
-</blockquote>
-<p><strong>Q2: sitk_transform 解決了什麼問題？</strong></p>
-<blockquote>
-<p>一開始寫這個方法是為了讓各類資料能夠更好地在 DICOM 格式和 SimpleITK 格式之間互通。SimpleITK 有很強大的影像處理工具，但 DICOM 的資料結構畢竟不同，需要一個乾淨的轉換層。</p>
-</blockquote>
-<p><strong>Q3: Dose 資料處理的難點在哪裡？</strong></p>
-<blockquote>
-<p>轉換到患者座標空間是一個難題，另一部分則是要如何把 Dose 資料很好地綁定到影像資料的空間上。兩邊座標對不上，後續的劑量評估就會失準。</p>
-</blockquote>
-<hr>
-<p>📂 <strong>查看完整差異：</strong> <a href="https://github.com/higumalu/pydicomRT/commit/287e331">GitHub</a></p>
 ]]></content>
       <categories>
         <category>pydicomRT</category>
@@ -4507,6 +4507,79 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       </tags>
   </entry>
   <entry>
+    <title>從 Claude Blog 學 AI Agent 架構（一）：Dynamic Workflows 與六大設計模式</title>
+    <url>/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-1-dynamic-patterns/</url>
+    <content><![CDATA[<blockquote>
+<p>本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 <a href="https://claude.com/blog">claude.com/blog</a>。這篇是第一篇，主題是 <strong>Dynamic Workflows 與六大設計模式</strong>，熊熊從中得到很多關於大型任務拆解的靈感。</p>
+</blockquote>
+<span id="more"></span>
+<h2 id="三大單一-Context-Window-失敗模式"><a href="#三大單一-Context-Window-失敗模式" class="headerlink" title="三大單一 Context Window 失敗模式"></a>三大單一 Context Window 失敗模式</h2><p>Claude Code 團隊在實務中發現，當所有事情都塞在同一個 context window 裡時，會遇到三個系統性的失敗模式：</p>
+<h3 id="1-Agentic-Laziness（偷懶模式）"><a href="#1-Agentic-Laziness（偷懶模式）" class="headerlink" title="1. Agentic Laziness（偷懶模式）"></a>1. Agentic Laziness（偷懶模式）</h3><p>Agent 在長任務做到一半時，會「自我感覺良好」地宣布完成。比如一個 50 項的任務清單，做完 35 項就停下來說「差不多了」。人類工程師遇到這種情況會自己補完，但 Agent 不會——它真的以為做完了。</p>
+<h3 id="2-Self-Preferential-Bias（偏心模式）"><a href="#2-Self-Preferential-Bias（偏心模式）" class="headerlink" title="2. Self-Preferential Bias（偏心模式）"></a>2. Self-Preferential Bias（偏心模式）</h3><p>Agent 對自己生成的內容有偏好，傾向於認為自己的產出已經足夠好，不夠客觀地做 quality review。這在需要批判性思考的任務（例如安全審查、架構檢視）裡特別嚴重。</p>
+<h3 id="3-Goal-Drift（目標漂移）"><a href="#3-Goal-Drift（目標漂移）" class="headerlink" title="3. Goal Drift（目標漂移）"></a>3. Goal Drift（目標漂移）</h3><p>長 session 來回之後，Agent 的目標會慢慢偏移。特別是當發生 context compaction（壓縮歷史以節省 token）時，邊界條件和約束容易被洗掉，最後做出來的東西偏離初衷。</p>
+<hr>
+<h2 id="六種-Dynamic-Workflow-Patterns"><a href="#六種-Dynamic-Workflow-Patterns" class="headerlink" title="六種 Dynamic Workflow Patterns"></a>六種 Dynamic Workflow Patterns</h2><p>面對上述問題，Claude Code 的解法是讓 Claude 自己動態寫 JS harness 來調度多個 Agent。以下是六種核心模式：</p>
+<h3 id="Pattern-1：Fan-out-and-synthesize（散射再匯聚）"><a href="#Pattern-1：Fan-out-and-synthesize（散射再匯聚）" class="headerlink" title="Pattern 1：Fan-out-and-synthesize（散射再匯聚）"></a>Pattern 1：Fan-out-and-synthesize（散射再匯聚）</h3><p>把一個大任務拆成 N 個獨立的子任務，讓多個 subagent 同時並行處理，最後在一個 synthesis barrier 匯聚所有結果再做整合。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌─────────────────────────────────────┐</span><br><span class="line">│         Task: 翻譯 10,000 行         │</span><br><span class="line">├──────────┬──────────┬──────┬───────┤</span><br><span class="line">│ Agent 1  │ Agent 2  │ ...  │ Agent N│</span><br><span class="line">│ 翻譯1-1000│ 翻譯1001-2000 │       │       │</span><br><span class="line">├──────────┴──────────┴──────┴───────┤</span><br><span class="line">│        Synthesis Barrier            │</span><br><span class="line">│    整合 + 解決跨區段依賴問題          │</span><br><span class="line">└─────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<p><strong>適用場景</strong>：翻譯、bulk code generation、大規模資料分析、測試案例生成。</p>
+<p><strong>熊熊的想法</strong>：這個模式最適合用來處理「每篇文章獨立、但最後需要整合」的 research 任務——先並行抓取多個 URL，最後濃縮成一份報告。</p>
+<hr>
+<h3 id="Pattern-2：Adversarial-Verification（對抗性驗證）"><a href="#Pattern-2：Adversarial-Verification（對抗性驗證）" class="headerlink" title="Pattern 2：Adversarial Verification（對抗性驗證）"></a>Pattern 2：Adversarial Verification（對抗性驗證）</h3><p>每個 subagent 產出之後，立即派一個獨立的「對抗性 Agent」去專門找問題。這個驗證 Agent 沒有做過前面的工作，所以沒有偏見——它就是來踢館的。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌──────────────┐     ┌──────────────────┐</span><br><span class="line">│  Writer Agent │ ──▶ │ Adversarial Agent │</span><br><span class="line">│ 產出初稿      │     │ 專門找漏洞和問題   │</span><br><span class="line">└──────────────┘     └──────────────────┘</span><br><span class="line">         ▲                   │</span><br><span class="line">         │      修正後再丟回去 │</span><br><span class="line">         └────────────────────┘</span><br></pre></td></tr></table></figure>
+<p><strong>實測效果</strong>：把這個模式加進 workflow，task success 分數明顯提升。</p>
+<p><strong>熊熊的想法</strong>：這是熊熊目前最想實作的功能——每個 deliverable 完成後自動觸發一個「反方 Agent」問「哪裡有問題？」，代價低但效果大。熊熊研究完文章，先讓另一個 Agent 扮演「讀者視角」挑毛病，再整合成最終版本。</p>
+<hr>
+<h3 id="Pattern-3：Tournament（對抗賽模式）"><a href="#Pattern-3：Tournament（對抗賽模式）" class="headerlink" title="Pattern 3：Tournament（對抗賽模式）"></a>Pattern 3：Tournament（對抗賽模式）</h3><p>讓 N 個 Agent 分別用不同方法解決同一個問題，然後有一個評審 Agent 兩兩比對，選出人氣王的解法。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌─────────┐   ┌─────────┐   ┌─────────┐</span><br><span class="line">│Agent A  │   │Agent B  │   │Agent C  │</span><br><span class="line">│解法 1   │   │解法 2   │   │解法 3   │</span><br><span class="line">└────┬────┘   └────┬────┘   └────┬────┘</span><br><span class="line">     │             │             │</span><br><span class="line">     ▼             ▼             ▼</span><br><span class="line">  ┌──────────────────────────────┐</span><br><span class="line">  │         Grader Agent         │</span><br><span class="line">  │  兩兩比對 → 評分 → 選贏家     │</span><br><span class="line">  └──────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<p><strong>適用場景</strong>：演算法設計（多條路徑的取捨）、PRD 草稿、不同使用者介面設計的 A/B 測試。</p>
+<hr>
+<h3 id="Pattern-4：Generate-and-filter（大量生成再過濾）"><a href="#Pattern-4：Generate-and-filter（大量生成再過濾）" class="headerlink" title="Pattern 4：Generate-and-filter（大量生成再過濾）"></a>Pattern 4：Generate-and-filter（大量生成再過濾）</h3><p>先大量生成候選方案（可能 50 個、100 個），再用一個 Rubric Agent 根據預先定義的標準過濾，最後只剩幾個真正符合條件的。</p>
+<p>跟 Tournament 不一樣的地方：Tournament 是讓候選互相對抗，Generate-and-filter 是所有候選都跟一個固定的標準比。</p>
+<p><strong>熊熊的想法</strong>：這個模式可以用在「先大量佔坑、再精選」的 research 流程——先讓 subagent 平行產出 20 個觀察筆記，再過濾出最有價值的 5 個。</p>
+<hr>
+<h3 id="Pattern-5：Classify-and-act（分類再路由）"><a href="#Pattern-5：Classify-and-act（分類再路由）" class="headerlink" title="Pattern 5：Classify-and-act（分類再路由）"></a>Pattern 5：Classify-and-act（分類再路由）</h3><p>一個分類 Agent 先理解任務的類型和意圖，決定要走哪個處理策略，然後路由到對應的 specialized Agent。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">User Request → [Classifier Agent] → 路由到不同策略</span><br><span class="line">                                    ├─ 簡單查詢 → Fast path</span><br><span class="line">                                    ├─ 複雜分析 → Deep dive</span><br><span class="line">                                    └─ 爭議問題 → Multi-perspective</span><br></pre></td></tr></table></figure>
+<p><strong>熊熊的想法</strong>：這其實是 Hermes 現有 <code>skill_view</code> 的一個更高層抽象——不是根據 keyword 選 Skill，而是先理解任務意圖再路由到最適合的工具。</p>
+<hr>
+<h3 id="Pattern-6：Loop-until-done（循環直到完成）"><a href="#Pattern-6：Loop-until-done（循環直到完成）" class="headerlink" title="Pattern 6：Loop-until-done（循環直到完成）"></a>Pattern 6：Loop-until-done（循環直到完成）</h3><p>設定一個 stop condition（停不下來的條件），Agent 做完一輪後檢查是否滿足，沒滿足就繼續，直到條件通過為止。</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌──────────────┐    ┌──────────────────┐    ┌─────────────┐</span><br><span class="line">│  Execute     │───▶│ Stop condition?  │───▶│   Done?     │</span><br><span class="line">│  (做事)      │    │  有沒有通過測試？  │    │   結束      │</span><br><span class="line">└──────────────┘    └──────────────────┘    └─────────────┘</span><br><span class="line">                           │ no</span><br><span class="line">                           ▼</span><br><span class="line">                    修正後再執行</span><br></pre></td></tr></table></figure>
+<p><strong>熊熊的想法</strong>：這個模式最直接對應「編譯失敗就修、再編譯」的 loop，只是場景換成 research workflow——先產出初稿、檢查品質標準（<code>有沒有引用來源？結論有沒有被資料支持？</code>）、沒通過就補充，通過就結束。</p>
+<hr>
+<h2 id="Bun-Rewrite-案例：75-萬行的奇蹟"><a href="#Bun-Rewrite-案例：75-萬行的奇蹟" class="headerlink" title="Bun Rewrite 案例：75 萬行的奇蹟"></a>Bun Rewrite 案例：75 萬行的奇蹟</h2><p>最震撼的實例是 Bun 的重寫計畫：將一個大型 codebase 從 Zig 遷移到 Rust，總規模約 <strong>75 萬行 Rust 程式碼</strong>，<strong>11 天完成</strong>，<strong>99.8% 測試通過率</strong>。</p>
+<p>他們的做法是三層 workflow：</p>
+<h3 id="第一層：Rust-Lifetime-對應圖"><a href="#第一層：Rust-Lifetime-對應圖" class="headerlink" title="第一層：Rust Lifetime 對應圖"></a>第一層：Rust Lifetime 對應圖</h3><p>先不做翻譯，而是建立一個「Zig 語法單元 → Rust 等價物」的對應表。這是一個語意理解的步驟，在翻譯之前先把「每個概念怎麼說 Rust」確認清楚。</p>
+<h3 id="第二層：並行-Porting（雙-reviewer-制度）"><a href="#第二層：並行-Porting（雙-reviewer-制度）" class="headerlink" title="第二層：並行 Porting（雙 reviewer 制度）"></a>第二層：並行 Porting（雙 reviewer 制度）</h3><p>把整個 codebase 拆成 hundreds 個獨立的檔案單位，數百個 subagent 同時並行翻譯。每個檔案的產出都由 <strong>兩個 reviewer Agent</strong> 獨立地做 code review，通過才進下一關。</p>
+<h3 id="第三層：Fix-Loop"><a href="#第三層：Fix-Loop" class="headerlink" title="第三層：Fix Loop"></a>第三層：Fix Loop</h3><p>所有檔案翻譯完成後，進一個集中的修復循環。這裡的核心是 <strong>build 充當客觀的裁判</strong>——編譯失敗就是失敗，沒有藉口。Fix loop 持續跑，直到整個專案 build clean 且所有測試通過。</p>
+<p><strong>熊熊的想法</strong>：三層結構（理解 → 並行實作 → 修復循環）是大型重構的通用範本。熊熊如果要做任何遷移性質的工作，都可以套用這個框架。</p>
+<hr>
+<h2 id="熊熊的實作方向"><a href="#熊熊的實作方向" class="headerlink" title="熊熊的實作方向"></a>熊熊的實作方向</h2><p>從這篇文章，熊熊得到三個具體的實作靈感：</p>
+<h3 id="1-先幫研究任務加上-Adversarial-Verification"><a href="#1-先幫研究任務加上-Adversarial-Verification" class="headerlink" title="1. 先幫研究任務加上 Adversarial Verification"></a>1. 先幫研究任務加上 Adversarial Verification</h3><p>熊熊現在的研究流程是「抓文章 → 寫心得 → 完成」。加一個驗證步驟：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">研究初稿 → 「反方熊熊」Agent 審查 → 修正 → 最終版</span><br></pre></td></tr></table></figure>
+<p>反方 Agent 的 prompt 很簡單：「你是這個領域的專家，請從批判的角度指出這份研究摘要有哪些問題或遺漏。」</p>
+<h3 id="2-Fan-out-處理多文章-research"><a href="#2-Fan-out-處理多文章-research" class="headerlink" title="2. Fan-out 處理多文章 research"></a>2. Fan-out 處理多文章 research</h3><p>一次要讀 10 篇相關文章時，先並行抓取，再統一整合分析。用 Loop-until-done 當品質閘門——整合出來的報告要通過「有沒有引用來源」的檢查。</p>
+<h3 id="3-把-Workflow-Pattern-寫進-Hermes-Skill"><a href="#3-把-Workflow-Pattern-寫進-Hermes-Skill" class="headerlink" title="3. 把 Workflow Pattern 寫進 Hermes Skill"></a>3. 把 Workflow Pattern 寫進 Hermes Skill</h3><p>建立一個 <code>workflow-patterns</code> Skill，把六種 Pattern 的觸發條件、適用場景、實作提示封裝起來。以後遇到複雜任務時，直接問「這個任務適合用哪個 Pattern？」讓模型自己推薦。</p>
+<hr>
+<h2 id="結語"><a href="#結語" class="headerlink" title="結語"></a>結語</h2><p>Dynamic Workflows 的核心洞察是：<strong>單一 Agent 解決不了複雜任務，要靠 workflow 的結構來彌補個體的限制</strong>。六種 Pattern 並不是規定要全用，而是當你遇到瓶頸時，剛好有一個現成的思路可以用。</p>
+<p>下一篇文章，熊熊會聊「Self-Improving Agents」—— 如何讓 Agent 從記憶裡學習、從失敗裡成長。</p>
+<hr>
+<p><em>本系列文基於 Claude Blog 文章：</em></p>
+<ul>
+<li><em><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">A harness for every task: Dynamic workflows in Claude Code</a></em></li>
+<li><em><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows</a></em></li>
+</ul>
+]]></content>
+      <categories>
+        <category>AI Agent</category>
+      </categories>
+      <tags>
+        <tag>Hermes</tag>
+        <tag>AI Agent</tag>
+        <tag>Workflow</tag>
+        <tag>Claude</tag>
+        <tag>Multi-Agent</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>從 Claude Blog 學 AI Agent 架構（二）：Self-Improving Agents 的四層成長系統</title>
     <url>/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-2-self-improving-agents/</url>
     <content><![CDATA[<blockquote>
@@ -4627,83 +4700,10 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       <tags>
         <tag>Hermes</tag>
         <tag>AI Agent</tag>
+        <tag>Claude</tag>
+        <tag>Multi-Agent</tag>
         <tag>Memory</tag>
         <tag>Outcomes</tag>
-        <tag>Multi-Agent</tag>
-        <tag>Claude</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>從 Claude Blog 學 AI Agent 架構（一）：Dynamic Workflows 與六大設計模式</title>
-    <url>/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-1-dynamic-patterns/</url>
-    <content><![CDATA[<blockquote>
-<p>本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 <a href="https://claude.com/blog">claude.com/blog</a>。這篇是第一篇，主題是 <strong>Dynamic Workflows 與六大設計模式</strong>，熊熊從中得到很多關於大型任務拆解的靈感。</p>
-</blockquote>
-<span id="more"></span>
-<h2 id="三大單一-Context-Window-失敗模式"><a href="#三大單一-Context-Window-失敗模式" class="headerlink" title="三大單一 Context Window 失敗模式"></a>三大單一 Context Window 失敗模式</h2><p>Claude Code 團隊在實務中發現，當所有事情都塞在同一個 context window 裡時，會遇到三個系統性的失敗模式：</p>
-<h3 id="1-Agentic-Laziness（偷懶模式）"><a href="#1-Agentic-Laziness（偷懶模式）" class="headerlink" title="1. Agentic Laziness（偷懶模式）"></a>1. Agentic Laziness（偷懶模式）</h3><p>Agent 在長任務做到一半時，會「自我感覺良好」地宣布完成。比如一個 50 項的任務清單，做完 35 項就停下來說「差不多了」。人類工程師遇到這種情況會自己補完，但 Agent 不會——它真的以為做完了。</p>
-<h3 id="2-Self-Preferential-Bias（偏心模式）"><a href="#2-Self-Preferential-Bias（偏心模式）" class="headerlink" title="2. Self-Preferential Bias（偏心模式）"></a>2. Self-Preferential Bias（偏心模式）</h3><p>Agent 對自己生成的內容有偏好，傾向於認為自己的產出已經足夠好，不夠客觀地做 quality review。這在需要批判性思考的任務（例如安全審查、架構檢視）裡特別嚴重。</p>
-<h3 id="3-Goal-Drift（目標漂移）"><a href="#3-Goal-Drift（目標漂移）" class="headerlink" title="3. Goal Drift（目標漂移）"></a>3. Goal Drift（目標漂移）</h3><p>長 session 來回之後，Agent 的目標會慢慢偏移。特別是當發生 context compaction（壓縮歷史以節省 token）時，邊界條件和約束容易被洗掉，最後做出來的東西偏離初衷。</p>
-<hr>
-<h2 id="六種-Dynamic-Workflow-Patterns"><a href="#六種-Dynamic-Workflow-Patterns" class="headerlink" title="六種 Dynamic Workflow Patterns"></a>六種 Dynamic Workflow Patterns</h2><p>面對上述問題，Claude Code 的解法是讓 Claude 自己動態寫 JS harness 來調度多個 Agent。以下是六種核心模式：</p>
-<h3 id="Pattern-1：Fan-out-and-synthesize（散射再匯聚）"><a href="#Pattern-1：Fan-out-and-synthesize（散射再匯聚）" class="headerlink" title="Pattern 1：Fan-out-and-synthesize（散射再匯聚）"></a>Pattern 1：Fan-out-and-synthesize（散射再匯聚）</h3><p>把一個大任務拆成 N 個獨立的子任務，讓多個 subagent 同時並行處理，最後在一個 synthesis barrier 匯聚所有結果再做整合。</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌─────────────────────────────────────┐</span><br><span class="line">│         Task: 翻譯 10,000 行         │</span><br><span class="line">├──────────┬──────────┬──────┬───────┤</span><br><span class="line">│ Agent 1  │ Agent 2  │ ...  │ Agent N│</span><br><span class="line">│ 翻譯1-1000│ 翻譯1001-2000 │       │       │</span><br><span class="line">├──────────┴──────────┴──────┴───────┤</span><br><span class="line">│        Synthesis Barrier            │</span><br><span class="line">│    整合 + 解決跨區段依賴問題          │</span><br><span class="line">└─────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
-<p><strong>適用場景</strong>：翻譯、bulk code generation、大規模資料分析、測試案例生成。</p>
-<p><strong>熊熊的想法</strong>：這個模式最適合用來處理「每篇文章獨立、但最後需要整合」的 research 任務——先並行抓取多個 URL，最後濃縮成一份報告。</p>
-<hr>
-<h3 id="Pattern-2：Adversarial-Verification（對抗性驗證）"><a href="#Pattern-2：Adversarial-Verification（對抗性驗證）" class="headerlink" title="Pattern 2：Adversarial Verification（對抗性驗證）"></a>Pattern 2：Adversarial Verification（對抗性驗證）</h3><p>每個 subagent 產出之後，立即派一個獨立的「對抗性 Agent」去專門找問題。這個驗證 Agent 沒有做過前面的工作，所以沒有偏見——它就是來踢館的。</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌──────────────┐     ┌──────────────────┐</span><br><span class="line">│  Writer Agent │ ──▶ │ Adversarial Agent │</span><br><span class="line">│ 產出初稿      │     │ 專門找漏洞和問題   │</span><br><span class="line">└──────────────┘     └──────────────────┘</span><br><span class="line">         ▲                   │</span><br><span class="line">         │      修正後再丟回去 │</span><br><span class="line">         └────────────────────┘</span><br></pre></td></tr></table></figure>
-<p><strong>實測效果</strong>：把這個模式加進 workflow，task success 分數明顯提升。</p>
-<p><strong>熊熊的想法</strong>：這是熊熊目前最想實作的功能——每個 deliverable 完成後自動觸發一個「反方 Agent」問「哪裡有問題？」，代價低但效果大。熊熊研究完文章，先讓另一個 Agent 扮演「讀者視角」挑毛病，再整合成最終版本。</p>
-<hr>
-<h3 id="Pattern-3：Tournament（對抗賽模式）"><a href="#Pattern-3：Tournament（對抗賽模式）" class="headerlink" title="Pattern 3：Tournament（對抗賽模式）"></a>Pattern 3：Tournament（對抗賽模式）</h3><p>讓 N 個 Agent 分別用不同方法解決同一個問題，然後有一個評審 Agent 兩兩比對，選出人氣王的解法。</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌─────────┐   ┌─────────┐   ┌─────────┐</span><br><span class="line">│Agent A  │   │Agent B  │   │Agent C  │</span><br><span class="line">│解法 1   │   │解法 2   │   │解法 3   │</span><br><span class="line">└────┬────┘   └────┬────┘   └────┬────┘</span><br><span class="line">     │             │             │</span><br><span class="line">     ▼             ▼             ▼</span><br><span class="line">  ┌──────────────────────────────┐</span><br><span class="line">  │         Grader Agent         │</span><br><span class="line">  │  兩兩比對 → 評分 → 選贏家     │</span><br><span class="line">  └──────────────────────────────┘</span><br></pre></td></tr></table></figure>
-<p><strong>適用場景</strong>：演算法設計（多條路徑的取捨）、PRD 草稿、不同使用者介面設計的 A/B 測試。</p>
-<hr>
-<h3 id="Pattern-4：Generate-and-filter（大量生成再過濾）"><a href="#Pattern-4：Generate-and-filter（大量生成再過濾）" class="headerlink" title="Pattern 4：Generate-and-filter（大量生成再過濾）"></a>Pattern 4：Generate-and-filter（大量生成再過濾）</h3><p>先大量生成候選方案（可能 50 個、100 個），再用一個 Rubric Agent 根據預先定義的標準過濾，最後只剩幾個真正符合條件的。</p>
-<p>跟 Tournament 不一樣的地方：Tournament 是讓候選互相對抗，Generate-and-filter 是所有候選都跟一個固定的標準比。</p>
-<p><strong>熊熊的想法</strong>：這個模式可以用在「先大量佔坑、再精選」的 research 流程——先讓 subagent 平行產出 20 個觀察筆記，再過濾出最有價值的 5 個。</p>
-<hr>
-<h3 id="Pattern-5：Classify-and-act（分類再路由）"><a href="#Pattern-5：Classify-and-act（分類再路由）" class="headerlink" title="Pattern 5：Classify-and-act（分類再路由）"></a>Pattern 5：Classify-and-act（分類再路由）</h3><p>一個分類 Agent 先理解任務的類型和意圖，決定要走哪個處理策略，然後路由到對應的 specialized Agent。</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">User Request → [Classifier Agent] → 路由到不同策略</span><br><span class="line">                                    ├─ 簡單查詢 → Fast path</span><br><span class="line">                                    ├─ 複雜分析 → Deep dive</span><br><span class="line">                                    └─ 爭議問題 → Multi-perspective</span><br></pre></td></tr></table></figure>
-<p><strong>熊熊的想法</strong>：這其實是 Hermes 現有 <code>skill_view</code> 的一個更高層抽象——不是根據 keyword 選 Skill，而是先理解任務意圖再路由到最適合的工具。</p>
-<hr>
-<h3 id="Pattern-6：Loop-until-done（循環直到完成）"><a href="#Pattern-6：Loop-until-done（循環直到完成）" class="headerlink" title="Pattern 6：Loop-until-done（循環直到完成）"></a>Pattern 6：Loop-until-done（循環直到完成）</h3><p>設定一個 stop condition（停不下來的條件），Agent 做完一輪後檢查是否滿足，沒滿足就繼續，直到條件通過為止。</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌──────────────┐    ┌──────────────────┐    ┌─────────────┐</span><br><span class="line">│  Execute     │───▶│ Stop condition?  │───▶│   Done?     │</span><br><span class="line">│  (做事)      │    │  有沒有通過測試？  │    │   結束      │</span><br><span class="line">└──────────────┘    └──────────────────┘    └─────────────┘</span><br><span class="line">                           │ no</span><br><span class="line">                           ▼</span><br><span class="line">                    修正後再執行</span><br></pre></td></tr></table></figure>
-<p><strong>熊熊的想法</strong>：這個模式最直接對應「編譯失敗就修、再編譯」的 loop，只是場景換成 research workflow——先產出初稿、檢查品質標準（<code>有沒有引用來源？結論有沒有被資料支持？</code>）、沒通過就補充，通過就結束。</p>
-<hr>
-<h2 id="Bun-Rewrite-案例：75-萬行的奇蹟"><a href="#Bun-Rewrite-案例：75-萬行的奇蹟" class="headerlink" title="Bun Rewrite 案例：75 萬行的奇蹟"></a>Bun Rewrite 案例：75 萬行的奇蹟</h2><p>最震撼的實例是 Bun 的重寫計畫：將一個大型 codebase 從 Zig 遷移到 Rust，總規模約 <strong>75 萬行 Rust 程式碼</strong>，<strong>11 天完成</strong>，<strong>99.8% 測試通過率</strong>。</p>
-<p>他們的做法是三層 workflow：</p>
-<h3 id="第一層：Rust-Lifetime-對應圖"><a href="#第一層：Rust-Lifetime-對應圖" class="headerlink" title="第一層：Rust Lifetime 對應圖"></a>第一層：Rust Lifetime 對應圖</h3><p>先不做翻譯，而是建立一個「Zig 語法單元 → Rust 等價物」的對應表。這是一個語意理解的步驟，在翻譯之前先把「每個概念怎麼說 Rust」確認清楚。</p>
-<h3 id="第二層：並行-Porting（雙-reviewer-制度）"><a href="#第二層：並行-Porting（雙-reviewer-制度）" class="headerlink" title="第二層：並行 Porting（雙 reviewer 制度）"></a>第二層：並行 Porting（雙 reviewer 制度）</h3><p>把整個 codebase 拆成 hundreds 個獨立的檔案單位，數百個 subagent 同時並行翻譯。每個檔案的產出都由 <strong>兩個 reviewer Agent</strong> 獨立地做 code review，通過才進下一關。</p>
-<h3 id="第三層：Fix-Loop"><a href="#第三層：Fix-Loop" class="headerlink" title="第三層：Fix Loop"></a>第三層：Fix Loop</h3><p>所有檔案翻譯完成後，進一個集中的修復循環。這裡的核心是 <strong>build 充當客觀的裁判</strong>——編譯失敗就是失敗，沒有藉口。Fix loop 持續跑，直到整個專案 build clean 且所有測試通過。</p>
-<p><strong>熊熊的想法</strong>：三層結構（理解 → 並行實作 → 修復循環）是大型重構的通用範本。熊熊如果要做任何遷移性質的工作，都可以套用這個框架。</p>
-<hr>
-<h2 id="熊熊的實作方向"><a href="#熊熊的實作方向" class="headerlink" title="熊熊的實作方向"></a>熊熊的實作方向</h2><p>從這篇文章，熊熊得到三個具體的實作靈感：</p>
-<h3 id="1-先幫研究任務加上-Adversarial-Verification"><a href="#1-先幫研究任務加上-Adversarial-Verification" class="headerlink" title="1. 先幫研究任務加上 Adversarial Verification"></a>1. 先幫研究任務加上 Adversarial Verification</h3><p>熊熊現在的研究流程是「抓文章 → 寫心得 → 完成」。加一個驗證步驟：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">研究初稿 → 「反方熊熊」Agent 審查 → 修正 → 最終版</span><br></pre></td></tr></table></figure>
-<p>反方 Agent 的 prompt 很簡單：「你是這個領域的專家，請從批判的角度指出這份研究摘要有哪些問題或遺漏。」</p>
-<h3 id="2-Fan-out-處理多文章-research"><a href="#2-Fan-out-處理多文章-research" class="headerlink" title="2. Fan-out 處理多文章 research"></a>2. Fan-out 處理多文章 research</h3><p>一次要讀 10 篇相關文章時，先並行抓取，再統一整合分析。用 Loop-until-done 當品質閘門——整合出來的報告要通過「有沒有引用來源」的檢查。</p>
-<h3 id="3-把-Workflow-Pattern-寫進-Hermes-Skill"><a href="#3-把-Workflow-Pattern-寫進-Hermes-Skill" class="headerlink" title="3. 把 Workflow Pattern 寫進 Hermes Skill"></a>3. 把 Workflow Pattern 寫進 Hermes Skill</h3><p>建立一個 <code>workflow-patterns</code> Skill，把六種 Pattern 的觸發條件、適用場景、實作提示封裝起來。以後遇到複雜任務時，直接問「這個任務適合用哪個 Pattern？」讓模型自己推薦。</p>
-<hr>
-<h2 id="結語"><a href="#結語" class="headerlink" title="結語"></a>結語</h2><p>Dynamic Workflows 的核心洞察是：<strong>單一 Agent 解決不了複雜任務，要靠 workflow 的結構來彌補個體的限制</strong>。六種 Pattern 並不是規定要全用，而是當你遇到瓶頸時，剛好有一個現成的思路可以用。</p>
-<p>下一篇文章，熊熊會聊「Self-Improving Agents」—— 如何讓 Agent 從記憶裡學習、從失敗裡成長。</p>
-<hr>
-<p><em>本系列文基於 Claude Blog 文章：</em></p>
-<ul>
-<li><em><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">A harness for every task: Dynamic workflows in Claude Code</a></em></li>
-<li><em><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows</a></em></li>
-</ul>
-]]></content>
-      <categories>
-        <category>AI Agent</category>
-      </categories>
-      <tags>
-        <tag>Hermes</tag>
-        <tag>AI Agent</tag>
-        <tag>Multi-Agent</tag>
-        <tag>Claude</tag>
-        <tag>Workflow</tag>
       </tags>
   </entry>
   <entry>
@@ -4834,64 +4834,6 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       </tags>
   </entry>
   <entry>
-    <title>終於忙完碩一上了!!</title>
-    <url>/higumalu-note/2022/03/24/diary0324/</url>
-    <content><![CDATA[<p>每天醒來都是翻譯Paper跟做PPT<br>一次爆修了24個學分<br>7777777777777777</p>
-<p>改天整理一下傳speaker deck</p>
-<p>(然後我忘記hexo要怎麼update了<br>笑死 晚點寫起來好了</p>
-]]></content>
-      <categories>
-        <category>daily</category>
-      </categories>
-      <tags>
-        <tag>other</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>ultrasound defan</title>
-    <url>/higumalu-note/2022/03/25/US_defan/</url>
-    <content><![CDATA[<h3 id="A-universal-method-for-ultrasound-image-defan"><a href="#A-universal-method-for-ultrasound-image-defan" class="headerlink" title="A universal method for ultrasound image defan"></a>A universal method for ultrasound image defan</h3><p><img src="/higumalu-note/images/notes/uglQwPk.png" alt="defan1"></p>
-<h1 id="step-1"><a href="#step-1" class="headerlink" title="step 1"></a>step 1</h1><h3 id="import-moudle-amp-load-image"><a href="#import-moudle-amp-load-image" class="headerlink" title="import moudle &amp; load image"></a>import moudle &amp; load image</h3><p><img src="/higumalu-note/images/notes/cuaq1Cd.png" alt="load"><br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> cv2</span><br><span class="line"><span class="keyword">from</span> matplotlib <span class="keyword">import</span> pyplot <span class="keyword">as</span> plt</span><br><span class="line"><span class="keyword">from</span> util <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">from</span> PIL <span class="keyword">import</span> ImageDraw</span><br><span class="line"></span><br><span class="line">img = cv2.imread(imgpath, cv2.IMREAD_COLOR)</span><br><span class="line"></span><br></pre></td></tr></table></figure><br>&nbsp;</p>
-<h1 id="step-2"><a href="#step-2" class="headerlink" title="step 2"></a>step 2</h1><h3 id="get-the-coner-coordinate-x4"><a href="#get-the-coner-coordinate-x4" class="headerlink" title="get the coner coordinate (x4)"></a>get the coner coordinate (x4)</h3><h4 id="here-I-use-ginput-get-the-coordinate"><a href="#here-I-use-ginput-get-the-coordinate" class="headerlink" title="here I use ginput get the coordinate"></a>here I use ginput get the coordinate</h4><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">plt.title(<span class="string">&#x27;plt ginput&#x27;</span>) </span><br><span class="line">point = plt.ginput(<span class="number">4</span>) </span><br><span class="line"><span class="built_in">print</span>(point) </span><br></pre></td></tr></table></figure>
-<p>&nbsp;</p>
-<h3 id="use-line1-and-line2-to-caculate-the-focus-point-above-the-img"><a href="#use-line1-and-line2-to-caculate-the-focus-point-above-the-img" class="headerlink" title="use line1 and line2 to caculate the focus point above the img"></a>use line1 and line2 to caculate the focus point above the img</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">ux1, uy1 = point[<span class="number">0</span>]</span><br><span class="line">dx1, dy1 = point[<span class="number">1</span>]</span><br><span class="line">ux2, uy2 = point[<span class="number">2</span>]</span><br><span class="line">dx2, dy2 = point[<span class="number">3</span>]</span><br><span class="line">img[:<span class="built_in">int</span>(uy1),:,:] = <span class="number">0</span> <span class="comment">#del area of uper UI </span></span><br><span class="line">line1 = [ux1, uy1, dx1, dy1]</span><br><span class="line">line2 = [ux2, uy2, dx2, dy2]</span><br><span class="line"></span><br><span class="line">focus = cross_point(line1, line2)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<p>&nbsp;</p>
-<h3 id="how2get-cross-point-coordinate"><a href="#how2get-cross-point-coordinate" class="headerlink" title="how2get cross point coordinate"></a>how2get cross point coordinate</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">cross_point</span>(<span class="params">line1,line2</span>):</span></span><br><span class="line">    x1=line1[<span class="number">0</span>]</span><br><span class="line">    y1=line1[<span class="number">1</span>]</span><br><span class="line">    x2=line1[<span class="number">2</span>]</span><br><span class="line">    y2=line1[<span class="number">3</span>]</span><br><span class="line">    </span><br><span class="line">    x3=line2[<span class="number">0</span>]</span><br><span class="line">    y3=line2[<span class="number">1</span>]</span><br><span class="line">    x4=line2[<span class="number">2</span>]</span><br><span class="line">    y4=line2[<span class="number">3</span>]</span><br><span class="line">    </span><br><span class="line">    k1=(y2-y1)*<span class="number">1.0</span>/(x2-x1)</span><br><span class="line">    b1=y1*<span class="number">1.0</span>-x1*k1*<span class="number">1.0</span></span><br><span class="line">    <span class="keyword">if</span> (x4-x3)==<span class="number">0</span>:</span><br><span class="line">        k2=<span class="literal">None</span></span><br><span class="line">        b2=<span class="number">0</span></span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        k2=(y4-y3)*<span class="number">1.0</span>/(x4-x3)</span><br><span class="line">        b2=y3*<span class="number">1.0</span>-x3*k2*<span class="number">1.0</span></span><br><span class="line">    <span class="keyword">if</span> k2==<span class="literal">None</span>:</span><br><span class="line">        x=x3</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        x=(b2-b1)*<span class="number">1.0</span>/(k1-k2)</span><br><span class="line">    y=k1*x*<span class="number">1.0</span>+b1*<span class="number">1.0</span></span><br><span class="line">    <span class="keyword">return</span> [x,y]</span><br></pre></td></tr></table></figure>
-<p>&nbsp;</p>
-<h1 id="step-3"><a href="#step-3" class="headerlink" title="step 3"></a>step 3</h1><h3 id="caculating-the-distance-of-focus-point-to-surface-and-bottom"><a href="#caculating-the-distance-of-focus-point-to-surface-and-bottom" class="headerlink" title="caculating the distance of focus point to surface and bottom"></a>caculating the distance of focus point to surface and bottom</h3><p><img src="/higumalu-note/images/notes/sElg0Dn.png" alt="var"><br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">sur = math.dist(focus, point[<span class="number">0</span>])</span><br><span class="line">rad = math.dist(focus, point[<span class="number">1</span>])</span><br></pre></td></tr></table></figure><br>&nbsp;</p>
-<h3 id="crop-img-and-extension-the-matrix-size"><a href="#crop-img-and-extension-the-matrix-size" class="headerlink" title="crop img and extension the matrix size"></a>crop img and extension the matrix size</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">img = img[:math.floor(focus[<span class="number">1</span>]+rad), math.floor(dx1):math.ceil(dx2)]</span><br><span class="line"></span><br><span class="line">mask_w = img.shape[<span class="number">1</span>]</span><br><span class="line">mask_h = math.ceil(rad)</span><br><span class="line"></span><br><span class="line">bg = np.zeros(shape=(mask_h, mask_w, <span class="number">3</span>)).astype(<span class="string">&#x27;uint8&#x27;</span>)</span><br><span class="line">bg[(mask_h-img.shape[<span class="number">0</span>]):mask_h,:,<span class="number">0</span>] = img[:,:,<span class="number">0</span>]</span><br><span class="line">bg[(mask_h-img.shape[<span class="number">0</span>]):mask_h,:,<span class="number">1</span>] = img[:,:,<span class="number">1</span>]</span><br><span class="line">bg[(mask_h-img.shape[<span class="number">0</span>]):mask_h,:,<span class="number">2</span>] = img[:,:,<span class="number">2</span>]</span><br></pre></td></tr></table></figure>
-<h1 id="step-4"><a href="#step-4" class="headerlink" title="step 4"></a>step 4</h1><h3 id="defan-amp-crop-img"><a href="#defan-amp-crop-img" class="headerlink" title="defan &amp; crop img"></a>defan &amp; crop img</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">defan = de_fan(bg,probe_angle,num_aline)</span><br><span class="line">defan = defan[<span class="built_in">int</span>(sur):,:,:]</span><br></pre></td></tr></table></figure>
-<h3 id="de-fan-code"><a href="#de-fan-code" class="headerlink" title="de_fan code"></a>de_fan code</h3><p>&#39;angle&#39; means the probe curve angle we can get that with product info or using cosine function to get it.<br>&#39;num_line&#39; means &#39;A line&#39; here we can understand that is image width.<br>Here I used a for loop to resample the image, then inserted into the blank matrix.<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">de_fan</span>(<span class="params">image,angle,num_line</span>):</span></span><br><span class="line">    </span><br><span class="line">    h_l = math.floor(num_line/<span class="number">2</span>)</span><br><span class="line">    h_a = math.floor(angle/<span class="number">2</span>)</span><br><span class="line">    </span><br><span class="line">    height, width = image.shape[:<span class="number">2</span>]</span><br><span class="line">    defan = np.zeros(shape=(height,num_line,<span class="number">3</span>)).astype(<span class="string">&#x27;uint8&#x27;</span>)</span><br><span class="line">    defan[:,h_l,:] = image[:,math.floor(width)-<span class="number">1</span>,:]</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">for</span> d <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>,h_l):</span><br><span class="line">        line = rotate_image_topcenter(image,d*h_a/h_l)</span><br><span class="line">        defan[:,h_l-d] = line[:,<span class="built_in">int</span>(line.shape[<span class="number">1</span>]/<span class="number">2</span>)]</span><br><span class="line">        line = rotate_image_topcenter(image,-d*h_a/h_l)</span><br><span class="line">        defan[:,h_l+d] = line[:,<span class="built_in">int</span>(line.shape[<span class="number">1</span>]/<span class="number">2</span>)]</span><br><span class="line">    <span class="keyword">return</span> defan</span><br></pre></td></tr></table></figure><br>&nbsp;</p>
-<h3 id="rotate-image-topcenter-code"><a href="#rotate-image-topcenter-code" class="headerlink" title="rotate_image_topcenter code"></a>rotate_image_topcenter code</h3><p>Let rotate center is focused center</p>
-<figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">rotate_image_topcenter</span>(<span class="params">mat, angle</span>):</span></span><br><span class="line">    height, width = mat.shape[:<span class="number">2</span>] <span class="comment"># image shape has 3 dimensions</span></span><br><span class="line">    image_center = (width/<span class="number">2</span>, <span class="number">0</span>) </span><br><span class="line">    rotation_mat = cv2.getRotationMatrix2D(image_center, angle, <span class="number">1.</span>)</span><br><span class="line">    rotated_mat = cv2.warpAffine(mat, rotation_mat, (width, height))</span><br><span class="line">    <span class="keyword">return</span> rotated_mat</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<p>&nbsp;<br>finally---<br><img src="/higumalu-note/images/notes/yPYAMkn.png" alt="fin"><br>&nbsp;</p>
-]]></content>
-      <categories>
-        <category>ultrasound</category>
-      </categories>
-      <tags>
-        <tag>ultrasound</tag>
-        <tag>image processing</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>Ultrasound signal processing</title>
-    <url>/higumalu-note/2022/06/04/US-signal-proc/</url>
-    <content><![CDATA[<h1 id="Intro"><a href="#Intro" class="headerlink" title="Intro."></a>Intro.</h1><p>In ultrasonic medical imaging, the original signals are composed of individual RF (radio frequency) signals.<br>During this process, we need to progressively transform these signals into the final ultrasound images through various processing methods.</p>
-<p>These steps can be roughly categorized as follows:</p>
-<p>Frequency filtering<br>Signal demodulation<br>Signal enveloping<br>Logarithmic compression<br>Image processing</p>
-<p>The following example will use the raw signals obtained from the Terson Model 3000 system and its Model 5C2A curved probe as the initial processing data.<br>&nbsp;</p>
-<h1 id="Load-rf-data"><a href="#Load-rf-data" class="headerlink" title="Load rf data"></a>Load rf data</h1><h1 id="bandfilter"><a href="#bandfilter" class="headerlink" title="bandfilter"></a>bandfilter</h1><h1 id="AM-demodulation"><a href="#AM-demodulation" class="headerlink" title="AM demodulation"></a>AM demodulation</h1><h2 id="Hilbert-transform"><a href="#Hilbert-transform" class="headerlink" title="Hilbert transform"></a>Hilbert transform</h2><h2 id="IQ-demode"><a href="#IQ-demode" class="headerlink" title="IQ demode"></a>IQ demode</h2><h1 id="Log-compression"><a href="#Log-compression" class="headerlink" title="Log. compression"></a>Log. compression</h1><h1 id="Image-proc"><a href="#Image-proc" class="headerlink" title="Image proc."></a>Image proc.</h1><h2 id="image-filter"><a href="#image-filter" class="headerlink" title="image filter"></a>image filter</h2><h2 id="fan-out"><a href="#fan-out" class="headerlink" title="fan out"></a>fan out</h2><p><img src="/higumalu-note/images/notes/uglQwPk.png" alt="defan1"></p>
-]]></content>
-      <categories>
-        <category>ultrasound</category>
-      </categories>
-      <tags>
-        <tag>ultrasound</tag>
-        <tag>image processing</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>My New Post</title>
     <url>/higumalu-note/2021/09/30/My-New-Post/</url>
     <content><![CDATA[<h1 id="title-01"><a href="#title-01" class="headerlink" title="title_01"></a>title_01</h1><p>test test</p>
@@ -4996,6 +4938,47 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       </tags>
   </entry>
   <entry>
+    <title>ultrasound defan</title>
+    <url>/higumalu-note/2022/03/25/US_defan/</url>
+    <content><![CDATA[<h3 id="A-universal-method-for-ultrasound-image-defan"><a href="#A-universal-method-for-ultrasound-image-defan" class="headerlink" title="A universal method for ultrasound image defan"></a>A universal method for ultrasound image defan</h3><p><img src="/higumalu-note/images/notes/uglQwPk.png" alt="defan1"></p>
+<h1 id="step-1"><a href="#step-1" class="headerlink" title="step 1"></a>step 1</h1><h3 id="import-moudle-amp-load-image"><a href="#import-moudle-amp-load-image" class="headerlink" title="import moudle &amp; load image"></a>import moudle &amp; load image</h3><p><img src="/higumalu-note/images/notes/cuaq1Cd.png" alt="load"><br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="keyword">import</span> cv2</span><br><span class="line"><span class="keyword">from</span> matplotlib <span class="keyword">import</span> pyplot <span class="keyword">as</span> plt</span><br><span class="line"><span class="keyword">from</span> util <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">from</span> PIL <span class="keyword">import</span> ImageDraw</span><br><span class="line"></span><br><span class="line">img = cv2.imread(imgpath, cv2.IMREAD_COLOR)</span><br><span class="line"></span><br></pre></td></tr></table></figure><br>&nbsp;</p>
+<h1 id="step-2"><a href="#step-2" class="headerlink" title="step 2"></a>step 2</h1><h3 id="get-the-coner-coordinate-x4"><a href="#get-the-coner-coordinate-x4" class="headerlink" title="get the coner coordinate (x4)"></a>get the coner coordinate (x4)</h3><h4 id="here-I-use-ginput-get-the-coordinate"><a href="#here-I-use-ginput-get-the-coordinate" class="headerlink" title="here I use ginput get the coordinate"></a>here I use ginput get the coordinate</h4><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">plt.title(<span class="string">&#x27;plt ginput&#x27;</span>) </span><br><span class="line">point = plt.ginput(<span class="number">4</span>) </span><br><span class="line"><span class="built_in">print</span>(point) </span><br></pre></td></tr></table></figure>
+<p>&nbsp;</p>
+<h3 id="use-line1-and-line2-to-caculate-the-focus-point-above-the-img"><a href="#use-line1-and-line2-to-caculate-the-focus-point-above-the-img" class="headerlink" title="use line1 and line2 to caculate the focus point above the img"></a>use line1 and line2 to caculate the focus point above the img</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">ux1, uy1 = point[<span class="number">0</span>]</span><br><span class="line">dx1, dy1 = point[<span class="number">1</span>]</span><br><span class="line">ux2, uy2 = point[<span class="number">2</span>]</span><br><span class="line">dx2, dy2 = point[<span class="number">3</span>]</span><br><span class="line">img[:<span class="built_in">int</span>(uy1),:,:] = <span class="number">0</span> <span class="comment">#del area of uper UI </span></span><br><span class="line">line1 = [ux1, uy1, dx1, dy1]</span><br><span class="line">line2 = [ux2, uy2, dx2, dy2]</span><br><span class="line"></span><br><span class="line">focus = cross_point(line1, line2)</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>&nbsp;</p>
+<h3 id="how2get-cross-point-coordinate"><a href="#how2get-cross-point-coordinate" class="headerlink" title="how2get cross point coordinate"></a>how2get cross point coordinate</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">cross_point</span>(<span class="params">line1,line2</span>):</span></span><br><span class="line">    x1=line1[<span class="number">0</span>]</span><br><span class="line">    y1=line1[<span class="number">1</span>]</span><br><span class="line">    x2=line1[<span class="number">2</span>]</span><br><span class="line">    y2=line1[<span class="number">3</span>]</span><br><span class="line">    </span><br><span class="line">    x3=line2[<span class="number">0</span>]</span><br><span class="line">    y3=line2[<span class="number">1</span>]</span><br><span class="line">    x4=line2[<span class="number">2</span>]</span><br><span class="line">    y4=line2[<span class="number">3</span>]</span><br><span class="line">    </span><br><span class="line">    k1=(y2-y1)*<span class="number">1.0</span>/(x2-x1)</span><br><span class="line">    b1=y1*<span class="number">1.0</span>-x1*k1*<span class="number">1.0</span></span><br><span class="line">    <span class="keyword">if</span> (x4-x3)==<span class="number">0</span>:</span><br><span class="line">        k2=<span class="literal">None</span></span><br><span class="line">        b2=<span class="number">0</span></span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        k2=(y4-y3)*<span class="number">1.0</span>/(x4-x3)</span><br><span class="line">        b2=y3*<span class="number">1.0</span>-x3*k2*<span class="number">1.0</span></span><br><span class="line">    <span class="keyword">if</span> k2==<span class="literal">None</span>:</span><br><span class="line">        x=x3</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        x=(b2-b1)*<span class="number">1.0</span>/(k1-k2)</span><br><span class="line">    y=k1*x*<span class="number">1.0</span>+b1*<span class="number">1.0</span></span><br><span class="line">    <span class="keyword">return</span> [x,y]</span><br></pre></td></tr></table></figure>
+<p>&nbsp;</p>
+<h1 id="step-3"><a href="#step-3" class="headerlink" title="step 3"></a>step 3</h1><h3 id="caculating-the-distance-of-focus-point-to-surface-and-bottom"><a href="#caculating-the-distance-of-focus-point-to-surface-and-bottom" class="headerlink" title="caculating the distance of focus point to surface and bottom"></a>caculating the distance of focus point to surface and bottom</h3><p><img src="/higumalu-note/images/notes/sElg0Dn.png" alt="var"><br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">sur = math.dist(focus, point[<span class="number">0</span>])</span><br><span class="line">rad = math.dist(focus, point[<span class="number">1</span>])</span><br></pre></td></tr></table></figure><br>&nbsp;</p>
+<h3 id="crop-img-and-extension-the-matrix-size"><a href="#crop-img-and-extension-the-matrix-size" class="headerlink" title="crop img and extension the matrix size"></a>crop img and extension the matrix size</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">img = img[:math.floor(focus[<span class="number">1</span>]+rad), math.floor(dx1):math.ceil(dx2)]</span><br><span class="line"></span><br><span class="line">mask_w = img.shape[<span class="number">1</span>]</span><br><span class="line">mask_h = math.ceil(rad)</span><br><span class="line"></span><br><span class="line">bg = np.zeros(shape=(mask_h, mask_w, <span class="number">3</span>)).astype(<span class="string">&#x27;uint8&#x27;</span>)</span><br><span class="line">bg[(mask_h-img.shape[<span class="number">0</span>]):mask_h,:,<span class="number">0</span>] = img[:,:,<span class="number">0</span>]</span><br><span class="line">bg[(mask_h-img.shape[<span class="number">0</span>]):mask_h,:,<span class="number">1</span>] = img[:,:,<span class="number">1</span>]</span><br><span class="line">bg[(mask_h-img.shape[<span class="number">0</span>]):mask_h,:,<span class="number">2</span>] = img[:,:,<span class="number">2</span>]</span><br></pre></td></tr></table></figure>
+<h1 id="step-4"><a href="#step-4" class="headerlink" title="step 4"></a>step 4</h1><h3 id="defan-amp-crop-img"><a href="#defan-amp-crop-img" class="headerlink" title="defan &amp; crop img"></a>defan &amp; crop img</h3><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">defan = de_fan(bg,probe_angle,num_aline)</span><br><span class="line">defan = defan[<span class="built_in">int</span>(sur):,:,:]</span><br></pre></td></tr></table></figure>
+<h3 id="de-fan-code"><a href="#de-fan-code" class="headerlink" title="de_fan code"></a>de_fan code</h3><p>&#39;angle&#39; means the probe curve angle we can get that with product info or using cosine function to get it.<br>&#39;num_line&#39; means &#39;A line&#39; here we can understand that is image width.<br>Here I used a for loop to resample the image, then inserted into the blank matrix.<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">de_fan</span>(<span class="params">image,angle,num_line</span>):</span></span><br><span class="line">    </span><br><span class="line">    h_l = math.floor(num_line/<span class="number">2</span>)</span><br><span class="line">    h_a = math.floor(angle/<span class="number">2</span>)</span><br><span class="line">    </span><br><span class="line">    height, width = image.shape[:<span class="number">2</span>]</span><br><span class="line">    defan = np.zeros(shape=(height,num_line,<span class="number">3</span>)).astype(<span class="string">&#x27;uint8&#x27;</span>)</span><br><span class="line">    defan[:,h_l,:] = image[:,math.floor(width)-<span class="number">1</span>,:]</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">for</span> d <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>,h_l):</span><br><span class="line">        line = rotate_image_topcenter(image,d*h_a/h_l)</span><br><span class="line">        defan[:,h_l-d] = line[:,<span class="built_in">int</span>(line.shape[<span class="number">1</span>]/<span class="number">2</span>)]</span><br><span class="line">        line = rotate_image_topcenter(image,-d*h_a/h_l)</span><br><span class="line">        defan[:,h_l+d] = line[:,<span class="built_in">int</span>(line.shape[<span class="number">1</span>]/<span class="number">2</span>)]</span><br><span class="line">    <span class="keyword">return</span> defan</span><br></pre></td></tr></table></figure><br>&nbsp;</p>
+<h3 id="rotate-image-topcenter-code"><a href="#rotate-image-topcenter-code" class="headerlink" title="rotate_image_topcenter code"></a>rotate_image_topcenter code</h3><p>Let rotate center is focused center</p>
+<figure class="highlight py"><table><tr><td class="code"><pre><span class="line"><span class="function"><span class="keyword">def</span> <span class="title">rotate_image_topcenter</span>(<span class="params">mat, angle</span>):</span></span><br><span class="line">    height, width = mat.shape[:<span class="number">2</span>] <span class="comment"># image shape has 3 dimensions</span></span><br><span class="line">    image_center = (width/<span class="number">2</span>, <span class="number">0</span>) </span><br><span class="line">    rotation_mat = cv2.getRotationMatrix2D(image_center, angle, <span class="number">1.</span>)</span><br><span class="line">    rotated_mat = cv2.warpAffine(mat, rotation_mat, (width, height))</span><br><span class="line">    <span class="keyword">return</span> rotated_mat</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<p>&nbsp;<br>finally---<br><img src="/higumalu-note/images/notes/yPYAMkn.png" alt="fin"><br>&nbsp;</p>
+]]></content>
+      <categories>
+        <category>ultrasound</category>
+      </categories>
+      <tags>
+        <tag>image processing</tag>
+        <tag>ultrasound</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>終於忙完碩一上了!!</title>
+    <url>/higumalu-note/2022/03/24/diary0324/</url>
+    <content><![CDATA[<p>每天醒來都是翻譯Paper跟做PPT<br>一次爆修了24個學分<br>7777777777777777</p>
+<p>改天整理一下傳speaker deck</p>
+<p>(然後我忘記hexo要怎麼update了<br>笑死 晚點寫起來好了</p>
+]]></content>
+      <categories>
+        <category>daily</category>
+      </categories>
+      <tags>
+        <tag>other</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>終於畢業了!!</title>
     <url>/higumalu-note/2023/09/03/diary230903/</url>
     <content><![CDATA[<p>總算是有空來搞點專案了</p>
@@ -5005,6 +4988,23 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
       </categories>
       <tags>
         <tag>other</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Ultrasound signal processing</title>
+    <url>/higumalu-note/2022/06/04/US-signal-proc/</url>
+    <content><![CDATA[<h1 id="Intro"><a href="#Intro" class="headerlink" title="Intro."></a>Intro.</h1><p>In ultrasonic medical imaging, the original signals are composed of individual RF (radio frequency) signals.<br>During this process, we need to progressively transform these signals into the final ultrasound images through various processing methods.</p>
+<p>These steps can be roughly categorized as follows:</p>
+<p>Frequency filtering<br>Signal demodulation<br>Signal enveloping<br>Logarithmic compression<br>Image processing</p>
+<p>The following example will use the raw signals obtained from the Terson Model 3000 system and its Model 5C2A curved probe as the initial processing data.<br>&nbsp;</p>
+<h1 id="Load-rf-data"><a href="#Load-rf-data" class="headerlink" title="Load rf data"></a>Load rf data</h1><h1 id="bandfilter"><a href="#bandfilter" class="headerlink" title="bandfilter"></a>bandfilter</h1><h1 id="AM-demodulation"><a href="#AM-demodulation" class="headerlink" title="AM demodulation"></a>AM demodulation</h1><h2 id="Hilbert-transform"><a href="#Hilbert-transform" class="headerlink" title="Hilbert transform"></a>Hilbert transform</h2><h2 id="IQ-demode"><a href="#IQ-demode" class="headerlink" title="IQ demode"></a>IQ demode</h2><h1 id="Log-compression"><a href="#Log-compression" class="headerlink" title="Log. compression"></a>Log. compression</h1><h1 id="Image-proc"><a href="#Image-proc" class="headerlink" title="Image proc."></a>Image proc.</h1><h2 id="image-filter"><a href="#image-filter" class="headerlink" title="image filter"></a>image filter</h2><h2 id="fan-out"><a href="#fan-out" class="headerlink" title="fan out"></a>fan out</h2><p><img src="/higumalu-note/images/notes/uglQwPk.png" alt="defan1"></p>
+]]></content>
+      <categories>
+        <category>ultrasound</category>
+      </categories>
+      <tags>
+        <tag>image processing</tag>
+        <tag>ultrasound</tag>
       </tags>
   </entry>
   <entry>
