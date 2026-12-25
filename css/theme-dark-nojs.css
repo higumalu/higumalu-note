@@ -11,7 +11,7 @@ html:root{
   --on:#f6f3ec!important;--accent:var(--n-accent,color-mix(in oklab,#f0b777 92%,white))!important;
   --f1:var(--n-f1,rgb(30 40 92/.25))!important;--f2:var(--n-f2,rgb(44 58 120/.22))!important;--f3:var(--n-f3,rgb(104 124 190/.145))!important;--tame:none!important;--shade:transparent!important; /* 夜裡每張圖的色片本來就夠暗，不必再墊影子 */
   --bar:var(--n-bar,rgb(20 26 54/.7))!important;--btn:var(--n-btn,#f0b84c)!important;--btn-on:var(--n-btn-on,#2b1a08)!important;
-  --edge:rgb(226 232 255/.2);
+  --edge:rgb(226 232 255/.2);--halo:rgb(12 16 40/.75);
   scrollbar-color:oklch(.46 .04 var(--nh)) var(--paper);
 }
 html:root ::selection{background:color-mix(in oklab,var(--accent) 34%,var(--paper));color:#fff}

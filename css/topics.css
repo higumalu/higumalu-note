@@ -15,17 +15,16 @@
 .other a{display:block;padding:10px 0;line-height:24px}
 
 /* ---- 頂列 ---- */
-/* 列的頂列後面是紙，不是畫：標誌和按鈕用紙上的字色，底下不必墊色片。選單打開時（is-menu）後面又是畫，這些都不算 */
+/* 列的頂列後面是紙，不是畫：標誌和按鈕用紙上的字色，底下不必墊色片，也不必加柔光（css/menu.css）。選單打開時（is-menu）後面又是畫，這些都不算 */
 html[data-panes]:not(.is-menu) .bar{color:var(--ink)}
-html[data-panes]:not(.is-menu) :is(.bar,.bar-end)::before{content:none}
+html[data-panes]:not(.is-menu) .bar::before{content:none}
 html[data-panes] .logo img{filter:none} /* 夜裡由 theme-dark.css 反白：它比較晚載入 */
 html[data-panes][data-ink=light].is-menu .logo img{filter:invert(1)}
-/* 五片畫的頂列在畫上面：寬的視窗墊右邊按鈕那一角（css/menu.css）和左邊標誌那一角（下面），手機墊一整條 */
+/* 五片畫的頂列在畫上面：寬的視窗加柔光（css/menu.css 的 --glow），手機墊一整條 */
 @media (min-width:1240px) and (min-aspect-ratio:7/5),(max-width:640px){
   html[data-panes]:not(.is-menu) .bar{color:var(--on)}
   html[data-panes][data-ink=light] .logo img{filter:invert(1)}
 }
-@media (min-width:1240px) and (min-aspect-ratio:7/5),(min-width:560px) and (max-width:640px) and (min-aspect-ratio:5/4){html[data-panes][data-cover]:not(.is-menu) .bar-end::before{content:""}}
 @media (max-width:559px),(max-width:640px) and (max-aspect-ratio:5/4){html[data-panes]:not(.is-menu) .bar::before{content:""}}
 
 /* ================= 五片畫 ================= */
@@ -107,13 +106,11 @@ html[data-panes][data-ink=light].is-menu .logo img{filter:invert(1)}
   .as-panes h1{font-size:30px}
   .as-panes .pick-head p{font-size:17px;color:var(--ink-2)}
   .as-panes .other{grid-area:2/2;align-self:center;padding-right:var(--gut)}
-  /* 頂列只有兩端有東西：右邊按鈕底下那一角（css/menu.css）之外，標誌底下也墊同樣一角，中間的畫不蓋住，滑鼠也點得到 */
+  /* 頂列只有兩端有東西，中間空的地方滑鼠點得到後面的畫。標誌在這一頁也直接壓在畫上，所以和按鈕一樣加柔光 */
   html[data-panes] .bar{left:0;padding-left:var(--gut);pointer-events:none}
   html[data-panes] .bar>*{pointer-events:auto}
-  html[data-panes] .logo{position:relative}
-  html[data-panes] .logo::before{content:"";position:absolute;z-index:-1;inset:-30px -34px -6px -240px;background:var(--bar);border:solid rgb(255 255 255/.36);border-width:0 1.5px 1.5px 0;transform:skewX(var(--sk));transform-origin:0 0;transition:background-color .5s,opacity .2s;pointer-events:none}
-  html[data-panes].is-menu .logo::before{opacity:0}
-  html[data-panes]:not([data-cover]) .logo::before{right:-250px} /* 沒有 JavaScript：標誌旁邊還有文字連結 */
+  html[data-panes] :is(.logo a,.bar nav a){filter:var(--glow);transition:filter .2s}
+  html[data-panes].is-menu .logo a{filter:none}
 }
 /* 筆電寬度：窗格窄，名字用短的，日期等打開才寫（一直佔著位置，但看不見），合著的名字才會都是一行、排在同一條線上 */
 @media (min-width:1240px) and (max-width:1599.9px) and (min-aspect-ratio:7/5){

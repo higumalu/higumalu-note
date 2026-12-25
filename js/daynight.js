@@ -118,19 +118,19 @@
   // 斜邊的換景只給 Chromium。Safari 結束時會閃回舊畫面，Firefox 的字會左右跳動（一層圖的外框和內容各自平移，兩邊沒有同步），它們改用 playPlain
   var SMOOTH='userAgentData' in navigator;
   function playVT(S){
-    var R={done:false,anims:[],nodes:[]},btn=document.querySelector('.dn-btn'),ink=btn&&getComputedStyle(btn).color,L,P;
+    var R={done:false,anims:[],nodes:[]},btn=document.querySelector('.dn-btn'),ink=btn&&getComputedStyle(btn).color,halo=btn&&getComputedStyle(btn).getPropertyValue('--halo'),L,P;
     function A(k,name,part){R.anims.push(root.animate(k,{duration:S.ms,fill:'both',easing:'linear',pseudoElement:'::view-transition-'+(part||'group')+'('+name+')'}))}
     root.classList.add('dn-run');if(!S.set)root.classList.add('dn-rise');
     root.style.viewTransitionName='dn-old';nameWords(S,1);
     R.end=function(){
       if(R.done)return;R.done=true;if(run===R)run=null;clearTimeout(R.guard);
       R.anims.forEach(function(a){try{a.cancel()}catch(e){}});R.nodes.forEach(function(n){n.remove()});
-      root.classList.remove('dn-run','dn-rise');root.style.viewTransitionName='';nameWords(S,0);if(btn)btn.style.color=btn.style.transition='';
+      root.classList.remove('dn-run','dn-rise');root.style.viewTransitionName='';nameWords(S,0);if(btn){btn.style.color=btn.style.transition='';btn.style.removeProperty('--halo')}
     };
     R.guard=setTimeout(function(){R.end()},S.ms+2500);
     var vt=document.startViewTransition(function(){
       put(now);if(R.done)return;
-      root.style.viewTransitionName='dn-new';if(btn&&!S.small){btn.style.transition='none';btn.style.color=ink}
+      root.style.viewTransitionName='dn-new';if(btn&&!S.small){btn.style.transition='none';btn.style.color=ink;btn.style.setProperty('--halo',halo)}
       nameWords(S,2);
       P=panes(S);L=lights(S);L.concat(P).forEach(function(x){R.nodes.push(x.node)});
     });
@@ -163,7 +163,7 @@
       // 字：跟著同一道斜邊，由右往左一個字一個字換色
       if(!S.small){
         S.words.forEach(function(x){var e=document.querySelector(x[0]),r=e&&e.getBoundingClientRect();if(!r||!r.width||r.bottom<0||r.top>S.H)return;var q=Math.min(60,S.soft*.4);sweep(x[1],r,q,true);sweep(x[2],r,q)});
-        if(btn){var r=btn.getBoundingClientRect(),i=0;while(i<100&&edgeAt(S,i/100)+T*(r.top+20-S.H/2)>r.left+20)i++;setTimeout(function(){if(!R.done){btn.style.transition='color .3s';btn.style.color=''}},Math.max(0,S.ms*i/100-150))}
+        if(btn){var r=btn.getBoundingClientRect(),i=0;while(i<100&&edgeAt(S,i/100)+T*(r.top+20-S.H/2)>r.left+20)i++;setTimeout(function(){if(!R.done){btn.style.transition='color .3s,--halo .3s';btn.style.color='';btn.style.removeProperty('--halo')}},Math.max(0,S.ms*i/100-150))}
       }
       var css=document.createElement('style');css.textContent=rules;document.head.appendChild(css);R.nodes.push(css);
       // Chromium 偶爾在動畫自己跑完的那一刻，多畫一格收掉樣式的舊畫面。提前約兩格主動結束，就不會走到那一刻

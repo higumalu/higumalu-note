@@ -6,7 +6,7 @@
   var calm=matchMedia('(prefers-reduced-motion:reduce)'),net=navigator.connection;
   if(!hero||!box.animate||!window.IntersectionObserver||net&&net.saveData)return;
   var wedge=hero.querySelector('.wedge'),next=null,timer=0,run=null,seen=false,focus=false,misses=0;
-  var INK=['--on','--f1','--f2','--f3','--bar','--veil','--shade','--btn','--btn-on','--accent','--tint','--nh','--edge'];
+  var INK=['--on','--f1','--f2','--f3','--bar','--veil','--shade','--halo','--btn','--btn-on','--accent','--tint','--nh','--edge'];
 
   function may(){return seen&&!focus&&!document.hidden&&!calm.matches&&!root.classList.contains('is-menu')}
   function turning(){return document.querySelector('.dn-stage')||/\bdn-(run|rise|fade|words|snap)\b/.test(root.className)} // 日夜正在切換
