@@ -1,11 +1,9 @@
 <%
-/* A list of articles with pictures. big: how many of the first ones get a large picture. lead: the newest post, only shown while the list is filtered. */
-const top = typeof big === 'number' ? big : 0, first = typeof lead === 'object' ? lead : null, here = typeof current === 'object' ? current : null;
-const spare = kuma().spares(entries, first);
+/* A list of articles with pictures. big: how many of the first ones get a large picture. */
+const top = typeof big === 'number' ? big : 0, here = typeof current === 'object' ? current : null;
+const spare = kuma().spares(entries);
 -%>
 <ol class="rows">
-<% if (first && first.series) { %><li hidden class="is-lead" data-t="-" data-q=""></li>
-<% } else if (first) { %><%- partial('_partial/entry', {e: {view: first, views: [first], group: first.group}, extra: 'big is-lead', hidden: true, spare: '', here}) %><% } -%>
-<% entries.forEach((e, i) => { %><%- partial('_partial/entry', {e, extra: i < top ? 'big' : '', hidden: false, spare: spare[i], here}) %><% }) -%>
+<% entries.forEach((e, i) => { %><%- partial('_partial/entry', {e, extra: i < top ? 'big' : '', spare: spare[i], here}) %><% }) -%>
 </ol>
 <script>Covers.below()</script>

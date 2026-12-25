@@ -1,6 +1,6 @@
 <%
 const k = kuma(), v = k.find(page), g = v.group, body = article(page, v.title), next = k.around(v);
-const topic = g.show === 'list' ? url_for('/') + '?topic=' + g.id + '#topics' : g.show === 'none' ? '' : url_for('/') + '#' + g.id;
+const topic = g.show === 'none' ? '' : url_for('/topics/' + g.id + '/');
 const meta = (topic ? `<a class="topic" href="${topic}">${esc(g.name)}</a>` : `<span class="topic">${esc(g.name)}</span>`) +
   partial('_partial/time', {v}).trim() + `<span>閱讀約 ${v.minutes} 分鐘</span>`;
 const toc = body.heads.length > 1;

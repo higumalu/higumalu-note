@@ -1,0 +1,31 @@
+<%
+/* One page of the stream (scripts/stream.js) and its pager. The year is drawn once, where it changes, the topic of a note there too and where it changes itself; screen readers get both on every row. */
+const spare = kuma().spares(entries.filter(e => !e.note)), address = i => (i === 1 ? url_for('/') : url_for('page/' + i + '/')) + '#posts';
+let year = '', art = 0, right = false; // right: second of two in a row; a new year or a note starts a new row
+const rows = entries.map((e, i) => {
+  const v = e.views.reduce((a, b) => (b.iso > a.iso ? b : a)), y = v.year !== year; // a series stands at the day of its newest part
+  year = v.year; right = !!i && !e.note && !y && !entries[i - 1].note && !right;
+  return {v, y, right};
+});
+-%>
+<ol class="stream">
+<% entries.forEach((e, i) => {
+  const {v, y, right} = rows[i], first = e.views[0], before = entries[i - 1], after = entries[i + 1], t = y || !before || !before.note || before.group !== e.group;
+  const solo = !right && !(after && rows[i + 1].right); // alone in its row
+  const time = `<time datetime="${v.iso}"><span class="y${y ? '' : ' same'}">${v.year}<span class="dot">.</span></span><span>${v.day.slice(5)}</span></time>`;
+  if (e.note) { -%>
+<li class="it note<%= !before || !before.note ? ' first' : '' %><%= !after || !after.note ? ' last' : '' %>"><%- time %><h3><a href="<%- url_for(v.path) %>"><%- esc(tied(v.title)) %></a></h3><p class="topic<%= t ? '' : ' same' %>"><%- esc(e.group.short) %></p></li>
+<% } else { const s = spare[art++], id = first.picture.id; -%>
+<li class="it<%= e.series ? ' set' : '' %><%= right ? ' r' : solo ? ' it-solo' : '' %>"<%- id ? ` data-art="${id}"` + (s ? ` data-spare="${s}"` : '') : '' %>><%- time %><div class="told"><% if (e.series) { %><h3><%- esc(tied(e.series.name)) %></h3><ol><% e.parts.forEach(p => { %><li><a href="<%- url_for(p.view.path) %>"><span class="vol">（<%= p.n %>）</span><span><%- esc(p.title) %></span></a></li><% }) %></ol><p class="meta"><span class="topic"><%- esc(e.group.name) %></span><span><span class="of"><%= e.parts.length %> 篇，</span>共 <%= e.views.reduce((sum, p) => sum + p.minutes, 0) %> 分鐘</span></p><% } else { %><h3><a href="<%- url_for(v.path) %>"><span class="t-main"><%- esc(tied(v.main)) %></span><% if (v.sub) { %><span class="t-sep">：</span><span class="t-sub"><%- esc(v.sub) %></span><% } %></a></h3><p class="meta"><span class="topic"><%- esc(e.group.name) %></span><span><%= v.minutes %> 分鐘</span></p><% } %></div><%- partial('_partial/shot', {src: first.picture.src}).trim() %></li>
+<% } }) -%>
+</ol>
+<script>Covers.below()</script>
+<% if (total > 1) {
+  const arrow = '<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7h13M8 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+  const near = Array.from({length: total}, (_, i) => i + 1).filter(i => i === 1 || i === total || Math.abs(i - n) < 2 || total < 6); -%>
+<nav class="pager" aria-label="文章分頁">
+<% if (n > 1) { %><a class="newer" rel="prev" href="<%- address(n - 1) %>"><%- arrow %><span>較新<span class="long">的文章</span></span></a><% } %>
+<ol><% near.forEach((i, x) => { %><% if (x && i - near[x - 1] > 1) { %><li class="gap" aria-hidden="true">…</li><% } %><li><a href="<%- address(i) %>" aria-label="第 <%= i %> 頁"<%- i === n ? ' aria-current="page"' : '' %>><%= i %></a></li><% }) %></ol>
+<% if (n < total) { %><a class="older" rel="next" href="<%- address(n + 1) %>"><span>較早<span class="long">的文章</span></span><%- arrow %></a><% } %>
+</nav>
+<% } -%>

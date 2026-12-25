@@ -1,12 +1,39 @@
-<% const about = (site.pages.findOne({source: 'about/index.md'}) || {}).path; const h = is_home() ? '' : url_for('/'), box = is_home() ? 'h1' : 'p'; -%>
+<%
+const about = ((site.pages.findOne({source: 'about/index.md'}) || {}).path || '').replace(/index\.html$/, ''), box = is_home() ? 'h1' : 'p', p = page.path || '';
+const here = (u, on = !is_home() && !page.is_404 && p.startsWith(u)) => on ? ` aria-current="${p.replace(/index\.html$/, '') === u ? 'page' : 'true'}"` : ''; // true: a page inside that part, such as one topic
+const L = {
+  posts: `<a href="${is_home() && (page.current || 1) === 1 ? '' : url_for('/')}#posts"${here('', is_home() || !!page.stream)}>文章</a>`,
+  topics: `<a href="${url_for('/topics/')}"${here('topics/')}>主題</a>`,
+  about: `<a href="${about ? url_for(about) : '#about'}"${about ? here(about) : ''}>關於</a>`,
+  search: `<a href="${url_for('/search/')}"${here('search/')}>搜尋</a>`,
+  years: `<a href="${url_for('/archives/')}"${here('archives/')}>年份</a>`,
+  tags: `<a href="${url_for('/tags/')}"${here('tags/')}>標籤</a>`
+};
+const own = Object.entries(theme.about.links).filter(([n, u]) => /^https?:/.test(u));
+-%>
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="bar">
 <<%= box %> class="logo"><a href="<%- url_for('/') %>"><img src="<%- url_for(theme.logo) %>" alt="<%- esc(config.title) %>" width="150" height="64"></a></<%= box %>>
 <nav aria-label="主選單">
-<a href="<%- h %>#posts">文章</a>
-<a href="<%- h %>#topics">主題</a>
-<a href="<%- about ? url_for(about.replace(/index\.html$/, '')) : '#about' %>"<%- about && page.path === about ? ' aria-current="page"' : '' %>>關於</a>
-<a href="<%- is_home() ? '' : url_for('/search/') %>#search">搜尋</a>
+<%- [L.posts, L.topics, L.about, L.search].join('\n') %>
 </nav>
+<div class="bar-end">
+<a class="find-btn" href="<%- url_for('/search/') %>" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 15.8 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
 <% if (theme.dark) { %><%- partial('_partial/dark-button') %><% } -%>
+<button type="button" class="menu-btn" aria-label="打開選單" title="選單" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h15"/><path d="M4.5 12h15"/><path d="M7 18.5h15"/></svg></button>
+</div>
 </header>
+<%# the full-screen menu; js/menu.js opens it, puts the painting into .pic and types the quote. Without JavaScript the links in the bar are there instead %>
+<nav class="menu tex2jax_ignore" id="menu" aria-label="網站選單" tabindex="-1" hidden>
+<div class="menu-page">
+<div class="pic" aria-hidden="true"></div>
+<div class="menu-side"><span class="menu-bed" aria-hidden="true"></span><%- partial('_partial/film').trim() %>
+<div class="menu-text">
+<ul class="menu-main"><li><%- L.posts %></li><li><%- L.topics %></li><li><%- L.about %></li></ul>
+<ul class="menu-more"><li><%- L.years %></li><li><%- L.tags %></li><li><%- L.search %></li></ul>
+<figure class="say" lang="en"><blockquote class="hush"><p></p></blockquote><div aria-hidden="true"><p class="say-text"></p><p class="say-by"></p></div><figcaption class="hush"></figcaption></figure>
+<ul class="menu-out"><% own.forEach(([n, u]) => { %><li><a href="<%- u %>"><%- esc(n) %></a></li><% }) %><li><a href="<%- theme.about.github %>">GitHub</a></li><li><a href="<%- url_for(theme.rss) %>">RSS</a></li></ul>
+</div>
+</div>
+</div>
+</nav>

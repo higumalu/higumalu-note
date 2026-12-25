@@ -8,7 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const {plain} = require('../lib/text');
-const ARRIVED = path.join(__dirname, '../lib/pictures.json'); // day each prepared picture was added, kept by tools/sync-from-mockup.sh
+const ARRIVED = path.join(__dirname, '../lib/pictures.json'); // day each prepared picture was added; a new picture needs a line there
 
 const FALLBACK = {id: 'misc', name: '其他', show: 'list', order: 9};
 const EMOJI = '(?:\\p{Extended_Pictographic}|\\p{Emoji_Modifier}|[\\u{1F1E6}-\\u{1F1FF}\\u200d\\ufe0f\\u20e3])';
@@ -161,8 +161,8 @@ function build(ctx) {
   // The first screen changes its picture on every visit, and covers.js does not repeat that one in the list below it.
   // For every row: the prepared picture to show then. Never one of the rows around it (lists have up to two columns),
   // rather one that is not on the page at all, and best of all the newest post's own, as in the design.
-  function spares(rows, hidden) {
-    const ids = rows.map(e => e.views[0].picture.id), first = (hidden || lead || {picture: {}}).picture.id;
+  function spares(rows) {
+    const ids = rows.map(e => e.views[0].picture.id), first = (lead || {picture: {}}).picture.id;
     return ids.map((id, i) => {
       const near = [ids[i - 2], ids[i - 1], ids[i + 1], ids[i + 2]], cost = t => (near.includes(t) ? 100 : 0) + (ids.includes(t) ? 10 : 0) + (t === first ? 0 : 1);
       return id && thumbs.filter(t => t !== id).sort((a, b) => cost(a) - cost(b) || hash(id + a) - hash(id + b))[0];

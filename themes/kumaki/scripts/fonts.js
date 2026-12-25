@@ -7,7 +7,8 @@
 // Which page gets which file:
 //   headlines and body text   one file each for the whole site, holding what the list pages need (every title, tag and
 //                             menu), so most of it is already there on the second page; an article adds what it uses beyond that
-//   bold, code, quotes        one file per article, one for all list pages together
+//   bold, code                one file per article, one for all list pages together
+//   quotes                    one file for the whole site: any of js/quotes.js can appear in the menu of any page. Fetched by js/menu.js when the page has loaded
 //   search page               can show a line from any article, so it also knows a file with everything; loaded only when needed
 //
 // If anything goes wrong the site is still built, and shows the system fonts named in style.css.
@@ -22,7 +23,7 @@ const FONTS = {
   mono: {family: 'M PLUS 1 Code', file: 'm-plus-1-code', weight: '400 700', axis: {min: 400, max: 700}},
   quote: {family: 'Alegreya', file: 'alegreya-italic', weight: 500, axis: 500, style: 'italic'}
 };
-const EARLY = ['round', 'text', 'quote']; // seen on the first screen: fetched before the browser finds out by itself
+const EARLY = ['round', 'text']; // seen on the first screen: fetched before the browser finds out by itself
 // While a font is loading, Latin letters come from the system in the same width and on the same line,
 // so nothing moves when the real one arrives. (Chinese characters are one em wide in every font.)
 // [family, ascent, descent, width of regular and bold compared with Arial]
@@ -131,8 +132,9 @@ async function build() {
     const {round, text} = p.uses, rest = (set, id) => minus(set || new Set(), shared[id]);
     // [font, characters, only for these characters]; of two files that hold a character, the later one is used
     p.faces = [['round', shared.round], ['text', shared.text]];
-    if (p.article) p.faces.push(['round', rest(round, 'round'), true], ['text', rest(text, 'text'), true], ...['bold', 'mono', 'quote'].filter(id => p.uses[id]).map(id => [id, p.uses[id]]));
-    else p.faces.push(['bold', shared.bold], ...['mono', 'quote'].filter(id => p.uses[id]).map(id => [id, shared[id]]));
+    if (p.article) p.faces.push(['round', rest(round, 'round'), true], ['text', rest(text, 'text'), true], ...['bold', 'mono'].filter(id => p.uses[id]).map(id => [id, p.uses[id]]));
+    else p.faces.push(['bold', shared.bold], ...['mono'].filter(id => p.uses[id]).map(id => [id, shared[id]]));
+    p.faces.push(['quote', shared.quote]);
     if (p.search) p.faces.push(['text', rest(anything, 'text'), true], ['bold', rest(anything, 'bold'), true]);
     p.faces = p.faces.filter(f => f[1].size).map(([id, chars, some]) => ({id, chars, some, key: id + ':' + sorted(chars).join('')}));
   }

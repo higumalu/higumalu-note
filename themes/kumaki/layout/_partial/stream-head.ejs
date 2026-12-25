@@ -1,0 +1,9 @@
+<%
+/* In the head, before anything is drawn. */
+const topics = kuma().groups.filter(g => g.show !== 'none').map(g => g.id);
+-%>
+<% if (is_home()) { /* addresses of the old front page, which had search and topics on it, go on to the pages that have them now */ -%>
+<script>(function(R,T){function go(){var q=new URLSearchParams(location.search),h=location.hash.slice(1),s=q.get('q'),t=q.get('topic'),to='';
+if(s)to='search/?q='+encodeURIComponent(s);else if(t)to='topics/'+(T.indexOf(t)<0?'':t+'/');else if(T.indexOf(h)>-1)to='topics/'+h+'/';else if(h==='topics')to='topics/';else if(h==='search')to='search/#search';
+if(to)location.replace(R+to)}go();addEventListener('hashchange',go)})(<%- JSON.stringify(config.root) %>,<%- JSON.stringify(topics) %>)</script>
+<% } -%>

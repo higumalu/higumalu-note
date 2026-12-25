@@ -1,6 +1,7 @@
 <%
 const k = kuma(), T = theme.page_titles || {};
 const v = is_post() ? k.find(page) : null;
+const topic = is_post() ? '' : page.topics; // set by scripts/topics.js; a post may have a field of that name
 const name = v ? v.full
   : is_home() ? ''
   : is_category() ? '分類：' + page.category
@@ -10,19 +11,21 @@ const name = v ? v.full
 const site = config.description || theme.description;
 const desc = v ? describe(page)
   : is_home() || page.is_404 ? site
+  : topic ? page.description
   : is_category() || is_tag() || is_archive() || page.type ? name + '。' + site
   : describe(page);
 const title = name ? name + ' | ' + config.title : config.title;
 const link = canonical();
-const image = full_url_for(((v || k.lead) || {picture: {src: theme.logo}}).picture.src);
-const paint = is_home() ? '' : ' data-keep';
+const image = full_url_for(topic ? page.picture : ((v || k.lead) || {picture: {src: theme.logo}}).picture.src);
+const paint = (is_home() ? '' : ' data-keep') + (topic ? ` data-cover="${page.cover}"` : ''); // a topic shows its own painting (topics.yml: cover)
 -%>
 <!doctype html>
-<html lang="<%= /^zh-tw$/i.test(config.language) ? 'zh-Hant-TW' : config.language %>" data-ink="light"><%# covers.js sets data-ink; without JavaScript default_cover stays, and that one has white words %>
+<html lang="<%= /^zh-tw$/i.test(config.language) ? 'zh-Hant-TW' : config.language %>" data-ink="light"<%- topic === 'all' ? ' data-panes' : '' %>><%# covers.js sets data-ink; without JavaScript default_cover stays, and that one has white words %>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><%- esc(title) %></title>
+<% if (page.stream) { %><%- partial('_partial/stream-head') %><% } -%>
 <meta name="description" content="<%- esc(desc) %>">
 <% if (config.author) { %><meta name="author" content="<%- esc(config.author) %>">
 <% } -%>
@@ -46,8 +49,13 @@ const paint = is_home() ? '' : ' data-keep';
 <%- partial('_partial/fonts').trim() %>
 <link rel="stylesheet" href="<%- asset('css/style.css') %>">
 <link rel="stylesheet" href="<%- asset('css/pages.css') %>">
+<link rel="stylesheet" href="<%- asset('css/stream.css') %>">
+<% if (topic) { %><link rel="stylesheet" href="<%- asset('css/topics.css') %>">
+<% } -%>
+<link rel="stylesheet" href="<%- asset('css/menu.css') %>">
 <script src="<%- asset('js/covers.js') %>" data-root="<%- config.root %>"<%- paint %>></script>
 <% if (theme.dark) { %><%- partial('_partial/dark-head') %><% } -%>
-<% if (is_home()) { %><script src="<%- asset('js/quotes.js') %>"></script>
-<% } -%>
+<%# the quote appears in the menu %>
+<script src="<%- asset('js/quotes.js') %>" defer></script>
+<script src="<%- asset('js/menu.js') %>" defer></script>
 </head>

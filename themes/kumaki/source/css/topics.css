@@ -1,0 +1,248 @@
+/* 主題：/topics/（選主題）和 /topics/<id>/（一個主題的文章）。只有這兩種頁面會載入。
+   顏色：每一片窗格帶著自己那張圖的顏色（--on 字色、--film 字後面的色片、--pane 整片的薄色片；夜裡是 --n-film、--n-pane、--far、--near），由 scripts/topics.js 從 covers.js 和 covers-dark.js 讀出來寫在 style 上。
+   選主題的頁面（html[data-panes]）有兩份標記：.as-panes 是五片斜切的畫，寬的橫式視窗並排，手機上下疊；.as-rows 是一列一個主題，
+   給中間的寬度（平板、小視窗、直的視窗），那裡五片畫放不下，圖和名字才會並排在一起。
+   列是底，畫只在這兩種視窗蓋過去：(min-width:1240px) and (min-aspect-ratio:7/5)，和 (max-width:640px)。 */
+.as-panes{display:none}
+@media (min-width:1240px) and (min-aspect-ratio:7/5),(max-width:640px){
+  html[data-panes] .as-panes{display:block}
+  html[data-panes] .as-rows{display:none}
+}
+.pick h1,.pick h2,.pick .count,.pick time,.other,.switch{font-family:var(--round)}
+.pick-head h1{font-weight:900;line-height:1.3}
+.other{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;font-size:16px;font-weight:600}
+.other span{font-weight:500;color:var(--ink-2)}
+.other a{display:block;padding:10px 0;line-height:24px}
+
+/* ---- 頂列 ---- */
+/* 列的頂列後面是紙，不是畫：標誌和按鈕用紙上的字色，底下不必墊色片。選單打開時（is-menu）後面又是畫，這些都不算 */
+html[data-panes]:not(.is-menu) .bar{color:var(--ink)}
+html[data-panes]:not(.is-menu) :is(.bar,.bar-end)::before{content:none}
+html[data-panes] .logo img{filter:none} /* 夜裡由 theme-dark.css 反白：它比較晚載入 */
+html[data-panes][data-ink=light].is-menu .logo img{filter:invert(1)}
+/* 五片畫的頂列在畫上面：寬的視窗墊右邊按鈕那一角（css/menu.css）和左邊標誌那一角（下面），手機墊一整條 */
+@media (min-width:1240px) and (min-aspect-ratio:7/5),(max-width:640px){
+  html[data-panes]:not(.is-menu) .bar{color:var(--on)}
+  html[data-panes][data-ink=light] .logo img{filter:invert(1)}
+}
+@media (min-width:1240px) and (min-aspect-ratio:7/5),(min-width:560px) and (max-width:640px) and (min-aspect-ratio:5/4){html[data-panes][data-cover]:not(.is-menu) .bar-end::before{content:""}}
+@media (max-width:559px),(max-width:640px) and (max-aspect-ratio:5/4){html[data-panes]:not(.is-menu) .bar::before{content:""}}
+
+/* ================= 五片畫 ================= */
+/* 每片是一個沿斜線切開的框（.glass 斜過去，裡面的畫 .art 再斜回來，所以畫本身不變形）。文字不跟著斜，也不被裁到。 */
+.panes{position:relative;overflow:hidden;background:var(--paper)}
+.pane{position:relative;pointer-events:none;color:var(--on,#fff);--c:var(--film,20 24 44);--thin:var(--pane,140 166 232)}
+.glass{position:absolute;inset:0;pointer-events:auto}
+.glass{display:block;overflow:hidden;background:var(--wash) center/cover rgb(var(--c))}
+.art{position:absolute;display:block}
+.art img{position:absolute;max-width:none;height:100%;width:100%;object-fit:cover}
+/* 薄薄一整片，底下字的後面濃一點；打開的那一片，薄片退開，畫就完整露出來 */
+.glass::before,.glass::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .45s,background-color .5s}
+.glass::before{background:rgb(var(--thin)/.2)}
+.glass::after{background:rgb(255 255 255/.16);border:solid rgb(255 255 255/.4);border-width:0}
+.pane h2 a{color:inherit;text-decoration:none}
+.pane h2 a:focus-visible{outline:0}
+@media (forced-colors:active){.pane h2 a:focus-visible{outline:3px solid}}
+.cap{position:absolute;z-index:2}
+.cap h2{font-weight:900;line-height:1.25;letter-spacing:-.005em}
+.cap .count{font-weight:500;font-size:16px;line-height:1.5}
+.cap .note{padding-top:3px;font-size:16px;line-height:1.5;font-weight:500}
+.cap .new{font-size:16px;line-height:1.45;font-weight:600;font-family:var(--round);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}
+.cap time{font-variant-numeric:tabular-nums}
+.tp-short{display:none}
+
+/* ---- 並排：夠寬的橫式視窗 ---- */
+@media (min-width:1240px) and (min-aspect-ratio:7/5){
+  html[data-panes] .as-panes{--strip:92px;--H:calc(max(100svh,600px) - var(--strip));--L:calc(var(--H)*var(--t));container-type:inline-size;display:grid;grid-template:var(--H) var(--strip)/minmax(0,1fr) auto}
+  /* --w 是中間幾片的寬。第一片上緣、最後一片下緣各露出一個尖角，所以它們的寬度另外算，加起來剛好是整個視窗。 */
+  .panes{grid-area:1/1/2/3;display:flex;height:var(--H);--w:calc((100cqw - var(--L))/(var(--n) - .4));--more:calc(var(--w)*.7);--less:calc(var(--more)/(var(--n) - 1))}
+  .pane{--b:var(--w);--grow:0px;--open:0;flex:none;width:calc(var(--b) + var(--grow));transition:width .55s cubic-bezier(.22,.72,.2,1)}
+  .pane:first-child{--b:calc(var(--w)*.7)}
+  .pane:last-child{--b:calc(var(--w)*.9 + var(--L))}
+  /* 打開（--open:1）的只有一片，其他的讓一點寬度給它。鍵盤選到的優先；滑鼠真的動了（.tp-mouse，js/topics.js）就換滑鼠指著的那片。
+     下面寬度、薄片、畫、字都只看這幾個變數，所以永遠是同一片整個打開 */
+  .panes:has(.pane:hover,h2 a:focus-visible) .pane{--grow:calc(var(--less)*-1);--title:0}
+  .panes:not(.tp-mouse:has(.pane:hover)) .pane:has(h2 a:focus-visible),
+  .panes:is(.tp-mouse,:not(:has(h2 a:focus-visible))) .pane:hover{--open:1;--grow:var(--more);--title:1;--rows:1fr;--lines:1.45em}
+  .glass{transform:skewX(var(--sk));transform-origin:0 0}
+  .glass{border-right:2px solid rgb(255 255 255/.75)}
+  .glass::before{opacity:calc(1 - var(--open))}
+  .pane:first-child .glass{left:calc(var(--L)*-1)}
+  .pane:last-child .glass{border:0}
+  .glass::after{left:auto;width:13px;border-left-width:1px} /* 玻璃的厚度：邊上再疊一條更薄的片 */
+  .pane:last-child .glass::after{content:none}
+  /* 鍵盤選到的那一片：貼著四邊框起來（再往裡會壓到字），畫在所有色片上面。兩個同心的框，寬的是色片的顏色，窄的是字色，壓在哪張畫上都看得見。
+     --d、--e 是框的外緣和內緣離窗格邊多遠；--s、--r 是左邊、右邊斜不斜（第一片的左邊和最後一片的右邊是視窗邊，直的） */
+  .pane:has(h2 a:focus-visible)::before,.pane:has(h2 a:focus-visible)::after{content:"";position:absolute;z-index:3;inset:0 calc(var(--L)*-1) 0 0;--s:1;--r:1;--d:0px;--e:6px;background:rgb(var(--c));
+    clip-path:polygon(evenodd,
+      calc(var(--d)*(1 + .477*var(--s))) var(--d),calc(100% - var(--L) - var(--d)*(1 - .323*var(--r))) var(--d),calc(100% - var(--L)*(1 - var(--r)) - var(--d)*(1 + .477*var(--r))) calc(100% - var(--d)),calc(var(--L)*var(--s) + var(--d)*(1 - .323*var(--s))) calc(100% - var(--d)),calc(var(--d)*(1 + .477*var(--s))) var(--d),
+      calc(var(--e)*(1 + .477*var(--s))) var(--e),calc(100% - var(--L) - var(--e)*(1 - .323*var(--r))) var(--e),calc(100% - var(--L)*(1 - var(--r)) - var(--e)*(1 + .477*var(--r))) calc(100% - var(--e)),calc(var(--L)*var(--s) + var(--e)*(1 - .323*var(--s))) calc(100% - var(--e)),calc(var(--e)*(1 + .477*var(--s))) var(--e))}
+  .pane:has(h2 a:focus-visible)::after{--d:1.5px;--e:4.5px;background:var(--on,#fff)}
+  .pane:first-child::before,.pane:first-child::after{--s:0!important}
+  .pane:last-child::before,.pane:last-child::after{--r:0!important}
+  /* 畫：上緣對齊，和窗格一樣高（窗格又寬又矮時放大一點，打開才蓋得滿）。臉在圖的 58.8% / 24.2% 處，合著時放在窗格正中間；窗格打開時往左露出更多。
+     --off 是圖的右緣比窗格下緣的右角多出去多少；最後面 --blur 那段是畫不夠寬時補上的模糊，打開時藏掉一些（--slide） */
+  .art{--A:max(var(--H),var(--w)*2.1);--off:calc(var(--A)*.6113 - var(--L) - var(--w)*.5);--slide:min(var(--A)*var(--blur,0)*.6,max(0px,var(--w)*.5 - var(--A)*.126));height:var(--A);aspect-ratio:5/4;top:0;right:calc(var(--L)*-1);transform:skewX(calc(var(--sk)*-1));transform-origin:0 0;translate:calc(var(--off) + var(--open)*var(--slide)) 0;transition:translate .55s cubic-bezier(.22,.72,.2,1)}
+  .art.is-d{aspect-ratio:7/5;--off:calc(var(--A)*.438 - var(--L) - var(--w)*.5)}
+  .pane:last-child .art{right:0;--off:calc(var(--A)*var(--blur,0)*.9);--slide:calc(var(--A)*var(--blur,0)*-.2);-webkit-mask-image:linear-gradient(90deg,transparent,#000 90px);mask-image:linear-gradient(90deg,transparent,#000 90px)}
+  .pane:first-child .art{right:auto;left:calc(var(--L) + var(--w)*.5 - var(--A)*.735);--off:0px;--slide:var(--more)}
+  /* 字：整塊沿斜線斜過去，每一段再各自轉正，所以每段的左緣都貼著斜線走，字本身是直的。
+     字後面的色片（.cap::before）是同一塊的一部分，所以兩側剛好貼著窗格的邊，字多高它就多高 */
+  .cap{bottom:22px;left:calc(var(--L) + 9px);width:calc(100% - 52px);transform:skewX(var(--sk));transform-origin:0 100%}
+  .pane:last-child .cap{width:calc(100% - var(--L) - 40px)}
+  .pane:last-child .cap::before{right:-640px}
+  .cap :is(h2,.count,.note,.new){transform:skewX(calc(var(--sk)*-1))}
+  .cap::before{content:"";position:absolute;z-index:-1;inset:-112px -34px -22px -18px;background:linear-gradient(to top,rgb(var(--c)/.84),rgb(var(--c)/.74) calc(100% - 190px),rgb(var(--c)/.62) calc(100% - 112px),rgb(var(--c)/.22) calc(100% - 50px),transparent)}
+  /* 第一片的左緣是視窗邊，不是斜線：字直直排，對齊頂列和下面的標題 */
+  .pane:first-child .cap{left:var(--gut);width:calc(100% + var(--w)*.3);transform:none}
+  .pane:first-child .cap::before{left:-900px;right:calc(var(--L)*-1 + var(--gut) + var(--w)*.3 - 22px*var(--t));transform:skewX(var(--sk));transform-origin:0 100%}
+  .pane:first-child .cap :is(h2,.count,.note,.new){transform:none}
+  .cap h2{font-size:clamp(21px,1.34vw,36px);width:max(100%,var(--w) - 52px)}
+  .cap .count{padding-top:3px;white-space:nowrap}
+  /* 打開時只多一行說明，標題從兩行收成一行，所以主題名幾乎不動 */
+  .wait{display:grid;grid-template-rows:var(--rows,0fr);opacity:var(--open);transition:grid-template-rows .5s cubic-bezier(.22,.72,.2,1),opacity .25s calc(var(--open)*.12s)}
+  .wait>*{overflow:hidden;min-height:0;margin-left:-60px;padding-left:60px} /* 斜過去的字會往左伸出一點，留位置才不會被裁掉 */
+  .cap .new{min-height:var(--lines,2.9em);max-height:2.9em;opacity:var(--title,1);transition:opacity .3s,min-height .5s cubic-bezier(.22,.72,.2,1)} /* 合著時標題一律留兩行，五個主題名才會排在同一條線上 */
+  .as-panes .pick-head{grid-area:2/1;display:flex;align-items:baseline;align-self:center;gap:20px;padding-left:var(--gut)}
+  .as-panes h1{font-size:30px}
+  .as-panes .pick-head p{font-size:17px;color:var(--ink-2)}
+  .as-panes .other{grid-area:2/2;align-self:center;padding-right:var(--gut)}
+  /* 頂列只有兩端有東西：右邊按鈕底下那一角（css/menu.css）之外，標誌底下也墊同樣一角，中間的畫不蓋住，滑鼠也點得到 */
+  html[data-panes] .bar{left:0;padding-left:var(--gut);pointer-events:none}
+  html[data-panes] .bar>*{pointer-events:auto}
+  html[data-panes] .logo{position:relative}
+  html[data-panes] .logo::before{content:"";position:absolute;z-index:-1;inset:-30px -34px -6px -240px;background:var(--bar);border:solid rgb(255 255 255/.36);border-width:0 1.5px 1.5px 0;transform:skewX(var(--sk));transform-origin:0 0;transition:background-color .5s,opacity .2s;pointer-events:none}
+  html[data-panes].is-menu .logo::before{opacity:0}
+  html[data-panes]:not([data-cover]) .logo::before{right:-250px} /* 沒有 JavaScript：標誌旁邊還有文字連結 */
+}
+/* 筆電寬度：窗格窄，名字用短的，日期等打開才寫（一直佔著位置，但看不見），合著的名字才會都是一行、排在同一條線上 */
+@media (min-width:1240px) and (max-width:1599.9px) and (min-aspect-ratio:7/5){
+  .tp-long{display:none}.tp-short{display:inline}
+  .tp-date{opacity:var(--open);transition:opacity .25s}
+}
+
+/* ---- 上下疊：手機。不必把指標移上去，該看到的都在 ---- */
+@media (max-width:640px){
+  /* --T 一片的厚度，--top 第一片在上面多出來的（頂列和標題），--R 斜線從左到右降多少 */
+  .as-panes{--T:212px;--top:108px;--R:calc(100cqw*var(--t));container-type:inline-size;position:relative;overflow:hidden}
+  .as-panes .pick-head{position:absolute;z-index:3;top:66px;left:var(--gut);color:var(--on)}
+  .as-panes h1{font-size:30px}
+  .as-panes .pick-head p{display:none}
+  .panes{padding-bottom:calc(var(--R) + 14px)}
+  .pane{height:var(--T)}
+  .pane:first-child{height:calc(var(--T) + var(--top))}
+  .glass{transform:skewY(var(--sk));transform-origin:0 0}
+  .glass{border-bottom:2px solid rgb(255 255 255/.75)}
+  .glass::before{background:linear-gradient(90deg,rgb(var(--c)/var(--k1,.68)) 26cqw,rgb(var(--c)/var(--k2,.6)) 54cqw,transparent 76cqw)}
+  .glass::after{top:auto;height:9px;border-top-width:1px}
+  .pane:last-child .glass{border:0}.pane:last-child .glass::after{content:none}
+  .pane:first-child .glass{top:calc(var(--R)*-1)}
+  .pane:has(h2 a:focus-visible) .glass::before{outline:3px solid var(--on,#fff);outline-offset:-8px} /* 鍵盤選到的那一片 */
+  /* 臉放在離右邊 --fx 的地方，高度在這一片的正中間；畫不夠大的地方淡進它自己的底色 */
+  .art{--A:calc(var(--T)*2.2);--fx:clamp(108px,26cqw,var(--A)*.48);--y:calc((100cqw - var(--fx))*var(--t) + var(--T)*.54 - var(--A)*.2417);
+    height:var(--A);aspect-ratio:5/4;top:var(--y);right:calc(var(--fx) - var(--A)*.5146);transform:skewY(calc(var(--sk)*-1));transform-origin:calc(var(--A)*.7354 + var(--fx) - 100cqw) calc(var(--y)*-1);
+    -webkit-mask:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 12%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 24%) intersect,linear-gradient(transparent,#000 12%)}
+  .art.is-d{aspect-ratio:7/5;right:calc(var(--fx) - var(--A)*.35);transform-origin:calc(var(--A)*1.05 + var(--fx) - 100cqw) calc(var(--y)*-1)}
+  .pane:first-child .art{--A:calc(var(--T)*2.7 + 6cqw);--y:calc(var(--R) + 40px);-webkit-mask:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 12%,#000 80%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 24%) intersect,linear-gradient(transparent,#000 12%,#000 80%,transparent)}
+  .cap{left:var(--gut);bottom:4px;max-width:64cqw}
+  .cap h2{font-size:23px}
+  .cap .new{max-width:min(56cqw,340px)}
+  .wait{display:none}
+  .as-panes .other{position:absolute;left:var(--gut);bottom:max(10px,var(--R) - 170px)}
+}
+/* 橫放的小手機：頂列和電腦版一樣高，標題往下讓 */
+@media (min-width:560px) and (max-width:640px) and (min-aspect-ratio:5/4){
+  .as-panes{--top:142px}
+  .as-panes .pick-head{top:92px}
+}
+
+/* ================= 列 ================= */
+.as-rows{position:relative;z-index:0;overflow:hidden;padding:92px var(--gut) 36px;background:linear-gradient(color-mix(in srgb,var(--paper) 80%,transparent),color-mix(in srgb,var(--paper) 92%,transparent) 45%,var(--paper) 97%),var(--wash) 50% 0/100% 100%}
+/* 網站的斜線在這裡只留兩片很淡的色片，墊在整頁後面 */
+.as-rows::before,.as-rows::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-2400px;width:calc(2400px + 26vw);background:color-mix(in srgb,var(--accent) 3.4%,transparent);border-right:1.5px solid var(--paper);transform:skewX(var(--sk));transform-origin:0 0;pointer-events:none}
+.as-rows::after{width:calc(2400px + 26vw + var(--g3))}
+.as-rows .pick-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 28px;padding-bottom:12px}
+.as-rows h1{font-size:clamp(32px,2.4vw,46px)}
+.index>li{--lean:52px;position:relative;z-index:0;display:grid;grid-template-columns:clamp(168px,10.6vw,236px) minmax(0,1fr) minmax(0,1fr);gap:4px clamp(24px,2.6vw,52px);align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.index .shot{order:-1}
+.index h2{font-weight:900;font-size:clamp(24px,1.9vw,36px);line-height:1.25}
+.index h2 a{color:var(--ink);text-decoration:none}
+.index h2 a::after{content:"";position:absolute;inset:0}
+.index h2 a:focus-visible{outline:0}
+.index h2 a:focus-visible::after{outline:3px solid var(--accent);outline-offset:-1px}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+.who .count{color:var(--accent);font-weight:700;font-size:16px}
+.who .note{flex:0 0 100%;color:var(--ink-2);font-size:16px;line-height:1.6;margin-top:2px}
+/* 滑到哪一列，色片就從左邊滑進來墊在底下，和文章列表同一個動作 */
+.index>li::before{content:"";position:absolute;z-index:-1;inset:0 0 0 -640px;background:color-mix(in srgb,var(--accent) 12%,transparent);clip-path:polygon(0 0,calc(100% - var(--lean)) 0,100% 100%,0 100%);transform:translateX(-70px);opacity:0;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none}
+@media (hover:hover){.index>li:hover::before{opacity:1;transform:none}}
+.index>li:has(h2 a:focus-visible)::before{opacity:1;transform:none}
+.index ol a{position:relative;z-index:1;display:flex;gap:16px;width:fit-content;max-width:calc(100% - 40px);padding:4px 0;color:var(--ink);font-size:16px;line-height:1.5;text-decoration:none}
+.index ol time{flex:none;width:86px;color:var(--ink-2);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}
+.index ol a>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}
+.index ol a:is(:hover,:focus-visible)>span{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.2em}
+@media (pointer:coarse){.index ol a{padding-block:10px}} /* 手指按得到 */
+/* 平板和小視窗：每個主題兩篇，五列才放得進一個畫面 */
+@media (max-width:1239.9px){
+  .as-rows h1{font-size:30px}
+  .as-rows .pick-head{padding-bottom:6px}
+  .index>li{grid-template-columns:168px minmax(0,1fr) minmax(0,1.12fr);column-gap:26px;padding:10px 0}
+  .index ol li:nth-child(n+3){display:none}
+  .index ol a{max-width:none}
+}
+@media (max-width:999px){
+  .index>li{grid-template-columns:200px minmax(0,1fr);padding:16px 0}
+  .index ol{grid-column:2}
+  .index .shot{align-self:start;grid-row:1/3;margin-top:4px}
+  .index>li::before{content:none}
+}
+@media (max-width:559px),(max-aspect-ratio:5/4){.as-rows{padding-top:66px}}
+@media (max-width:640px){
+  .as-rows{padding-bottom:26px}
+  .as-rows .pick-head{padding-bottom:6px}
+  .index>li{grid-template-columns:132px minmax(0,1fr);gap:4px 14px;padding:16px 0 12px}
+  .index h2{font-size:21px}
+  .who .note{text-wrap:pretty}.who .note .run{display:inline} /* 欄太窄，不必照逗號斷行 */
+  .index .shot{grid-row:auto}
+  .index ol{grid-column:1/-1;padding-top:4px}
+  .index ol a{padding:10px 0}
+  .index ol time{width:80px}
+}
+
+/* ================= /topics/<id>/：換主題的一排，加上原本的列表 ================= */
+.switch{padding:18px var(--gut) 14px}
+.switch ul{display:flex;flex-wrap:wrap;margin-left:-14px}
+.switch a{position:relative;z-index:0;display:block;padding:10px 16px;color:var(--ink);font-size:16px;font-weight:600;line-height:24px;text-decoration:none;white-space:nowrap}
+.switch a::before,.switch a[aria-current]::after{content:"";position:absolute;inset:2px 4px;z-index:-1;transform:skewX(var(--sk))}
+.switch a:hover::before{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.switch .n{margin-left:1px;color:var(--ink-2);font-size:14px;font-weight:500}
+.switch a[aria-current]{color:color-mix(in srgb,var(--accent) 76%,#000);font-weight:700}
+.switch a[aria-current]::before{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.switch a[aria-current]::after{background:color-mix(in srgb,var(--accent) 7%,transparent);inset-inline:-4px}
+.switch a[aria-current] .n{color:inherit}
+.one-topic .list{padding-top:0}.one-topic .years{padding-top:0}
+.one-topic .row .topic{display:none} /* 整頁都是同一個主題 */
+@media (max-width:640px){
+  .switch{padding:12px var(--gut) 8px}
+  .one-topic .log-list a{padding-block:10px}
+}
+/* 手機：畫矮一點，臉就小一點，第一篇文章的標題也進得了第一個畫面 */
+@media (max-width:559px){
+  .plain .is-short .pic{flex-basis:max(180px,38vw)}
+  .plain .is-short .wedge{padding-bottom:20px}
+}
+
+/* 直的平板：溫室那張的字後面多墊一點底色（covers.js 的 veil 是照首頁量的） */
+@media (min-width:560px) and (max-aspect-ratio:5/4){html[data-cover=g-green]:not([data-theme=dark]) .wedge{--veil:rgb(247 253 246/.34)}}
+
+/* ---- 夜晚：同一個房間，天黑之後 ---- */
+html[data-theme=dark] .as-panes{--on:#f6f3ec!important}
+html[data-theme=dark] .pane{--k1:.8;--k2:.72;--on:#f6f3ec!important;--c:var(--n-film,16 20 44);--thin:var(--n-pane,104 124 190)}
+html[data-theme=dark] .art::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 34% 48% at 58.8% 26%,rgb(var(--near,246 235 246)),rgb(var(--far,136 140 205)))}
+html[data-theme=dark] .art{isolation:isolate}
+@media (min-width:1240px) and (min-aspect-ratio:7/5){html[data-theme=dark] .glass::before{background:rgb(var(--thin)/.13)}}
+html[data-theme=dark] .glass{background-color:rgb(var(--far,136 140 205));background-blend-mode:multiply}
+html[data-theme=dark] .glass{border-color:rgb(226 232 255/.3)}
+html[data-theme=dark] .as-rows{background:linear-gradient(color-mix(in srgb,var(--paper) 87%,transparent),color-mix(in srgb,var(--paper) 95%,transparent) 45%,var(--paper) 97%),var(--wash) 50% 0/100% 100%}
+html[data-theme=dark] :is(.as-rows)::before,html[data-theme=dark] .as-rows::after{background:color-mix(in srgb,var(--ink) 2.5%,transparent);border-right-color:rgb(226 232 255/.09)}
+html[data-theme=dark] .switch a[aria-current]{color:color-mix(in oklab,var(--accent) 52%,white)}

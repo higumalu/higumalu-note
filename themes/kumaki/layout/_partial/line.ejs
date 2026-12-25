@@ -1,1 +1,1 @@
-<li data-q="<%- esc((v.title + ' ' + v.tags.join(' ') + ' ' + v.group.name).toLowerCase()) %>"><a href="<%- url_for(v.path) %>"<%- typeof rel === 'string' ? ` rel="${rel}"` : '' %>><%- partial('_partial/time', {v}).trim() %><span><%- esc(v.title) %></span></a></li>
+<li><a href="<%- url_for(v.path) %>"<%- typeof rel === 'string' ? ` rel="${rel}"` : '' %>><%- partial('_partial/time', {v}).trim() %><span><%- esc(v.title) %></span></a></li>

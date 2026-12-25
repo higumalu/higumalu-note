@@ -1,28 +1,35 @@
-# 主題、系列和列表圖片的規則。新文章不用動這個檔案，也會自動出現在首頁。
+# 主題、系列和列表圖片的規則。寫新文章不用動這個檔案：它會自動出現在首頁，也會出現在它的主題頁。
 #
 # ───────── 主題 ─────────
-# 每篇文章由上往下比對，第一個符合的就是它的主題；都不符合就歸到最後的 fallback。
-# 首頁篩選列的順序看 order。
+# 每個主題有自己的一頁 /topics/<id>/，列出它的全部文章；/topics/ 是選主題的頁面。
+# 文章歸哪個主題：由上往下比對，第一個符合的就是；都不符合就歸到最後的 fallback。
 #
-#   match   下面任何一條符合就算（可以寫一個或一串）
+#   id      主題頁的網址，改了網址就跟著變
+#   name    主題的名字
+#   short   名字的短寫，用在比較窄的地方（首頁的短筆記、小視窗的 /topics/）。不寫就用 name
+#   note    一句話說明，用在 /topics/ 和主題頁。要寫篇數就寫 {n}，會自動換成數字
+#   cover   主題的圖，用在 /topics/ 和主題頁：填圖庫的編號，也就是 themes/kumaki/source/img/thumb-<編號>.webp 的 <編號>。
+#           數字要加引號，例如 '05'。不寫就用最新文章的圖。相鄰的主題選顏色不同的圖，/topics/ 比較好看
+#   order   在 /topics/ 的順序，小的在前
+#   show    list  = 長文：首頁和主題頁都有圖
+#           log   = 開發日誌：沒有圖，一則一行
+#           notes = 筆記：沒有圖，一則一行
+#           none  = 不列在首頁，也沒有主題頁。依年份、標籤、分類和搜尋還找得到
+#   lead    最新文章能不能放上首頁的第一個畫面（true 或 false）。不寫的話，list 可以，其他不行
+#   match   哪些文章算這個主題，下面任何一條符合就算（可以寫一個或一串）
 #     category  分類名稱（子分類也可以）
 #     tag       標籤名稱
 #     folder    source/_posts/ 底下的資料夾
 #     title     標題裡有這段文字
-#   show    list  = 首頁的文章列表，有圖
-#           log   = 精簡的一行一則，先露出五則，其餘收起來
-#           notes = 精簡的一行一則，分兩欄全部列出
-#           none  = 首頁不列（彙整、標籤、分類、搜尋都還找得到）
-#   note    log 和 notes 旁邊的說明，{n} 會換成篇數
-#   lead    這個主題的最新文章能不能放上首屏。list 預設可以，其他預設不行
 #
-# 只想改某一篇：在那篇文章的開頭寫 topic: papers（用下面的 id）。
+# 只想改某一篇的主題：在那篇文章的開頭寫 topic: papers（用下面的 id）。
 groups:
   - id: pydicomrt
     name: pydicomRT 開發日誌
     short: pydicomRT
     show: log
-    note: 處理放射治療 DICOM 資料的 Python 套件。每次改版寫一則，共 {n} 則。
+    note: 處理放射治療 DICOM 資料的 Python 套件，每次改版寫一則。
+    cover: g-green
     order: 4
     match:
       folder: pydicomRT-commits
@@ -33,6 +40,7 @@ groups:
     short: 學生時期
     show: notes
     note: 2021 到 2023 年，念書時寫下的練習和近況。
+    cover: '06'
     order: 5
     match:
       folder: ['2021', '2022', '2023']
@@ -46,6 +54,8 @@ groups:
   - id: papers
     name: 論文與模型
     show: list
+    note: 解析論文和模型架構，也有技術報告的中文翻譯。
+    cover: g-library
     order: 1
     match:
       category: [論文與開源精讀, 論文翻譯, 模型分析, AI研究]
@@ -54,6 +64,8 @@ groups:
   - id: agent
     name: AI Agent
     show: list
+    note: Agent 的架構、開發框架和工具更新，也有安裝教學。
+    cover: g-sea
     order: 2
     match:
       category: [AI Agent, AI 工具, 技術專題]
@@ -62,12 +74,14 @@ groups:
   - id: lab
     name: 熊熊實驗室
     show: list
+    note: 自己架 Hermes Agent 的過程：安裝、搜尋系統、語音合成。
+    cover: b-winter
     order: 3
     match:
       category: Hermes
       tag: [熊熊實驗室, Hermes]
 
-# 都不符合的文章。一樣會出現在文章列表，有文章時篩選列才會多這一項。
+# 都不符合的文章歸到這裡，一樣會出現在首頁。有這種文章時，/topics/ 才會多出「其他」。
 fallback: {id: misc, name: 其他, show: list, order: 9}
 
 # ───────── 系列 ─────────

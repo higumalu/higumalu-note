@@ -1,0 +1,34 @@
+<%
+/* One topic: its painting in the low strip, a row to change to another topic, then its posts, newest first.
+   Articles keep their picture; a log or notes are one line each, a block per year. Everything stays on one page, however long. */
+const all = topics(), t = all.find(x => x.id === page.topics), k = kuma(), entries = t.show === 'list' ? k.entries(t.posts) : [];
+const years = [...new Set(t.posts.map(v => v.year))];
+const row = `<nav class="switch" aria-label="換一個主題"><ul>${all.map(x => `<li><a href="${url_for('/' + x.path)}"${x === t ? ' aria-current="page"' : ''}>${esc(x.name)} <span class="n">${x.posts.length}</span></a></li>`).join('')}</ul></nav>`;
+const heading = `<span class="t-main">${runs(t.name)}</span>` + (t.note ? `<span class="t-sep">：</span><span class="t-sub">${clauses(t.note)}</span>` : '');
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<%- partial('_partial/header', {heading, meta: `<a href="${url_for('/topics/')}">所有主題</a><span>${t.posts.length} 篇</span>`}) %>
+<div class="one-topic">
+<% if (t.show === 'list') { -%>
+<section class="posts" aria-labelledby="list-h">
+<h2 class="hush" id="list-h">文章</h2>
+<div class="list">
+<%- row %>
+<%- partial('_partial/rows', {entries, big: 1}) %>
+</div>
+</section>
+<% } else { -%>
+<div class="years">
+<%- row %>
+<% years.forEach(y => { const own = t.posts.filter(v => v.year === y); -%>
+<section class="log student">
+<div class="log-head"><h2><%= y %> 年</h2><p><%= own.length %> 篇</p></div>
+<div class="log-list"><ol><% own.forEach(v => { %><%- partial('_partial/line', {v}).trim() %><% }) %></ol></div>
+</section>
+<% }) -%>
+</div>
+<% } -%>
+</div>
+</main>
+<%- partial('_partial/colophon') %>

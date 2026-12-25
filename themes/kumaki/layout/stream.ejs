@@ -1,0 +1,12 @@
+<%# /page/2/ and on: the list of the first page goes on, under the low header strip %>
+<%- partial('_partial/bar') %>
+<main id="main">
+<%- partial('_partial/header', {heading: `<span class="t-main">${runs('較早的文章')}</span>`, meta: `<span>第 ${page.stream.n} 頁，共 ${page.stream.total} 頁</span><a href="${url_for('/topics/')}">依主題看</a>`}) %>
+<section class="posts" id="posts" aria-labelledby="posts-h">
+<h2 class="hush" id="posts-h">文章</h2>
+<div class="list">
+<%- partial('_partial/stream', page.stream) %>
+</div>
+</section>
+</main>
+<%- partial('_partial/colophon') %>

@@ -1,19 +1,6 @@
-// 設計稿以外的行為：首頁按 Enter 查全文、圖片開大圖、小圖不放大、留言。
+// 設計稿以外的行為：圖片開大圖、小圖不放大、留言。
 (function(){
   function all(s,x){return [].slice.call((x||document).querySelectorAll(s))}
-
-  // 首頁的搜尋框只比對標題和標籤；按 Enter 或點連結就到搜尋頁查內文。
-  var form=document.querySelector('.home .search');
-  if(form){
-    var box=form.querySelector('input'),status=document.querySelector('.status');
-    var full=function(){return form.getAttribute('action')+'?q='+encodeURIComponent(box.value.trim())};
-    form.addEventListener('submit',function(){location.href=box.value.trim()?full():form.getAttribute('action')});
-    var offer=function(){
-      if(status.hidden||!box.value.trim()||status.querySelector('a'))return;
-      var a=document.createElement('a');a.href=full();a.textContent='連內文一起找';status.append(' ',a);
-    };
-    new MutationObserver(offer).observe(status,{childList:true,attributes:true});offer();
-  }
 
   // 比欄位窄的圖維持原本大小，不拉大
   all('.prose img').forEach(function(i){

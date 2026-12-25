@@ -13,7 +13,7 @@
      accent/tint 首屏以下用的強調色與淺底（accent 在白底與 tint 上都 >= 4.5:1）
    字色一律用 _build/contrast.js 對實際畫面的像素量過（>= 4.5:1）。 */
 (function(){
-  var ROOT=(document.currentScript&&document.currentScript.getAttribute('data-root'))||'/'; // 網站根目錄，由頁面給（tools/sync-from-mockup.js 加的）
+  var ROOT=(document.currentScript&&document.currentScript.getAttribute('data-root'))||'/'; // 網站根目錄，由頁面給
   var C=[
     {id:'g-winter',by:'ai',fit:0.42,on:'#ffffff',f1:'74 100 176 / .1',f2:'96 126 204 / .1',f3:'140 166 232 / .09',shade:'16 20 44 / .40',bar:'38 50 92 / .69',btn:['#f7bd4a','#2b1a08'],accent:'#8a4a12',tint:'#f8f1e8',
      alt:'冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊'},
@@ -55,7 +55,7 @@
      alt:'圍著格紋圍巾的棕髮少女躺在雪地上，髮上落著雪花'}
   ];
   var BY={nina:'Nina(Nena) 的插畫：',ai:'插圖：'}; // 圖片說明的開頭
-  var KEY='higuma-cover',root=document.documentElement,keep=document.currentScript&&document.currentScript.hasAttribute('data-keep'),cur,kept=true,SPARE='06';
+  var KEY='higuma-cover',root=document.documentElement,keep=document.currentScript&&document.currentScript.hasAttribute('data-keep'),cur,kept=true,SPARE='06',own=document.currentScript&&document.currentScript.getAttribute('data-cover');
   // 選圖：記住看過的圖，最近的在前面。沒看過的先出場；全部看過以後，只從最久沒看到的三分之一裡抽，
   // 所以同一張不會很快又出現，換頁、下次再來也一樣。以前只存一個代號，也讀得懂。
   var gone=[]; // slides.js 拿了卻沒換上去的（圖載不到），這一頁先不再給
@@ -84,9 +84,9 @@
   }
   // 首屏以外跟著圖變的地方：列表縮圖
   function below(){
-    // 首屏正在用的圖不在列表裡再出現一次：那一列換成最新文章的縮圖（SPARE），最新文章自己則用首屏這張
-    [].forEach.call(document.querySelectorAll('.row[data-art]'),function(li){
-      var id=li.dataset.art,img=li.querySelector('.shot img'),src=ROOT+'img/thumb-'+(li.classList.contains('is-lead')?cur.id:id===cur.id?li.dataset.spare||SPARE:id)+'.webp';
+    // 首屏正在用的圖不在列表裡再出現一次：那一列換成最新文章的縮圖（SPARE）
+    [].forEach.call(document.querySelectorAll('[data-art]'),function(li){
+      var id=li.dataset.art,img=li.querySelector('.shot img'),src=ROOT+'img/thumb-'+(id===cur.id?li.dataset.spare||SPARE:id)+'.webp';
       if(img.getAttribute('src')!==src)img.src=src;
     });
   }
@@ -99,7 +99,8 @@
     i.alt=BY[c.by]+c.alt;i.decoding='async';i.fetchPriority=later?'low':'high';p.appendChild(s);p.appendChild(i);i.src=file(c,keep?'s':'d');
     return p;
   }
-  var forced=(location.search.match(/[?&]cover=([\w-]+)/)||[])[1];
+  // data-cover（主題頁）：這一頁指定的圖；網址的 ?cover= 還是優先
+  var forced=(location.search.match(/[?&]cover=([\w-]+)/)||[])[1]||own;
   // data-keep（文章頁）：沿用讀者剛才在首頁看到的那張，不重抽。
   paint(byId(forced)||(keep&&(byId(seen[0])||C[0]))||other());
   window.Covers={

@@ -1,0 +1,39 @@
+<%
+// 選主題的頁面：五片斜切的畫（.as-panes），和給平板、直的視窗用的列（.as-rows）。哪一份看得見由 css/topics.css 開頭決定。
+// 每一片畫有兩個相同的連結：主題名（鍵盤和螢幕閱讀器用）和整片畫 a.glass（滑鼠和手指用，不重複唸、也不佔 Tab）。
+// 比較窄的視窗用 topics.yml 的 short 當名字，也不寫日期（.tp-long、.tp-short、.tp-date）。
+const all = topics(), title = v => v.group.show === 'list' ? v.main : v.title;
+const name = t => t.short === t.name ? runs(t.name) : `<span class="tp-long">${runs(t.name)}</span><span class="tp-short">${runs(t.short)}</span>`;
+const more = {name: '找別的文章', links: [['標籤', '/tags/'], ['依年份', '/archives/']]};
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<section class="pick as-panes" aria-labelledby="as-panes-h" style="<%= all[0].cover.vars %>">
+<div class="pick-head"><h1 id="as-panes-h">主題</h1><p>選一個，看它的全部文章。</p></div>
+<ul class="panes" style="--n:<%= all.length %>"><% all.forEach(t => { const c = t.cover; %>
+<li class="pane" style="<%= c.vars %>;--wash:url(<%- url_for(c.wash) %>)<%- c.blur ? ';--blur:' + c.blur : '' %>">
+<a class="glass" href="<%- url_for('/' + t.path) %>" tabindex="-1" aria-hidden="true"><span class="art<%= c.own ? '' : ' is-d' %>"><img src="<%- url_for(`/img/hero-${c.id}-${c.own ? 'p' : 'd'}.webp`) %>" alt="" width="<%= c.own ? 1200 : 1680 %>" height="<%= c.own ? 960 : 1200 %>" decoding="async" loading="lazy"></span></a>
+<div class="cap">
+<h2><a href="<%- url_for('/' + t.path) %>"><%- name(t) %></a></h2>
+<% if (t.note) { %><div class="wait"><p class="note"><%- clauses(t.note) %></p></div><% } %>
+<p class="count"><%= t.posts.length %> 篇<span class="tp-date">，最新 <%- partial('_partial/time', {v: t.newest}).trim() %></span></p>
+<p class="new"><%- runs(title(t.newest)) %></p>
+</div>
+</li><% }) %>
+</ul>
+<nav class="other" aria-label="<%= more.name %>"><span aria-hidden="true"><%= more.name %></span><% more.links.forEach(l => { %><a href="<%- url_for(l[1]) %>"><%= l[0] %></a><% }) %></nav>
+</section>
+
+<section class="pick as-rows" aria-labelledby="as-rows-h">
+<div class="pick-head"><h1 id="as-rows-h">主題</h1><nav class="other" aria-label="<%= more.name %>"><span aria-hidden="true"><%= more.name %></span><% more.links.forEach(l => { %><a href="<%- url_for(l[1]) %>"><%= l[0] %></a><% }) %></nav></div>
+<ul class="index"><% all.forEach(t => { %>
+<li>
+<div class="who"><h2><a href="<%- url_for('/' + t.path) %>"><%- runs(t.name) %></a></h2><p class="count"><%= t.posts.length %> 篇</p><% if (t.note) { %><p class="note"><%- clauses(t.note) %></p><% } %></div>
+<span class="shot"><img src="<%- url_for(t.cover.thumb) %>" alt="" width="960" height="540" loading="lazy" decoding="async"></span>
+<ol><% t.posts.slice(0, 3).forEach(v => { %><li><a href="<%- url_for(v.path) %>"><%- partial('_partial/time', {v}).trim() %><span><%- runs(title(v)) %></span></a></li><% }) %></ol>
+</li><% }) %>
+</ul>
+</section>
+<script src="<%- asset('js/topics.js') %>"></script>
+</main>
+<%- partial('_partial/colophon') %>

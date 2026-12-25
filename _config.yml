@@ -65,6 +65,7 @@ kramed:
 # path: Root path for your blogs index page. (default = '')
 # per_page: Posts displayed per page. (0 = disable pagination)
 # order_by: Posts order. (Order by date descending by default)
+# 佈景 kumaki 自己分頁（themes/kumaki/scripts/stream.js，篇數在佈景的 _config.yml）；這裡的 per_page 只用來算舊站有過幾頁，讓舊網址轉得到
 index_generator:
   path: ''
   per_page: 10
