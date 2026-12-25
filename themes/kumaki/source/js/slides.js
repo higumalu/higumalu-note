@@ -11,7 +11,7 @@
   function may(){return seen&&!focus&&!document.hidden&&!calm.matches}
   function turning(){return document.querySelector('.dn-stage')||/\bdn-(run|rise|fade|words|snap)\b/.test(root.className)} // 日夜正在切換
   function arm(ms){clearTimeout(timer);timer=may()?setTimeout(tick,ms||EVERY):0}
-  function load(){if(!next)next=Covers.next();return next.picture.querySelector('img').decode()} // 先下載並解碼，滑進來時才不會是空的
+  function load(){if(!next)next=Covers.next();return Promise.all([next.picture.querySelector('img').decode(),next.wash.decode().catch(function(){})])} // 圖和底色圖都先下載並解碼，滑進來時才不會是空的或透出上一張
   function early(){if(may())load().catch(function(){next=null})}
   function tick(){
     if(run||!may())return;
@@ -22,10 +22,10 @@
 
   // 標題或選單的替身。was＝留住舊顏色
   function ghost(el,was){
-    var g=document.createElement('div'),c=el.cloneNode(true),at=getComputedStyle(el),a=el.getAnimations?el.getAnimations({subtree:true}):[];
+    var g=document.createElement('div'),c=el.cloneNode(true),at=getComputedStyle(el),r=el.getBoundingClientRect(),up=el.offsetParent.getBoundingClientRect(),a=el.getAnimations?el.getAnimations({subtree:true}):[];
     g.className='ghost'+(was?' was':'');g.setAttribute('aria-hidden','true');g.inert=true;
     c.removeAttribute('id');[].forEach.call(c.querySelectorAll('script'),function(x){x.remove()});[].forEach.call(c.querySelectorAll('[id]'),function(x){x.removeAttribute('id')});
-    if(at.position==='relative')c.style.cssText='position:absolute;left:'+el.offsetLeft+'px;top:'+el.offsetTop+'px;width:'+at.width+';height:'+at.height;
+    if(at.position==='relative')c.style.cssText='position:absolute;left:'+(r.left-up.left)+'px;top:'+(r.top-up.top)+'px;width:'+at.width+';height:'+at.height;
     if(was){
       var now=getComputedStyle(root),after=getComputedStyle(el,'::after'),logo=el.querySelector('.logo img');
       INK.forEach(function(k){g.style.setProperty(k,now.getPropertyValue(k))});
@@ -37,7 +37,7 @@
   }
 
   function slide(n){
-    var old=box.querySelector('picture:last-of-type'),neu=n.picture,s=root.style,i,k,h=hero.getBoundingClientRect();
+    var old=box.querySelector('picture:last-of-type'),neu=n.picture,wash=n.wash,s=root.style,i,k,h=hero.getBoundingClientRect();
     var W=h.width,H=Math.ceil(h.height+(parseFloat(getComputedStyle(hero).getPropertyValue('--fh'))||0)),lean=Math.min(.4*H,.22*W);
     var o={duration:MS,easing:'cubic-bezier(.6,.05,.2,1)',fill:'both'},A=[],G=[wedge].concat(root.classList.contains('dn-docked')?[]:bar);
     // 斜邊：x 是上端的位置，c 是下端多出去多少；最後一段慢慢變直，才蓋得滿左邊
@@ -57,7 +57,7 @@
     A.push(neu.animate(K,o));
     A.push(old.animate([{transform:'none'},{transform:'none',offset:Math.min(.6,lean/W+.02)},{transform:'translateX(-35%)'}],o)); // 斜邊露出來的三角形要有舊圖墊著，所以舊圖晚一點才動
     olds.forEach(function(g){A.push(g.el.animate(cut(g.el,-1),o))});news.forEach(function(g){A.push(g.el.animate(cut(g.el,1),o))});
-    var R=run={end:function(){
+    var R=run={wash:wash,end:function(){
       if(run!==R)return;run=null;clearTimeout(R.guard);
       old.remove();olds.concat(news).forEach(function(g){g.node.remove()});A.forEach(function(a){a.cancel()});
       box.classList.remove('is-sliding');root.classList.remove('is-sliding');arm(EVERY-MS);setTimeout(early,400);
