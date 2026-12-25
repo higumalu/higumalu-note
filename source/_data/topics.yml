@@ -1,0 +1,108 @@
+# 主題、系列和列表圖片的規則。新文章不用動這個檔案，也會自動出現在首頁。
+#
+# ───────── 主題 ─────────
+# 每篇文章由上往下比對，第一個符合的就是它的主題；都不符合就歸到最後的 fallback。
+# 首頁篩選列的順序看 order。
+#
+#   match   下面任何一條符合就算（可以寫一個或一串）
+#     category  分類名稱（子分類也可以）
+#     tag       標籤名稱
+#     folder    source/_posts/ 底下的資料夾
+#     title     標題裡有這段文字
+#   show    list  = 首頁的文章列表，有圖
+#           log   = 精簡的一行一則，先露出五則，其餘收起來
+#           notes = 精簡的一行一則，分兩欄全部列出
+#           none  = 首頁不列（彙整、標籤、分類、搜尋都還找得到）
+#   note    log 和 notes 旁邊的說明，{n} 會換成篇數
+#   lead    這個主題的最新文章能不能放上首屏。list 預設可以，其他預設不行
+#
+# 只想改某一篇：在那篇文章的開頭寫 topic: papers（用下面的 id）。
+groups:
+  - id: pydicomrt
+    name: pydicomRT 開發日誌
+    short: pydicomRT
+    show: log
+    note: 處理放射治療 DICOM 資料的 Python 套件。每次改版寫一則，共 {n} 則。
+    order: 4
+    match:
+      folder: pydicomRT-commits
+      category: pydicomRT
+
+  - id: student
+    name: 學生時期筆記
+    short: 學生時期
+    show: notes
+    note: 2021 到 2023 年，念書時寫下的練習和近況。
+    order: 5
+    match:
+      folder: ['2021', '2022', '2023']
+
+  - id: about
+    name: 其他
+    show: none
+    match:
+      category: 關於
+
+  - id: papers
+    name: 論文與模型
+    show: list
+    order: 1
+    match:
+      category: [論文與開源精讀, 論文翻譯, 模型分析, AI研究]
+      tag: [論文解讀, 論文解析, 論文翻譯, 技術報告]
+
+  - id: agent
+    name: AI Agent
+    show: list
+    order: 2
+    match:
+      category: [AI Agent, AI 工具, 技術專題]
+      tag: [Agent, AI Agent, Hermes Agent, Multi-Agent]
+
+  - id: lab
+    name: 熊熊實驗室
+    show: list
+    order: 3
+    match:
+      category: Hermes
+      tag: [熊熊實驗室, Hermes]
+
+# 都不符合的文章。一樣會出現在文章列表，有文章時篩選列才會多這一項。
+fallback: {id: misc, name: 其他, show: list, order: 9}
+
+# ───────── 系列 ─────────
+# 標題寫成「系列名（一）：這一集的標題」就會自動收成一個系列（用 —— 也可以），滿兩篇才會收。
+# 標題不是這種寫法的，寫在 list 裡，match 的寫法和上面一樣，集數照日期排。例：
+#   list:
+#     - name: 三週學會某某
+#       match: {tag: 某某連載}
+series:
+  auto: true
+  list: []
+
+# ───────── 列表圖片 ─────────
+# 文章開頭寫了 cover:（任何 16:9 的圖）就用它；也可以寫成 cover: g-green 這種編號。
+# 沒寫的話，從 themes/kumaki/source/img/thumb-<編號>.webp 自動挑一張：同一篇永遠是同一張，和前後篇不重複。
+# 想指定、又不想動文章檔，寫在這裡（左邊是網址的最後一段；系列寫第一集就好）。
+pictures:
+  2026-11-24-inkling-2-mini-technical-deep-dive: '06'
+  2026-10-22-openvlharness-multimodal-agent: g-green
+  2026-10-21-scaling-embeddings-outperforms-scaling-experts: welcome
+  2026-08-19-deepseek-harness: '05'
+  2026-07-28-kimi-k3-technical-report-full-translation: g-winter
+  2026-07-24-hermes-indextts-podcast-diary: '02'
+  2026-07-09-volume-transformer-volt-research-report: '07'
+  2026-07-06-hermes-agent-v015-v018-release-highlights: b-summer
+  hermes-desktop-windows-install: '04'
+  2026-06-11-claude-blog-workflows-1-dynamic-patterns: b-winter
+  2026-05-30-hermesbear-retrospective: g-summer
+  2026-05-22-hermes-search-system-searxng: '03'
+
+# ───────── 顯示用的文字修正（不改文章檔）─────────
+# titles：標題要去掉的外殼。標題最前面的表情符號和 ** 本來就會去掉。
+titles:
+  - {from: '^pydicomRT｜"(.+)"$', to: '$1'}
+# text：內文要換掉的文字，網頁、搜尋和 RSS 都會套用。from 是正規表示式。
+# 目前只有一條：「關於這個 Blog」裡的舊信箱換成站上的聯絡信箱。
+text:
+  - {from: 'u\.arctos\d+@gmail\.com', to: hello@higumalu.com}
