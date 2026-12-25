@@ -1,18 +1,31 @@
 /* 設計稿沒有畫到的頁面與狀態：彙整、標籤、分類、搜尋、404，以及文章裡設計稿沒出現過的元素。
    顏色一律用 style.css 的變數，所以換圖、換暗色都會跟著變。這個檔案不會被 sync-from-mockup.sh 蓋掉。 */
 
-/* ---- header strip of lists and plain pages: lower than an article's, so the painting is shown smaller and whole faces fit ---- */
+/* ---- on a slow line: a base colour until the painting arrives, so white words are readable at once and the night does not flash ---- */
+[data-ink=light] :is(.pic,.hero,.colophon),[data-ink=light] .pic::before{background-color:#39436b}
+html[data-theme=dark] :is(.pic,.hero,body .colophon){background-color:oklch(.4 .05 var(--nh))}
+html[data-theme=dark] .pic::before{background-color:oklch(.4 .05 var(--nh))}
+
+/* ---- header strip of lists and plain pages: the article's low strip, lower still ---- */
 .is-short .meta a{color:inherit}
 @media (min-width:560px) and (min-aspect-ratio:5/4) and (min-height:521px){
-  .plain .hero.is-short{--h:clamp(300px,42svh,420px)}
+  .plain{--wt:max(36vw,440px);--wh:clamp(300px,42svh,420px);--fh:0px} /* the list takes its two pale planes from these, so the line runs on from the strip into the list */
+  .plain .hero.is-short{--h:var(--wh);--top:var(--wt)}
   .plain .is-short h1{padding-top:max(108px,var(--h)*.34)}
-  .plain .pic img{position:absolute;top:calc(var(--py)*-.55);right:0;width:auto;height:155%;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
 }
-@media (max-width:559px),(max-aspect-ratio:5/4){.plain .is-short::before{flex-basis:256px}.plain .is-short h1{padding-top:62px}}
+@media (max-width:559px),(max-aspect-ratio:5/4){
+  /* one short line of title: a little further down, where all three planes and the shadow are complete */
+  .plain .is-short .pic{flex-basis:max(256px,42vw)}
+  .plain .is-short h1{padding-top:clamp(64px,13vw,104px)}
+  /* the films are thin, so the few letters that can lie over a bright page or a black wing carry their own soft edge (contrast.js) */
+  [data-ink=light] .is-short h1{text-shadow:0 0 12px rgb(16 20 44/.6),0 0 4px rgb(16 20 44/.35)}
+  html[data-theme=light][data-ink=dark] .is-short .credit{text-shadow:0 0 6px rgb(255 255 255/.9),0 0 2px rgb(255 255 255/.7)}
+}
+@media (min-width:560px) and (max-aspect-ratio:5/4){.bar .dn-btn{margin-left:-8px}}
 
 /* ---- lists ---- */
 .hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* for screen readers only */
-.plain .posts{padding:22px 0 40px}
+.plain .list{padding:30px 0 56px}
 .plain .posts+.log{border-top:1px solid var(--line)}
 .years{padding:20px 0 40px}
 .years .log{padding-block:26px;scroll-margin-top:0}
@@ -72,6 +85,8 @@ mark{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink
 .prose .video-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .comments{max-width:42.5em;margin-top:56px}
 
+.plain .prose :is(p,li){text-wrap:pretty}
+
 /* the picture at full size */
 .zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(18 20 30/.94);color:#fff;overflow:hidden}
 .zoom[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
@@ -89,7 +104,7 @@ mark{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink
 .ways{display:flex;flex-wrap:wrap;gap:0 12px}
 
 @media (max-width:640px){
-  .plain .posts{padding:12px 0 28px}
+  .plain .list{padding:22px 0 36px}
   .years .log{padding-block:20px}
   .find{padding-block:22px 40px}
   .search.wide input{width:100%}
@@ -100,3 +115,11 @@ mark{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink
   .prose img.is-small{max-width:100%}
 }
 @media (scripting:none){.find .search{display:none}}
+
+/* a function name in a title is one long word: let it break instead of leaving the header */
+.hero :is(h1,h2){overflow-wrap:anywhere}
+.log-list a span{min-width:0;overflow-wrap:anywhere}
+/* highlight.js uses the class names meta and quote too: keep the site's own .meta and .quote out of code */
+.prose figure.highlight .line span{display:inline;margin:0;font-family:inherit}
+@media (min-width:1000px){.page.no-toc .body{width:100%}}
+.prose .MathJax_CHTML.is-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.3em 0}

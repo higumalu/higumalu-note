@@ -20,8 +20,8 @@ const count = g => g.posts.length;
 </div>
 <div class="foot">
 <figure class="quote" lang="en"><blockquote><p><%- esc(q.text) %></p></blockquote><figcaption><span class="by"><%- esc(q.author) %></span>, <cite><%- esc(q.work) %></cite></figcaption></figure>
-<script>Quote.fill(document.querySelector('.quote'))</script>
 <a class="more" href="#posts">更多文章 <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
+<script>Quote.fill(document.querySelector('.quote'))</script>
 </div>
 </div>
 <p class="picbar"><%- partial('_partial/credit').trim() %><button type="button" id="swap" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h12M9.5 1.5 13 5 9.5 8.5M15 11H3M6.5 7.5 3 11l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>換一張圖</button></p>
@@ -32,6 +32,7 @@ const count = g => g.posts.length;
 <h2 id="posts-h">其他文章</h2>
 <p><% theme.home.tagline.forEach(t => { %><span class="run"><%- esc(t) %></span><% }) %></p>
 </div>
+<div class="list">
 <div class="tools">
 <div class="topics" id="topics" role="group" aria-label="依主題篩選">
 <button type="button" data-f="" aria-pressed="true">全部</button>
@@ -43,11 +44,8 @@ const count = g => g.posts.length;
 <form class="search" role="search" id="search" action="<%- url_for('/search/') %>"><label for="q">搜尋文章</label><input id="q" name="q" type="search" placeholder="搜尋標題或標籤" autocomplete="off"></form>
 </div>
 <p class="status" role="status" hidden></p>
-<ol class="rows">
-<% if (lead.series) { %><li hidden class="is-lead" data-t="-" data-q=""></li>
-<% } else { %><%- partial('_partial/entry', {e: {view: lead, views: [lead], group: lead.group}, extra: 'big is-lead', hidden: true}) %><% } -%>
-<% rest.forEach((e, i) => { %><%- partial('_partial/entry', {e, extra: i < (big < 0 ? rest.length : big) ? 'big' : ''}) %><% }) -%>
-</ol>
+<%- partial('_partial/rows', {entries: rest, big: big < 0 ? rest.length : big, lead}) %>
+</div>
 </section>
 <% logs.forEach(g => { const cut = g.show === 'log' ? theme.home.log_lines : Infinity, tail = g.posts.slice(cut); %>
 <section class="log<%= g.show === 'notes' ? ' student' : '' %>" id="<%= g.id %>" aria-labelledby="<%= g.id %>-h">

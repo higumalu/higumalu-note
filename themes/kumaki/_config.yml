@@ -43,9 +43,8 @@ page_titles:
   categories: 分類
   search: 搜尋
 
-# 暗色模式：還沒放進來。先跑 tools/sync-from-mockup.sh <設計稿> --dark <暗色資料夾>，再改成 true。
-# 它的 css 和 js 會寫進 layout/_partial/dark-head.ejs（排在 covers.js 後面），按鈕寫進 dark-button.ejs（接在主選單後面）。
-dark: false
+# 暗色模式。第一次來跟著系統設定，按過頂列的按鈕就記住。改成 false 就只有亮色，按鈕也不出現。
+dark: true
 
 # 舊佈景的圖檔、css、js 網址照樣能開（直接取自 themes/diaspora/source，不另存一份）
 legacy_assets: diaspora

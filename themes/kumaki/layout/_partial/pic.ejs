@@ -1,2 +1,2 @@
-<% const c = theme.default_cover, media = is_home() ? '(max-width:999px) and (max-aspect-ratio:4/5)' : '(max-width:640px) and (max-aspect-ratio:5/4)'; -%>
-<div class="pic" id="pic"><noscript><picture><source media="<%- media %>" srcset="<%- url_for('/img/hero-' + c.id + '-m.webp') %>"><img src="<%- url_for('/img/hero-' + c.id + '-d.webp') %>" alt="<%- esc(c.alt) %>"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+<% const c = theme.default_cover, file = k => url_for('/img/hero-' + c.id + '-' + k + '.webp'); /* same three shapes as in covers.js: tall, first screen, low strip */ -%>
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="<%- file('m') %>"><img src="<%- file(is_home() ? 'd' : 's') %>" alt="<%- esc(c.alt) %>"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>

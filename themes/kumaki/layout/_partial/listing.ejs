@@ -5,9 +5,9 @@ const rows = k.entries(vs.filter(v => v.group.show === 'list')), lines = vs.filt
 -%>
 <% if (rows.length) { %><section class="posts" aria-labelledby="list-h">
 <h2 class="hush" id="list-h">文章</h2>
-<ol class="rows">
-<% rows.forEach(e => { %><%- partial('_partial/entry', {e}) %><% }) -%>
-</ol>
+<div class="list">
+<%- partial('_partial/rows', {entries: rows}) %>
+</div>
 </section>
 <% } -%>
 <% k.groups.filter(g => lines.some(v => v.group === g)).forEach(g => { const own = lines.filter(v => v.group === g); -%>

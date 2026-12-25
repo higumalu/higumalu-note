@@ -1,1 +1,5 @@
-<%# 暗色模式的 css 和 js放這裡，由 tools/sync-from-mockup.sh --dark 產生 %>
+<link rel="stylesheet" href="<%- asset('css/theme-dark.css') %>">
+<link rel="stylesheet" href="<%- asset('css/daynight.css') %>">
+<noscript><link rel="stylesheet" href="<%- asset('css/theme-dark-nojs.css') %>" media="(prefers-color-scheme:dark)"></noscript>
+<script src="<%- asset('js/covers-dark.js') %>"></script>
+<script src="<%- asset('js/daynight.js') %>"></script>

@@ -1,0 +1,3 @@
+<%# without enough headings the list stays in the page, hidden and empty, because post.js expects one -%>
+<aside class="side"<%- heads.length ? '' : ' hidden' %>><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><%- heads.length ? contents(heads) : '' %></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>

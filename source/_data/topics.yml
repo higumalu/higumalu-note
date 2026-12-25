@@ -90,10 +90,10 @@ pictures:
   2026-10-21-scaling-embeddings-outperforms-scaling-experts: welcome
   2026-08-19-deepseek-harness: '05'
   2026-07-28-kimi-k3-technical-report-full-translation: g-winter
-  2026-07-24-hermes-indextts-podcast-diary: '02'
-  2026-07-09-volume-transformer-volt-research-report: '07'
-  2026-07-06-hermes-agent-v015-v018-release-highlights: b-summer
-  hermes-desktop-windows-install: '04'
+  2026-07-24-hermes-indextts-podcast-diary: b-summer
+  2026-07-09-volume-transformer-volt-research-report: '04'
+  2026-07-06-hermes-agent-v015-v018-release-highlights: '02'
+  hermes-desktop-windows-install: '07'
   2026-06-11-claude-blog-workflows-1-dynamic-patterns: b-winter
   2026-05-30-hermesbear-retrospective: g-summer
   2026-05-22-hermes-search-system-searxng: '03'
@@ -102,7 +102,3 @@ pictures:
 # titles：標題要去掉的外殼。標題最前面的表情符號和 ** 本來就會去掉。
 titles:
   - {from: '^pydicomRT｜"(.+)"$', to: '$1'}
-# text：內文要換掉的文字，網頁、搜尋和 RSS 都會套用。from 是正規表示式。
-# 目前只有一條：「關於這個 Blog」裡的舊信箱換成站上的聯絡信箱。
-text:
-  - {from: 'u\.arctos\d+@gmail\.com', to: hello@higumalu.com}

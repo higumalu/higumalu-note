@@ -11,8 +11,7 @@ const toc = body && body.heads.length > 3;
 <%- partial('_partial/' + kind) %>
 <% } else { -%>
 <article class="page<%= toc ? '' : ' no-toc' %>">
-<aside class="side"<%- toc ? '' : ' hidden' %>><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><%- toc ? contents(body.heads) : '' %></nav></details></aside>
-<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+<%- partial('_partial/toc', {heads: toc ? body.heads : []}) %>
 <div class="body">
 <div class="prose">
 <%- body.html %>

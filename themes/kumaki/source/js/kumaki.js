@@ -53,6 +53,14 @@
     });
   }).observe(toc,{subtree:true,attributes:true,attributeFilter:['aria-current']});
 
+  // 行內公式不會斷行：比欄位寬的自成一行、可左右捲動，手機上整頁才不會跟著變寬
+  function fitMath(){all('.prose .MathJax_CHTML').forEach(function(m){
+    if(m.closest('.MathJax_Display,.MJXc-display'))return;
+    m.classList.remove('is-wide');var box=m.closest('p,li,td,th,h2,h3,h4');
+    if(box&&!box.closest('table')&&m.getBoundingClientRect().right>box.getBoundingClientRect().right+1)m.classList.add('is-wide');
+  })}
+  addEventListener('load',function(){if(window.MathJax&&MathJax.Hub){MathJax.Hub.Queue(fitMath);matchMedia('(max-width:640px)').addEventListener('change',fitMath);screen.orientation&&screen.orientation.addEventListener('change',function(){setTimeout(fitMath,200)})}});
+
   // 留言（Gitalk），只有 _config.yml 啟用時頁面上才有這一塊
   var talk=document.getElementById('comments');
   if(talk){

@@ -41,13 +41,21 @@
 {"text":"I like good strong words that mean something.","author":"Louisa May Alcott","work":"Little Women"}];
   var KEY='higuma-quote',last=-1,n;
   // 矮的螢幕只抽一行放得下的句子，畫面留給標題和插畫。
-  var max=innerHeight>=1000&&innerHeight>innerWidth?999:100,short=window.matchMedia&&matchMedia('(max-width:640px) and (max-height:740px),(max-height:690px)').matches;
+  function is(q){return matchMedia(q).matches}
+  var small=is('(max-width:559px) and (max-height:740px)'),max=small?(innerWidth<380?43:47):is('(max-height:690px)')?55:innerHeight>=1000&&innerHeight>innerWidth?999:100;
   try{last=+(localStorage.getItem(KEY)||-1)}catch(e){}
-  do{n=Math.floor(Math.random()*Q.length)}while(n===last||Q[n].text.length>(short?55:max));
-  try{localStorage.setItem(KEY,n)}catch(e){}
+  do{n=Math.floor(Math.random()*Q.length)}while(n===last||Q[n].text.length>max||(small&&(Q[n].author+Q[n].work).length>46));
   window.Quote={fill:function(fig){
-    fig.querySelector('p').textContent=Q[n].text;
-    fig.querySelector('.by').textContent=Q[n].author;
-    fig.querySelector('cite').textContent=Q[n].work;
+    function put(){
+      fig.querySelector('p').textContent=Q[n].text;
+      fig.querySelector('.by').textContent=Q[n].author;
+      fig.querySelector('cite').textContent=Q[n].work;
+    }
+    // 寬螢幕上句子固定在左下角：標題特別長、視窗又矮時，離按鈕太近就改抽一行的短句，真的放不下才不顯示
+    function gap(){return getComputedStyle(fig.parentNode).position==='absolute'?fig.getBoundingClientRect().top-document.querySelector('.act').getBoundingClientRect().bottom:99}
+    put();
+    if(gap()<24){do{n=Math.floor(Math.random()*Q.length)}while(n===last||Q[n].text.length>46);put()}
+    try{localStorage.setItem(KEY,n)}catch(e){}
+    if(document.fonts)document.fonts.ready.then(function(){if(gap()<10)fig.style.visibility='hidden'});
   }};
 })();

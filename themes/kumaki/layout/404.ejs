@@ -6,9 +6,8 @@
 <%- partial('_partial/search-form') %>
 <p class="lost"><a href="<%- url_for('/') %>">回首頁</a><a href="<%- url_for('/archives/') %>">全部文章</a><a href="<%- url_for('/tags/') %>">標籤</a></p>
 </section>
-<nav class="after" aria-label="最新文章"><h2>最新文章</h2><ol class="rows">
-<% k.main.slice(0, 3).forEach(e => { %><%- partial('_partial/entry', {e}) %><% }) -%>
-</ol></nav>
+<nav class="after" aria-label="最新文章"><h2>最新文章</h2>
+<%- partial('_partial/rows', {entries: k.main.slice(0, 4)}) %></nav>
 </main>
 <%- partial('_partial/colophon') %>
 <script src="<%- asset('js/kumaki.js') %>"></script>

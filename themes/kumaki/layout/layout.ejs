@@ -2,7 +2,8 @@
 <%- partial('_partial/redirect', {to: url_for(base) + (is_home() ? '#posts' : ''), full: canonical(base)}) %>
 <% } else { -%>
 <%- partial('_partial/head') %>
-<body class="<%= is_home() ? 'home' : 'post' + (is_post() ? '' : ' plain') %>">
+<% /* home; post: an article with a contents list, where the day and night button moves to when the menu scrolls away; plain: lists and other pages, with a lower header */ -%>
+<body class="<%= is_home() ? 'home' : [/<aside class="side">/.test(body) && 'post', is_post() ? '' : 'plain'].filter(Boolean).join(' ') || 'short' %>">
 <%- body.trim() %>
 </body>
 </html>

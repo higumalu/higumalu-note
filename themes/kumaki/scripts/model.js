@@ -8,6 +8,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const {plain} = require('../lib/text');
+const ARRIVED = path.join(__dirname, '../lib/pictures.json'); // day each prepared picture was added, kept by tools/sync-from-mockup.sh
 
 const FALLBACK = {id: 'misc', name: '其他', show: 'list', order: 9};
 const EMOJI = '(?:\\p{Extended_Pictographic}|\\p{Emoji_Modifier}|[\\u{1F1E6}-\\u{1F1FF}\\u200d\\ufe0f\\u20e3])';
@@ -43,6 +44,9 @@ function build(ctx) {
   const themeDir = ctx.theme_dir;
   const thumbs = fs.readdirSync(path.join(themeDir, 'source/img'))
     .map(f => (f.match(/^thumb-([\w-]+)\.webp$/) || [])[1]).filter(Boolean).sort();
+  // A post only ever gets a picture that was already there when it was written, so adding pictures never changes older posts.
+  const arrived = fs.existsSync(ARRIVED) ? JSON.parse(fs.readFileSync(ARRIVED, 'utf8')) : {};
+  const until = day => { const known = thumbs.filter(t => !arrived[t] || arrived[t] < day); return known.length ? known : thumbs; };
   const fallback = Object.assign({}, FALLBACK, rules.fallback);
   const groups = (rules.groups || []).concat(fallback).map((g, i) => Object.assign({show: 'list', order: 10 + i, short: g.name}, g, {posts: []}));
   const shells = (rules.titles || []).map(t => [new RegExp(t.from), t.to || '']);
@@ -59,12 +63,13 @@ function build(ctx) {
     const [main, sub] = split(title);
     const group = groups.find(g => post.topic === g.id) || groups.find(g => matches(g.match, post)) || groups[groups.length - 1];
     const chars = plain(post.content).length;
+    const at = ctx.config.timezone && post.date.clone().tz ? post.date.clone().tz(ctx.config.timezone) : post.date; // the day in Taiwan, wherever the build runs
     const view = {
       post, path: post.path, title, main, sub, group,
       full: title === raw ? title : raw.replace(/["“”]/g, '').replace(new RegExp(EMOJI + '\\s*', 'gu'), '').trim(),
       slug: post.path.replace(/\/(?:index\.html)?$/, '').split('/').pop(),
       chars, minutes: Math.max(1, Math.round(chars / 450)),
-      iso: post.date.format('YYYY-MM-DD'), day: post.date.format('YYYY.MM.DD'), year: post.date.format('YYYY'), month: post.date.format('MM'),
+      iso: at.format('YYYY-MM-DD'), day: at.format('YYYY.MM.DD'), year: at.format('YYYY'), month: at.format('MM'),
       tags: post.tags.toArray().map(t => t.name),
       labels: post.tags.toArray().map(t => 't:' + t.name).concat(post.categories.toArray().map(c => 'c:' + c._id))
     };
@@ -110,11 +115,11 @@ function build(ctx) {
     const c = list(v.post.cover)[0];
     if (!c || c === 'true' || c === 'false') return null;
     const old = c.match(/nena(?:cover(\d\d)|(welcom)cover)\.jpg$/); // pictures of the old theme: some are drawn sideways, use the prepared version
-    const id = old ? (old[1] || 'welcome') : c.replace(/^thumb-|\.webp$/g, '');
+    const id = old ? (old[1] || 'welcome') : c.replace(/^thumb-|\.webp$/g, '').replace(/^\d$/, '0$&'); // YAML reads an unquoted 05 as 5
     if (thumbs.includes(id)) return {id, src: '/img/thumb-' + id + '.webp'};
-    return old ? null : {src: c};
+    return old || !/[/.]/.test(c) ? null : {src: c}; // neither a number we know nor an address: choose one
   }
-  const pinned = e => { const id = e.views.map(v => pins[v.slug]).find(Boolean); return thumbs.includes(String(id)) ? {id: String(id), src: '/img/thumb-' + id + '.webp'} : null; };
+  const pinned = e => { const id = String(e.views.map(v => pins[v.slug]).find(Boolean)).replace(/^\d$/, '0$&'); return thumbs.includes(id) ? {id, src: '/img/thumb-' + id + '.webp'} : null; };
   const chosen = main.map(e => e.views.map(own).find(Boolean) || pinned(e));
   const latest = new Map(); // tag, category or topic -> picture of its newest entry so far
   for (let i = main.length - 1; i >= 0; i--) { // oldest first, so a new post never changes the older ones
@@ -125,14 +130,14 @@ function build(ctx) {
       const cost = id => (near.includes(id) ? 1000 : 0) + (latest.get('g:' + e.group.id) === id ? 500 : 0) +
         labels.filter(l => latest.get(l) === id).length * 20 +
         chosen.slice(i + 1, i + 8).reduce((sum, c, k) => sum + (c && c.id === id ? 7 - k : 0), 0);
-      const id = thumbs.slice().sort((a, b) => cost(a) - cost(b) || hash(key + a) - hash(key + b))[0];
+      const id = until(e.views.map(v => v.iso).sort()[0]).slice().sort((a, b) => cost(a) - cost(b) || hash(key + a) - hash(key + b))[0];
       chosen[i] = {id, src: '/img/thumb-' + id + '.webp'};
     }
     labels.forEach(l => { if (chosen[i]) latest.set(l, chosen[i].id); });
     e.views.forEach(v => { v.picture = chosen[i]; });
   }
   for (const v of views) { // logs and notes show no picture in lists; this one is for link previews
-    if (!v.picture && thumbs.length) v.picture = own(v) || {src: '/img/thumb-' + thumbs[hash(v.path) % thumbs.length] + '.webp'};
+    if (!v.picture && thumbs.length) { const known = until(v.iso); v.picture = own(v) || {src: '/img/thumb-' + known[hash(v.path) % known.length] + '.webp'}; }
   }
 
   /* ---- first screen ---- */
@@ -153,21 +158,20 @@ function build(ctx) {
     return {entries: near, newer: main[i - 1], older: i < 0 ? null : main[i + 1]};
   }
 
-  return {views, groups: shown, main, lead, entries, around, thumbs, find: p => byPath.get(p.path || p), chosen};
+  // The first screen changes its picture on every visit, and covers.js does not repeat that one in the list below it.
+  // For every row: the prepared picture to show then. Never one of the rows around it (lists have up to two columns),
+  // rather one that is not on the page at all, and best of all the newest post's own, as in the design.
+  function spares(rows, hidden) {
+    const ids = rows.map(e => e.views[0].picture.id), first = (hidden || lead || {picture: {}}).picture.id;
+    return ids.map((id, i) => {
+      const near = [ids[i - 2], ids[i - 1], ids[i + 1], ids[i + 2]], cost = t => (near.includes(t) ? 100 : 0) + (ids.includes(t) ? 10 : 0) + (t === first ? 0 : 1);
+      return id && thumbs.filter(t => t !== id).sort((a, b) => cost(a) - cost(b) || hash(id + a) - hash(id + b))[0];
+    });
+  }
+
+  return {views, groups: shown, main, lead, entries, around, spares, find: p => byPath.get(p.path || p)};
 }
 
 let model = null;
 hexo.extend.filter.register('before_generate', () => { model = null; }, 1);
 hexo.extend.helper.register('kuma', () => model || (model = build(hexo)));
-
-// Small text fixes from topics.yml, applied before Markdown so pages, search and RSS agree. Post files stay as they are.
-let fixes = null;
-hexo.extend.filter.register('before_post_render', data => {
-  if (!fixes) {
-    const file = path.join(hexo.source_dir, '_data/topics.yml');
-    const rules = fs.existsSync(file) ? hexo.render.renderSync({path: file}) || {} : {};
-    fixes = (rules.text || []).map(t => [new RegExp(t.from, 'g'), t.to]);
-  }
-  for (const [from, to] of fixes) if (data.content) data.content = data.content.replace(from, to);
-  return data;
-}, 1);

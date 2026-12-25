@@ -10,8 +10,7 @@ const toc = body.heads.length > 1;
 <article>
 <%- partial('_partial/header', {heading: partial('_partial/headline', {v}).trim(), meta}) %>
 <div class="page<%= toc ? '' : ' no-toc' %>">
-<aside class="side"<%- toc ? '' : ' hidden' %>><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><%- toc ? contents(body.heads) : '' %></nav></details></aside>
-<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+<%- partial('_partial/toc', {heads: toc ? body.heads : []}) %>
 <div class="body">
 <% if (page.tags && page.tags.length) { %><ul class="tags" aria-label="標籤"><% page.tags.toArray().forEach(t => { %><li><a href="<%- url_for(t.path) %>"><%- esc(t.name) %></a></li><% }) %></ul>
 <% } -%>
@@ -22,12 +21,10 @@ const toc = body.heads.length > 1;
 </div>
 </div>
 </article>
-<nav class="after" aria-label="其他文章"><h2><%= next.lines ? '前後幾則' : '接著讀' %></h2>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2><%= next.lines ? '前後幾則' : '接著讀' %></h2>
 <% if (next.lines) { %><div class="log-list"><ol><% next.lines.forEach(n => { %><%- partial('_partial/line', {v: n, rel: n === next.newer ? 'next' : 'prev'}).trim() %><% }) %></ol>
 <p class="all"><a href="<%- topic %>">看全部<%- esc(g.name) %></a></p></div>
-<% } else { %><ol class="rows">
-<% next.entries.forEach(e => { %><%- partial('_partial/entry', {e, current: v}) %><% }) -%>
-</ol><% } %></nav>
+<% } else { %><%- partial('_partial/rows', {entries: next.entries, current: v}) %><% } %></nav>
 </main>
 <%- partial('_partial/colophon') %>
 <script src="<%- asset('js/post.js') %>"></script>

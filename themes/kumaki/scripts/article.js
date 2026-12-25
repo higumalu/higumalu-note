@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const {plain, bare, description} = require('../lib/text');
+const {plain, bare, decode, description} = require('../lib/text');
 const helper = (name, fn) => hexo.extend.helper.register(name, fn);
 
 // "$" is escaped too: scripts/mathjax-inline.js reads every "$…$" in the finished page as a formula.
@@ -27,6 +27,21 @@ helper('runs', t => {
   return out.map(x => (x.length > 16 ? esc(x) : `<span class="run">${esc(x)}</span>`)).join(' ').replace(/ (?=<span class="run">（)/g, '');
 });
 
+// A number inside an English name does not start a line on its own: "Inkling 2 Mini" stays together.
+helper('tied', s => s.replace(/(?<=[A-Za-z]) (\d[\d.]*) (?=[A-Za-z])/g, '\u00a0$1\u00a0'));
+
+// The characters a page can show in the headline font, for its Google Fonts address: everything outside the article text,
+// the headings and table heads inside it, and the words that scripts add later. One small file instead of a dozen large ones.
+const LATER = '找到篇符合「」的文章不換個關鍵字試點圖看大程式碼表格可左右捲動連內文一起上下張閉目錄切成亮暗色正在讀取失敗這次只了標題和籤，。、：（）×＋…';
+helper('letters', html => {
+  const text = decode(html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, '')
+    .replace(/<div class="prose">[\s\S]*<\/article>/, x => (x.match(/<(h[2-6]|th|summary)\b[\s\S]*?<\/\1>/g) || []).join(''))
+    .replace(/<[^>]+>/g, '')) + LATER;
+  const set = new Set(Array.from({length: 95}, (_, i) => String.fromCharCode(32 + i)));
+  for (const c of text) if (c > '\u00a0' && !/[\p{Extended_Pictographic}\p{M}\p{C}]/u.test(c)) set.add(c);
+  return encodeURIComponent([...set].sort().join('')).replace(/'/g, '%27');
+});
+
 // Address of a file in the theme, with a mark that changes when the file does, so browsers never mix old and new.
 helper('asset', function(file) {
   const abs = path.join(hexo.theme_dir, 'source', file);
@@ -38,9 +53,9 @@ helper('canonical', function(p) {
 });
 
 // Size of a picture in source/, so the page does not jump while pictures load.
-function size(file) {
+function size(address) {
   try {
-    const b = fs.readFileSync(file);
+    const file = path.join(hexo.source_dir, decodeURI(address)), b = fs.readFileSync(file); // decodeURI fails on a lone "%"
     if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
     if (b.readUInt16BE(0) === 0xffd8) {
       for (let i = 2; i < b.length;) {
@@ -61,7 +76,7 @@ function picture(tag) {
   const src = (tag.match(/\bsrc="([^"]*)"/) || [])[1];
   if (!src) return tag;
   const root = hexo.config.root;
-  const local = src.startsWith(root) ? size(path.join(hexo.source_dir, decodeURI(src.slice(root.length)))) : null;
+  const local = src.startsWith(root) ? size(src.slice(root.length)) : null;
   let extra = ' loading="lazy" decoding="async"' + (/^(?:https?:)?\/\//.test(src) ? ' referrerpolicy="no-referrer"' : ''); // some picture hosts refuse other sites (and local previews)
   if (local) extra += ` width="${local[0]}" height="${local[1]}"` + (!local[2] && local[0] < 700 ? ' class="is-small"' : '');
   if (!/\balt=/.test(tag)) extra += ' alt=""';
@@ -81,7 +96,8 @@ helper('article', function(page, title) {
     (i % 2 ? part : part.replace(/<img\b[^>]*>/g, picture))).join('')
     .replace(/<iframe\b(?![^>]*\btitle=)/g, '<iframe title="影片"').replace(/<iframe\b(?![^>]*\bloading=)/g, '<iframe loading="lazy"');
   const heads = [...html.matchAll(/<h([23]) id="([^"]*)"[^>]*>([\s\S]*?)<\/h\1>/g)]
-    .map(m => ({level: +m[1], id: m[2], html: m[3].replace(/<\/?a\b[^>]*>/g, '')}));
+    .map(m => ({level: +m[1], id: m[2], html: m[3].replace(/<\/?a\b[^>]*>|<img\b[^>]*>/g, '')}))
+    .filter(h => h.id && plain(h.html)); // a picture right above "---" becomes a heading without words
   return {html: html.trim(), heads};
 });
 

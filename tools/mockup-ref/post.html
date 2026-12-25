@@ -24,14 +24,14 @@
 <main id="main">
 <article>
 <header class="hero is-short">
-<div class="pic" id="pic"><noscript><picture><source media="(max-width:999px) and (max-aspect-ratio:4/5)" srcset="img/hero-g-winter-m.webp"><img src="img/hero-g-winter-d.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="img/hero-g-winter-m.webp"><img src="img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
 <div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
 <div class="text"><span class="slope" aria-hidden="true"></span>
 <h1><span class="t-main"><span class="run">Inkling 2 Mini</span> <span class="run">架構與工程實作解析</span></span><span class="t-sep">：</span><span class="t-sub">Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</span></h1>
 <p class="meta"><a class="topic" href="home.html?topic=papers#topics">論文與模型</a><time datetime="2026-11-24">2026.11.24</time><span>閱讀約 39 分鐘</span></p>
 </div>
 </div>
-<p class="picbar"><span class="credit">插圖：AI 繪製</span><script>Covers.credit()</script></p>
+<p class="picbar"><span class="credit" aria-live="polite">插圖：AI 繪製</span><script>Covers.below()</script></p>
 </header>
 <div class="page">
 <aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#概述：定位與核心架構取捨">概述：定位與核心架構取捨</a></li><li><a href="#一、架構規格、config-json-與參數拆解">一、架構規格、<code>config.json</code> 與參數拆解</a><ol><li><a href="#1-1-config-json-核心欄位驗證">1.1 <code>config.json</code> 核心欄位驗證</a></li><li><a href="#1-2-參數量拆解與存儲精度">1.2 參數量拆解與存儲精度</a></li><li><a href="#1-3-原生解析度-ViT-管線與-Tokenizer-協議">1.3 原生解析度 ViT 管線與 Tokenizer 協議</a></li></ol></li><li><a href="#二、Looped-Transformer：中間-12-層迴圈與-Rank-64-跨輪閘門">二、Looped Transformer：中間 12 層迴圈與 Rank-64 跨輪閘門</a><ol><li><a href="#2-1-與-Huginn、Ouro-LoopLM-的結構對照">2.1 與 Huginn、Ouro / LoopLM 的結構對照</a></li><li><a href="#2-2-跨輪訊息與「初始全關」Rank-64-閘門">2.2 跨輪訊息與「初始全關」Rank-64 閘門</a></li><li><a href="#2-3-迴圈的能力邊界：增推理、不增知識容量">2.3 迴圈的能力邊界：增推理、不增知識容量</a></li></ol></li><li><a href="#四、單層前向資料流與-1M-上下文注意力設計">四、單層前向資料流與 1M 上下文注意力設計</a><ol><li><a href="#4-1-單層前向計算（依權重形狀與-NeMo-文件重建）">4.1 單層前向計算（依權重形狀與 NeMo 文件重建）</a></li></ol></li></ol></nav></details></aside>
@@ -299,9 +299,9 @@
 </div>
 </article>
 <nav class="after" aria-label="其他文章"><h2>接著讀</h2><ol class="rows">
-<li class="row " data-t="papers" data-q="ucla 開源 openvlharness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 mllm 跨越「純內部思考」瓶頸 agent openvlharness ucla 多模態 mllm 視覺推理 具身智能 論文解讀 論文與模型"><div class="words"><h3><a href="https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"><span class="t-main">UCLA 開源 OpenVLHarness 深度解析</span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-22">2026.10.22</time><span>12 分鐘</span></p></div><span class="shot"><img src="img/thumb-g-green.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
-<li class="row " data-t="papers" data-q="美團 longcat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（scaling embeddings outperforms scaling experts in language models） moe 美團 longcat n-gram embedding 稀疏架構 投機解碼 論文翻譯 論文與模型"><div class="words"><h3><a href="https://higumalu.com/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
-</ol></nav>
+<li class="row " data-art="g-green" data-t="papers" data-q="ucla 開源 openvlharness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 mllm 跨越「純內部思考」瓶頸 agent openvlharness ucla 多模態 mllm 視覺推理 具身智能 論文解讀 論文與模型"><div class="words"><h3><a href="https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"><span class="t-main">UCLA 開源 OpenVLHarness 深度解析</span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-22">2026.10.22</time><span>12 分鐘</span></p></div><span class="shot"><img src="img/thumb-g-green.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="welcome" data-t="papers" data-q="美團 longcat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（scaling embeddings outperforms scaling experts in language models） moe 美團 longcat n-gram embedding 稀疏架構 投機解碼 論文翻譯 論文與模型"><div class="words"><h3><a href="https://higumalu.com/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+</ol><script>Covers.below()</script></nav>
 </main>
 <footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
 <img class="avatar" src="../assets/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
