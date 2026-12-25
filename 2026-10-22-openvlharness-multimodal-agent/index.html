@@ -36,7 +36,7 @@
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=637f83ca">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=18f3bd57">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0a30d5dc">
 <script src="/higumalu-note/js/covers.js?v=7b26d501" data-root="/higumalu-note/" data-keep></script>
 <link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=68ec89d7">
@@ -102,7 +102,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <hr>
 <h2 id="一、核心架構：OpenVLHarness-的三大支柱">一、核心架構：OpenVLHarness 的三大支柱</h2><p>OpenVLHarness 的核心理念，是將多模態大模型從一個「被動的看圖說話者」，轉變為一個<strong>能夠在視覺空間中思考、量測、求證與編程的「視覺偵探」</strong>。</p>
 <p>架構主要由三大核心層次構成：</p>
-<h3 id="1-能力層（Capability-Layer）與-9-大異質感知工具">1. 能力層（Capability Layer）與 9 大異質感知工具</h3><p>OpenVLHarness 整合了當前開源界與業界頂尖的感知模組，並透過任務級（Task-level）介面將其輸出轉換成 MLLM「讀得懂、用得上」的結構化證據（Rendered Evidence、標註疊加圖、精簡數值）：</p>
+<h3 id="1-能力層（Capability-Layer）與-9-大異質感知工具">1. 能力層<wbr>（Capability Layer）與 9 大異質感知工具</h3><p>OpenVLHarness 整合了當前開源界與業界頂尖的感知模組，並透過任務級（Task-level）介面將其輸出轉換成 MLLM「讀得懂、用得上」的結構化證據（Rendered Evidence、標註疊加圖、精簡數值）：</p>
 <div class="table-container">
 <table>
 <thead>
@@ -165,12 +165,12 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <p><strong>亮點設計：解耦輔助模型（Auxiliary Model）</strong><br>所有搜尋工具的文字摘要、以圖搜圖比對與網頁萃取，預設一律交由輕量級的 <strong>Qwen3-VL-8B-Instruct</strong> 獨立並行處理。這使得昂貴的主推理模型（如 GPT-6 Astra 或 32B/235B 大模型）不會被繁瑣的網頁爬蟲雜訊污染上下文，大幅節省 Token 並提升吞吐量。</p>
 </blockquote>
 <hr>
-<h3 id="2-持久化多模態記憶（Persistent-Multimodal-Memory）">2. 持久化多模態記憶（Persistent Multimodal Memory）</h3><p>過去的許多視覺工具系統最大的硬傷就是「<strong>無狀態（Stateless）</strong>」——工具調用完，模型看了一眼圖片輸出，下一步就把原始數值扔了；或是工具生成的圖片無法在後續幾輪繼續引用。</p>
+<h3 id="2-持久化多模態記憶（Persistent-Multimodal-Memory）">2. 持久化多模態記憶<wbr>（Persistent Multimodal Memory）</h3><p>過去的許多視覺工具系統最大的硬傷就是「<strong>無狀態（Stateless）</strong>」——工具調用完，模型看了一眼圖片輸出，下一步就把原始數值扔了；或是工具生成的圖片無法在後續幾輪繼續引用。</p>
 <p>OpenVLHarness 設計了嚴謹的<strong>跨步驟多模態記憶庫</strong>：</p>
 <ul>
 <li><strong>全域唯一控制代碼（Handles）</strong>：<ul>
-<li>輸入圖像：<code>input_image_0</code>, <code>input_image_1</code>…</li>
-<li>工具生成圖像：<code>tool_generated_image_0</code>, <code>tool_generated_image_1</code>…</li>
+<li>輸入圖像：<code>input_image_0</code>, <code>input_image_1</code>...</li>
+<li>工具生成圖像：<code>tool_generated_image_0</code>, <code>tool_generated_image_1</code>...</li>
 </ul>
 </li>
 <li><strong>原生數值矩陣保留</strong>：<ul>
@@ -184,7 +184,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </li>
 </ul>
 <hr>
-<h3 id="3-視覺空間代碼化推理（Coding-in-Visual-Space）">3. 視覺空間代碼化推理（Coding in Visual Space）</h3><p>這也是 OpenVLHarness 最具啟發性的設計。傳統視覺模型被問到「這兩張椅子誰更高？中間隔了幾公尺？」時，往往只能依賴神經網路的直覺估計。</p>
+<h3 id="3-視覺空間代碼化推理（Coding-in-Visual-Space）">3. 視覺空間代碼化推理<wbr>（Coding in Visual Space）</h3><p>這也是 OpenVLHarness 最具啟發性的設計。傳統視覺模型被問到「這兩張椅子誰更高？中間隔了幾公尺？」時，往往只能依賴神經網路的直覺估計。</p>
 <p>但在 OpenVLHarness 裡，模型可以選擇<strong>調用 Python Coding Agent</strong>：</p>
 <ol>
 <li>先調用 <code>Visual Grounding</code> 取得兩張椅子的 Bounding Box 與 Mask。</li>
@@ -195,7 +195,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <p>這種「<strong>感知工具獲取度量原始資料 ➔ 代碼代理解析幾何數學 ➔ MLLM 作出審判</strong>」的閉環，徹底突破了神經網絡不擅長精確浮點數值計算的先天缺陷。</p>
 <hr>
 <h2 id="二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理">二、實證成果：免微調帶來全面提升，擊潰盲目擴展推理</h2><p>論文在涵蓋 <strong>物體計數與定位（Counting &amp; Grounding）</strong>、<strong>多模態搜尋（Multimodal Search）</strong>、<strong>通用 VQA 與防幻覺（General VQA &amp; Hallucination）</strong>、<strong>空間理解（Spatial Understanding）</strong> 等 22 個權威 Benchmark 上，對 7 種開源與閉源頂級骨幹模型進行了全面評測：</p>
-<h3 id="1-全模型基準評測提升（22-Benchmark-平均分）">1. 全模型基準評測提升（22 Benchmark 平均分）</h3><div class="table-container">
+<h3 id="1-全模型基準評測提升（22-Benchmark-平均分）">1. 全模型基準評測提升<wbr>（22 Benchmark 平均分）</h3><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -253,7 +253,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </div>
 <p>所有模型<strong>在不經過任何監督微調（SFT）或強化學習（RL）的情況下，全線提升約 10~12.6 個百分點</strong>！特別是 8B/32B 開源端側模型，裝載 Harness 之後甚至能直接超越許多原本未掛工具的閉源大模型。</p>
 <hr>
-<h3 id="2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）">2. 關鍵對比：工具增強 vs 盲目堆疊思考預算（Thinking Tokens）</h3><p>論文中一組極具震撼力的對比數據：<strong>GPT-6 Luna 在不同推理算力下的性價比測試</strong>：</p>
+<h3 id="2-關鍵對比：工具增強-vs-盲目堆疊思考預算（Thinking-Tokens）">2. 關鍵對比：工具增強 vs 盲目堆疊思考預算<wbr>（Thinking Tokens）</h3><p>論文中一組極具震撼力的對比數據：<strong>GPT-6 Luna 在不同推理算力下的性價比測試</strong>：</p>
 <ul>
 <li><strong>GPT-6 Luna (Max Effort)</strong>：耗費最大思考 Token 預算，得分依舊在 48 分上下。</li>
 <li><strong>Visual Sketchpad / Codex (Max Effort)</strong>：傳統視覺草稿/代碼基線，約 48~49 分。</li>

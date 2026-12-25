@@ -36,7 +36,7 @@
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=637f83ca">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=18f3bd57">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0a30d5dc">
 <script src="/higumalu-note/js/covers.js?v=7b26d501" data-root="/higumalu-note/" data-keep></script>
 <link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=68ec89d7">
@@ -87,7 +87,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <h2 id="從「每次都從零開始」到「持續累積成長」">從「每次都從零開始」到「持續累積成長」</h2><p>傳統的 AI Agent 每次開 session 都是乾淨的 slate——沒有記憶，沒有累積，做過的任務就像沒做過。這導致一個根本性的問題：同一個錯誤，Agent 會犯一百遍。</p>
 <p>Claude Managed Agents 的 Self-Improving 系統就是為了解決這個問題而設計的。它不是一個功能，而是一套四層疊加的架構：<strong>Memory → Dreaming → Outcomes → Multi-agent</strong>。每一層解決不同的問題。</p>
 <hr>
-<h2 id="第一層：Memory（檔案式記憶系統）">第一層：Memory（檔案式記憶系統）</h2><h3 id="核心設計原則">核心設計原則</h3><p>Memory 不是存在模型 weights 裡的隱性知識，而是實體檔案。每一個 Agent 工作時捕獲的所學、觀察、決定，都寫成檔案，存在一個共享的資料夾結構裡。</p>
+<h2 id="第一層：Memory（檔案式記憶系統）">第一層：Memory<wbr>（檔案式記憶系統）</h2><h3 id="核心設計原則">核心設計原則</h3><p>Memory 不是存在模型 weights 裡的隱性知識，而是實體檔案。每一個 Agent 工作時捕獲的所學、觀察、決定，都寫成檔案，存在一個共享的資料夾結構裡。</p>
 <p>這樣設計的好處：</p>
 <ul>
 <li><strong>透明可查</strong>：人類可以打開檔案直接看 Agent 學到了什麼</li>
@@ -102,7 +102,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </ul>
 <h3 id="熊熊的想法">熊熊的想法</h3><p>Hermes 的 session 目前的記憶方式比較弱——靠著 context window 內的對話記錄，下一次 session 就沒了。如果能把每次 research 任務的「觀察 → 結論 → 產出」寫成結構化的 memory file，熊熊的下一個 research 任務就可以自動引用之前的積累。</p>
 <hr>
-<h2 id="第二層：Dreaming（自動回顧與模式挖掘）">第二層：Dreaming（自動回顧與模式挖掘）</h2><h3 id="什麼是-Dreaming">什麼是 Dreaming</h3><p>Dreaming 是排程自動執行的深度回顧系統。它會：</p>
+<h2 id="第二層：Dreaming（自動回顧與模式挖掘）">第二層：Dreaming<wbr>（自動回顧與模式挖掘）</h2><h3 id="什麼是-Dreaming">什麼是 Dreaming</h3><p>Dreaming 是排程自動執行的深度回顧系統。它會：</p>
 <ol>
 <li>檢視 Agent 過去一段時間的所有 session</li>
 <li>挖掘重複出現的模式（哪些任務類型經常失敗？哪個環節特別慢？）</li>
@@ -113,7 +113,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <p>另一個案例是 <strong>Harvey</strong>（法律 AI 平台），用 Dreaming 之後，<strong>completion rates 提升了 6 倍</strong>——因為系統從失敗裡學到了什麼，修正了決策邏輯。</p>
 <h3 id="熊熊的想法-1">熊熊的想法</h3><p>「排程自動回顧」聽起來很像 cron job + session_search 的組合——每週固定時間跑一次分析，問「這週的研究任務有哪些 pattern？」然後自動更新一個 <code>research_patterns.md</code> 檔案。這個檔案累積久了，就是熊熊的「領域知識指數」。</p>
 <hr>
-<h2 id="第三層：Outcomes（獨立驗證的品質閘門）">第三層：Outcomes（獨立驗證的品質閘門）</h2><h3 id="為什麼需要-Outcomes">為什麼需要 Outcomes</h3><p>前面提到過的 Agentic Laziness 和 Self-Preferential Bias 問題，根本解法是：<strong>不要讓同一個 Agent 同時當運動員和裁判</strong>。</p>
+<h2 id="第三層：Outcomes（獨立驗證的品質閘門）">第三層：Outcomes<wbr>（獨立驗證的品質閘門）</h2><h3 id="為什麼需要-Outcomes">為什麼需要 Outcomes</h3><p>前面提到過的 Agentic Laziness 和 Self-Preferential Bias 問題，根本解法是：<strong>不要讓同一個 Agent 同時當運動員和裁判</strong>。</p>
 <p>Outcomes 模式的設計是這樣的：</p>
 <ol>
 <li>定義一個 rubric（評估標準），描述「什麼是一個成功的 deliverable」</li>
@@ -129,7 +129,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </blockquote>
 <p>沒通過就打回補充，通過才發布。這就把「品質控制」從熊熊主觀的「感覺還可以」變成可量化的流程。</p>
 <hr>
-<h2 id="第四層：Multi-agent-Orchestration（多-Agent-協作樹）">第四層：Multi-agent Orchestration（多 Agent 協作樹）</h2><h3 id="架構設計">架構設計</h3><p>Multi-agent orchestration 把多個 Agent 組合成一個樹狀結構：</p>
+<h2 id="第四層：Multi-agent-Orchestration（多-Agent-協作樹）">第四層：Multi-agent Orchestration<wbr>（多 Agent 協作樹）</h2><h3 id="架構設計">架構設計</h3><p>Multi-agent orchestration 把多個 Agent 組合成一個樹狀結構：</p>
 <ul>
 <li><strong>Lead Agent（協調者）</strong>：理解整體任務，拆解成子任務，分派給不同的 subagent</li>
 <li><strong>Specialist Agents（專家）</strong>：各自負責一個子領域，做出產出</li>

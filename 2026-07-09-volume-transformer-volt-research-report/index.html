@@ -36,7 +36,7 @@
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=637f83ca">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=18f3bd57">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0a30d5dc">
 <script src="/higumalu-note/js/covers.js?v=7b26d501" data-root="/higumalu-note/" data-keep></script>
 <link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=68ec89d7">
@@ -67,7 +67,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 
 <div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
 <div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
-<h1><span class="t-main">Volume Transformer</span><span class="t-sep">：</span><span class="t-sub">把 Vanilla Transformer 直接用於 3D 場景理解的論文解析</span></h1>
+<h1><span class="t-main"><span class="run">Volume</span> <span class="run">Transformer</span></span><span class="t-sep">：</span><span class="t-sub">把 Vanilla Transformer 直接用於 3D 場景理解的論文解析</span></h1>
 <p class="meta"><a class="topic" href="/higumalu-note/?topic=papers#topics">論文與模型</a><time datetime="2026-07-09">2026.07.09</time><span>閱讀約 16 分鐘</span></p>
 </div>
 </div>
@@ -130,7 +130,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <p>設計哲學：Tokenizer 等價於 ViT 的 <code>PatchEmbed</code>（2D patchify + linear projection），只不過把 2D 的 16×16 推廣成 3D 的 5×5×5。這個類比是理解 Volt 整體框架的核心。</p>
 </blockquote>
 <hr>
-<h2 id="二、3D-Rotary-Positional-Embedding（3D-RoPE）">二、3D Rotary Positional Embedding（3D RoPE）</h2><h3 id="RoPE-的核心概念">RoPE 的核心概念</h3><p><strong>Rotary Position Embedding（RoPE）</strong> 最早出現在 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2104.09864">RoFormer (Su et al., 2021)</a>，其核心思想是：<strong>不直接將位置編碼加到 token 上，而是透過旋轉矩陣對 Query 和 Key 動態注入相對位置資訊</strong>。</p>
+<h2 id="二、3D-Rotary-Positional-Embedding（3D-RoPE）">二、3D Rotary Positional Embedding<wbr>（3D RoPE）</h2><h3 id="RoPE-的核心概念">RoPE 的核心概念</h3><p><strong>Rotary Position Embedding（RoPE）</strong> 最早出現在 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2104.09864">RoFormer (Su et al., 2021)</a>，其核心思想是：<strong>不直接將位置編碼加到 token 上，而是透過旋轉矩陣對 Query 和 Key 動態注入相對位置資訊</strong>。</p>
 <p>2D RoPE 的核心公式：</p>
 <ul>
 <li>將 dim 切成對，每對維度構成複數平面上的旋轉</li>

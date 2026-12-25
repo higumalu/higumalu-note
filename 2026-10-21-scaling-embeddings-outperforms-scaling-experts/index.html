@@ -35,7 +35,7 @@
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=637f83ca">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=18f3bd57">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0a30d5dc">
 <script src="/higumalu-note/js/covers.js?v=7b26d501" data-root="/higumalu-note/" data-keep></script>
 <link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=68ec89d7">
@@ -84,11 +84,11 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </blockquote>
 <span id="more"></span>
 <hr>
-<h2 id="摘要（Abstract）">摘要（Abstract）</h2><p>儘管專家混合（Mixture-of-Experts, MoE）架構已成為大型語言模型（LLM）稀疏擴展的標準範式，但它們正面臨日益嚴重的邊際效益遞減與系統級瓶頸。在本研究中，我們探索了<strong>嵌入層擴展（Embedding Scaling）</strong>作為擴展稀疏性的一條強大且正交的全新維度。</p>
+<h2 id="摘要（Abstract）">摘要<wbr>（Abstract）</h2><p>儘管專家混合（Mixture-of-Experts, MoE）架構已成為大型語言模型（LLM）稀疏擴展的標準範式，但它們正面臨日益嚴重的邊際效益遞減與系統級瓶頸。在本研究中，我們探索了<strong>嵌入層擴展（Embedding Scaling）</strong>作為擴展稀疏性的一條強大且正交的全新維度。</p>
 <p>透過全面的分析與實驗，我們指出了<strong>嵌入擴展相比專家擴展能夠取得更優 Pareto 前沿（Superior Pareto Frontier）的特定運作區間</strong>。我們系統性地刻畫了決定此效能的關鍵架構要素——涵蓋從<strong>參數預算分配（Parameter Budgeting）</strong>到與<strong>模型寬度及深度</strong>的交互作用。此外，透過結合針對性的系統優化與<strong>投機解碼（Speculative Decoding）</strong>，我們成功將這種參數稀疏性轉化為實質的推理加速。</p>
 <p>在這些見解的指導下，我們推出並開源了 <strong>LongCat-Flash-Lite</strong>——一個總參數達 68.5B、從頭訓練（trained from scratch）、每個 Token 激活僅約 3B 的模型。儘管將超過 30B 的參數分配給了嵌入層，LongCat-Flash-Lite 不僅全面超越了參數量相當的 MoE 基線，而且在可比規模的現有模型中展現出卓越的競爭力，尤其在 <strong>Agent 工具調用</strong>與 <strong>Coding 程式碼任務</strong>領域表現尤為突出。</p>
 <hr>
-<h2 id="1-引言（Introduction）">1. 引言（Introduction）</h2><p>專家混合（Mixture-of-Experts, MoE）架構已確立為擴展大型語言模型（LLM）的主導範式（Lepikhin et al., 2021），它使模型能夠在維持可控計算成本的同時擴展至龐大的參數量。透過動態地將 Token 路由至專家的子集，模型將參數容量與計算成本解耦，允許 LLM 擴展至數兆參數，同時維持適度的推理延遲。然而，隨著模型規模和稀疏度水平的提升，性能的邊際收益逐漸減弱，最終趨向效率飽和點（Abnar et al., 2025）。此外，專家的實際擴展受到系統級瓶頸的約束，特別是分散式訓練中日益升高的通訊開銷與記憶體頻寬壓力。這使得探索前饋網絡（FFN）之外擴展稀疏參數的替代性正交維度變得勢在必行。</p>
+<h2 id="1-引言（Introduction）">1. 引言<wbr>（Introduction）</h2><p>專家混合（Mixture-of-Experts, MoE）架構已確立為擴展大型語言模型（LLM）的主導範式（Lepikhin et al., 2021），它使模型能夠在維持可控計算成本的同時擴展至龐大的參數量。透過動態地將 Token 路由至專家的子集，模型將參數容量與計算成本解耦，允許 LLM 擴展至數兆參數，同時維持適度的推理延遲。然而，隨著模型規模和稀疏度水平的提升，性能的邊際收益逐漸減弱，最終趨向效率飽和點（Abnar et al., 2025）。此外，專家的實際擴展受到系統級瓶頸的約束，特別是分散式訓練中日益升高的通訊開銷與記憶體頻寬壓力。這使得探索前饋網絡（FFN）之外擴展稀疏參數的替代性正交維度變得勢在必行。</p>
 <p>與 MoE 相比，嵌入層提供了一個<strong>被忽視、本質具備稀疏性、且查表複雜度僅為 <script type="math/tex">\mathcal{O}(1)</script> 的維度</strong>。這允許海量的參數擴展而<strong>無需路由開銷</strong>——實際上在不引發計算爆炸的前提下實現了參數擴充。該維度的理論基礎由詞表擴展定律（Scaling laws with vocabulary; Tao et al., 2024）建立，該定律指出較大的模型需要成比例擴大的詞表以最大化計算效率。為了發掘這一潛力，學界與業界提出了多種策略：</p>
 <ol>
 <li><strong>結構擴展（Structural Expansion）</strong>：以逐層嵌入（Per-Layer Embedding, PLE; Google DeepMind, 2025; Sadhukhan et al., 2026; bcml-labs, 2025）為代表，它為每一層分配獨立的嵌入參數以擴展容量。</li>
@@ -110,7 +110,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <li><strong>開源 LongCat-Flash-Lite</strong>：基於上述發現，我們推出並開源了 LongCat-Flash-Lite——一個從頭訓練、總參數 68.5B、根據語境動態激活 2.9B~4.5B 參數的模型。評測表明，LongCat-Flash-Lite 不僅超越了參數量相當的 MoE 基線——證實了將超過 30B 參數分配給嵌入而非專家的卓越優勢——而且在同等規模現有模型中展現出高度競爭力，尤其在 Agent 工具調用與 Coding 任務上領先。</li>
 </ul>
 <hr>
-<h2 id="2-N-gram-嵌入層（N-gram-Embedding-Layer）">2. N-gram 嵌入層（N-gram Embedding Layer）</h2><p>為了擴展嵌入參數，我們採納了 Clark et al. (2022); Huang et al. (2025); Pagnoni et al. (2025) 提出的 N-gram Embedding，透過擴展無詞表（vocabulary-free）的 N-gram 嵌入表來增強嵌入模組的表徵能力。</p>
+<h2 id="2-N-gram-嵌入層（N-gram-Embedding-Layer）">2. N-gram 嵌入層<wbr>（N-gram Embedding Layer）</h2><p>為了擴展嵌入參數，我們採納了 Clark et al. (2022); Huang et al. (2025); Pagnoni et al. (2025) 提出的 N-gram Embedding，透過擴展無詞表（vocabulary-free）的 N-gram 嵌入表來增強嵌入模組的表徵能力。</p>
 <p>具體而言，對於序列中的第 <script type="math/tex">i</script> 個 Token <script type="math/tex">t_i</script>，增強後的嵌入 <script type="math/tex">e_i</script> 計算如下：</p>
 <script type="math/tex; mode=display">e_i = \frac{1}{N} \left( E_0(t_i) + \sum_{n=2}^N E_n(\mathcal{H}_n(t_{i-n+1}, \dots, t_i))  \right) \tag{1}</script><p>其中當 <script type="math/tex">j \le 0</script> 時 <script type="math/tex">t_j = 0</script>。<script type="math/tex">E_0 \in \mathbb{R}^{V_0 \times D}</script> 是隱維度為 <script type="math/tex">D</script> 的原始基礎嵌入表，<script type="math/tex">E_n \in \mathbb{R}^{V_n \times D}</script> 是擴展的嵌入表，<script type="math/tex">N</script> 表示最高 N-gram 階數，<script type="math/tex">\mathcal{H}_n</script> 表示雜湊映射函數。</p>
 <p>我們採用<strong>多項式滾動雜湊函數（Polynomial Rolling Hash Function）</strong>：</p>
@@ -119,13 +119,13 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <p>透過將子表的隱層大小設定為與子表數量成反比，該設計保證了 <strong>N-gram 嵌入的參數量相對於 <script type="math/tex">N</script> 和 <script type="math/tex">K</script> 保持恆定（Invariant）</strong>。</p>
 <p><a href="/higumalu-note/images/scaling_embeddings/NE-overview.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/NE-overview.svg" alt="N-gram 嵌入層架構" loading="lazy" decoding="async" width="694" height="434"></a><br><em>圖 1：N-gram 嵌入層架構（Huang et al., 2025）。每個 Token 的嵌入表徵由 N-gram 嵌入分支進行增強。</em></p>
 <hr>
-<h2 id="3-專家擴展與嵌入擴展之對比分析（Comparative-Analysis-of-Expert-and-Embedding-Scaling）">3. 專家擴展與嵌入擴展之對比分析（Comparative Analysis of Expert and Embedding Scaling）</h2><p>本節介紹我們關於擴展嵌入與擴展專家的實證比較研究結果。</p>
+<h2 id="3-專家擴展與嵌入擴展之對比分析（Comparative-Analysis-of-Expert-and-Embedding-Scaling）">3. 專家擴展與嵌入擴展之對比分析<wbr>（Comparative Analysis of Expert and Embedding Scaling）</h2><p>本節介紹我們關於擴展嵌入與擴展專家的實證比較研究結果。</p>
 <ul>
 <li><strong>實驗設置</strong>：我們將 N-gram 嵌入整合至 Longcat-Flash 架構（Meituan, 2025）中，並在不同激活參數預算（280M、790M 和 1.3B）下進行從頭預訓練的 Scaling 實驗。</li>
 <li>具體而言，對於 N-gram 嵌入擴展，我們首先訓練基礎稀疏度介於 35% 到 98% 之間的 MoE 模型，並從特定稀疏度水準開始逐步引入 N-gram 嵌入。至關重要的是，在每個稀疏度水準下，N-gram 嵌入模型都與一個<strong>參數量完全對等（Parameter-equivalent）的 MoE 基線</strong>配對——該基線純粹透過增加專家數量達到相同的總參數量。</li>
 <li>所有模型均在 300B Token 的語料庫上進行預訓練。我們透過監控在精心構建的中英文雙語驗證集上的訓練損失與驗證損失來評估性能。</li>
 </ul>
-<h3 id="3-1-引入-N-gram-嵌入的最佳時機（Optimal-Timing-for-N-gram-Embedding-Integration）">3.1 引入 N-gram 嵌入的最佳時機（Optimal Timing for N-gram Embedding Integration）</h3><p>一項關鍵發現是：<strong>N-gram 嵌入的擴展動態強烈依賴於基礎模型的稀疏度水準。</strong></p>
+<h3 id="3-1-引入-N-gram-嵌入的最佳時機（Optimal-Timing-for-N-gram-Embedding-Integration）">3.1 引入 N-gram 嵌入的最佳時機<wbr>（Optimal Timing for N-gram Embedding Integration）</h3><p>一項關鍵發現是：<strong>N-gram 嵌入的擴展動態強烈依賴於基礎模型的稀疏度水準。</strong></p>
 <p><a href="/higumalu-note/images/scaling_embeddings/scaling-200M_pol_n.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/scaling-200M_pol_n.svg" alt="MoE 與 N-gram Embedding Scaling 曲線對比" loading="lazy" decoding="async" width="1065" height="706"></a><br><em>圖 2：MoE 模型與 N-gram 嵌入（NE）模型的 Scaling 曲線。橫軸為總參數與激活參數（280M）的比率（作為稀疏度的代理指標）。右側子圖轉換為對數刻度。對於兩條 NE 曲線，虛線連接對應未加入 NE 的基礎 MoE 模型。</em></p>
 <p>圖 2 展示了三條不同的 Scaling 軌跡：</p>
 <ol>
@@ -140,7 +140,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </blockquote>
 <p>這表明嵌入擴展是與專家擴展正交的一條極富前景的擴展維度。</p>
 <hr>
-<h3 id="3-2-整合策略（Integration-Strategy）">3.2 整合策略（Integration Strategy）</h3><h4 id="3-2-1-N-gram-嵌入的參數預算分配（Parameter-Budgeting-for-N-gram-Embeddings）">3.2.1 N-gram 嵌入的參數預算分配（Parameter Budgeting for N-gram Embeddings）</h4><p>進一步觀察圖 2 可以發現藍色曲線與紅色曲線之間存在一個明確的交點：<strong>隨著參數比率持續上升，N-gram 嵌入的性能優勢逐漸收斂，最終被 MoE 基線反超。</strong></p>
+<h3 id="3-2-整合策略（Integration-Strategy）">3.2 整合策略<wbr>（Integration Strategy）</h3><h4 id="3-2-1-N-gram-嵌入的參數預算分配（Parameter-Budgeting-for-N-gram-Embeddings）">3.2.1 N-gram 嵌入的參數預算分配（Parameter Budgeting for N-gram Embeddings）</h4><p>進一步觀察圖 2 可以發現藍色曲線與紅色曲線之間存在一個明確的交點：<strong>隨著參數比率持續上升，N-gram 嵌入的性能優勢逐漸收斂，最終被 MoE 基線反超。</strong></p>
 <p>這表明當模型將過高比例的參數預算分配給 N-gram 嵌入時，其性能會劣於同等參數量之 MoE 基線。這與同期工作 Engram（Cheng et al., 2026）的結論不謀而合——損失作為 N-gram 嵌入比例的函數呈現 U 型 Scaling 曲線。在圖 2 中，交叉點略高於 20 的參數比；此時 N-gram 嵌入參數約佔總參數量的 50%（因為基礎 MoE 模型的比例為 12）。由此我們得出第二項原則：</p>
 <blockquote>
 <p><strong>核心總結 2</strong>：分配給 N-gram Embedding 的參數預算不應超過總參數量的 50%。</p>
@@ -175,7 +175,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </ol>
 <p>在我們的實驗中，應用<strong>嵌入放大（Embedding Amplification）</strong>技術使得訓練損失和兩個驗證損失一致性地降低了 <strong>0.02</strong>。</p>
 <hr>
-<h3 id="3-3-跨模型寬度與深度的-Scaling-特性（Scaling-Properties-across-Model-Width-and-Depth）">3.3 跨模型寬度與深度的 Scaling 特性（Scaling Properties across Model Width and Depth）</h3><h4 id="3-3-1-模型寬度增加放大優勢（Enhanced-Advantage-in-Wider-Models）">3.3.1 模型寬度增加放大優勢（Enhanced Advantage in Wider Models）</h4><p>我們在固定模型深度（10 個 shortcut 層）的前提下，在 790M 和 1.3B 激活參數規模上只改變模型寬度（隱層維度與模組維度）進行 Scaling 實驗。</p>
+<h3 id="3-3-跨模型寬度與深度的-Scaling-特性（Scaling-Properties-across-Model-Width-and-Depth）">3.3 跨模型寬度與深度的 Scaling 特性<wbr>（Scaling Properties across Model Width and Depth）</h3><h4 id="3-3-1-模型寬度增加放大優勢（Enhanced-Advantage-in-Wider-Models）">3.3.1 模型寬度增加放大優勢（Enhanced Advantage in Wider Models）</h4><p>我們在固定模型深度（10 個 shortcut 層）的前提下，在 790M 和 1.3B 激活參數規模上只改變模型寬度（隱層維度與模組維度）進行 Scaling 實驗。</p>
 <p><a href="/higumalu-note/images/scaling_embeddings/scaling-500M_n.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/scaling-500M_n.svg" alt="790M 與 1.3B Scaling 曲線" loading="lazy" decoding="async" width="554" height="705"></a><br><a href="/higumalu-note/images/scaling_embeddings/scaling-1B_n.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/scaling-1B_n.svg" alt="1.3B Scaling 曲線" loading="lazy" decoding="async" width="568" height="705"></a><br><em>圖 6：(a) 790M 激活規模下的 Scaling 曲線；(b) 1.3B 激活規模下的 Scaling 曲線。</em></p>
 <p>分析揭示了兩個核心趨勢：</p>
 <ol>
@@ -199,10 +199,10 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </blockquote>
 <p>值得注意的是，當前大多數實用語言模型的 shortcut 層數通常在 40 層以下（相當於 80 個常規層）。鑑於寬度的增加能持續放大 NE 優勢，且其在 40 層下仍有良好表現，在常見架構深度內擴展 N-gram 嵌入仍能斬獲巨大的性能收益。</p>
 <hr>
-<h2 id="4-高效推理（Efficient-Inference）">4. 高效推理（Efficient Inference）</h2><h3 id="4-1-削減-MoE-激活參數（Reduction-of-MoE-Activation-Parameters）">4.1 削減 MoE 激活參數（Reduction of MoE Activation Parameters）</h3><p>N-gram 嵌入機制有效將參數從 MoE 層重新分配到嵌入空間中。這種架構變換在保持模型總參數不變的同時，<strong>減少了 MoE 層內的激活參數量</strong>——這在大 Token 數的記憶體 I/O 密集型解碼場景中極具優勢。此外，嵌入表的增大不會拖累延遲，因為嵌入查表的計算成本僅隨輸入 Token 數量擴展，而與嵌入總參數量無關。</p>
+<h2 id="4-高效推理（Efficient-Inference）">4. 高效推理<wbr>（Efficient Inference）</h2><h3 id="4-1-削減-MoE-激活參數（Reduction-of-MoE-Activation-Parameters）">4.1 削減 MoE 激活參數<wbr>（Reduction of MoE Activation Parameters）</h3><p>N-gram 嵌入機制有效將參數從 MoE 層重新分配到嵌入空間中。這種架構變換在保持模型總參數不變的同時，<strong>減少了 MoE 層內的激活參數量</strong>——這在大 Token 數的記憶體 I/O 密集型解碼場景中極具優勢。此外，嵌入表的增大不會拖累延遲，因為嵌入查表的計算成本僅隨輸入 Token 數量擴展，而與嵌入總參數量無關。</p>
 <p><a href="/higumalu-note/images/scaling_embeddings/flash_comparison_n2.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/flash_comparison_n2.svg" alt="激活專家數與解碼吞吐量" loading="lazy" decoding="async" width="329" height="265"></a><br><a href="/higumalu-note/images/scaling_embeddings/throughput_n_final_f.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/throughput_n_final_f.svg" alt="解碼吞吐量" loading="lazy" decoding="async" width="351" height="270"></a><br><em>圖 8：(a) 不同 Batch Size 下 LongCat-Flash-Lite 與 Vanilla 基線激活專家數對比；(b) 8×H800-80G 上 LongCat-Flash-Lite 的解碼性能（ISL=4K, OSL=1K）。</em></p>
 <p>為了充分發揮激活參數減少帶來的效率優勢，關鍵在於透過大 Batch Size 最大化硬體利用率（如圖 8a）。這與<strong>投機解碼（Speculative Decoding）</strong>形成了天然的協同效應：多步投機解碼實質上擴大了「有效 Batch Size」，從而將參數稀疏性的理論優勢直接轉化為有形的推理加速。</p>
-<h3 id="4-2-優化嵌入查找（Optimized-Embedding-Lookup）">4.2 優化嵌入查找（Optimized Embedding Lookup）</h3><p>儘管將參數從專家重配至 N-gram 嵌入降低了 MoE 的 I/O，但相比標準嵌入層，它引入了額外的 I/O、計算與通訊開銷。</p>
+<h3 id="4-2-優化嵌入查找（Optimized-Embedding-Lookup）">4.2 優化嵌入查找<wbr>（Optimized Embedding Lookup）</h3><p>儘管將參數從專家重配至 N-gram 嵌入降低了 MoE 的 I/O，但相比標準嵌入層，它引入了額外的 I/O、計算與通訊開銷。</p>
 <p>為此，我們引入了 <strong>N-gram Cache</strong>——一種受 KV Cache 設計啟發的專用快取機制。我們實現了客製化的 CUDA 算子直接在設備端管理 N-gram ID，實現與複雜推理調度邏輯的低開銷同步。</p>
 <p>在投機解碼場景中，草稿模型（Draft Model）層數更少且延遲更低，此時 N-gram 嵌入的相對開銷會放大。為解決此問題，我們提出兩項互補優化：</p>
 <ol>
@@ -215,9 +215,9 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <li><strong>Early Rejection（提前拒絕）</strong>：N-gram 嵌入表徵可作為外部草稿模型生成 Token 的語義一致性檢查器（置信度估計器）。若草稿 Token 在 N-gram 空間的匹配機率極低，可在進入昂貴的目標模型驗證前「提前拒絕」，進一步降低驗證工作量。</li>
 </ul>
 <hr>
-<h2 id="5-與逐層嵌入（Per-Layer-Embedding）的整合探討">5. 與逐層嵌入（Per-Layer Embedding）的整合探討</h2><p>本節對比 N-gram Embedding 與 Google DeepMind 提出的逐層嵌入（PLE），並介紹兩者的整合嘗試。</p>
-<h3 id="5-1-逐層嵌入（PLE）">5.1 逐層嵌入（PLE）</h3><p>PLE 直接將 SwiGLU 模組中 Up-projection 矩陣的輸出替換為嵌入輸出。設 <script type="math/tex">x_i^{(l)}</script> 為第 <script type="math/tex">l</script> 層 FFN 模組的第 <script type="math/tex">i</script> 個輸入向量，加入 PLE 的 FFN 輸出為：</p>
-<script type="math/tex; mode=display">\text{FFN}^{(l)}(x_i) = W_d^{(l)} \left( \text{SiLU}(W_g^{(l)} x_i^{(l)}) \odot E_0^{(l)}(t_i)  \right) \tag{4}</script><h3 id="5-2-逐層-N-gram-嵌入（PLNE）">5.2 逐層 N-gram 嵌入（PLNE）</h3><p>我們提出 <strong>Per-Layer N-gram Embedding (PLNE)</strong>，將每層的基礎嵌入輸出替換為 N-gram 嵌入輸出：</p>
+<h2 id="5-與逐層嵌入（Per-Layer-Embedding）的整合探討">5. 與逐層嵌入<wbr>（Per-Layer Embedding）的整合探討</h2><p>本節對比 N-gram Embedding 與 Google DeepMind 提出的逐層嵌入（PLE），並介紹兩者的整合嘗試。</p>
+<h3 id="5-1-逐層嵌入（PLE）">5.1 逐層嵌入<wbr>（PLE）</h3><p>PLE 直接將 SwiGLU 模組中 Up-projection 矩陣的輸出替換為嵌入輸出。設 <script type="math/tex">x_i^{(l)}</script> 為第 <script type="math/tex">l</script> 層 FFN 模組的第 <script type="math/tex">i</script> 個輸入向量，加入 PLE 的 FFN 輸出為：</p>
+<script type="math/tex; mode=display">\text{FFN}^{(l)}(x_i) = W_d^{(l)} \left( \text{SiLU}(W_g^{(l)} x_i^{(l)}) \odot E_0^{(l)}(t_i)  \right) \tag{4}</script><h3 id="5-2-逐層-N-gram-嵌入（PLNE）">5.2 逐層 N-gram 嵌入<wbr>（PLNE）</h3><p>我們提出 <strong>Per-Layer N-gram Embedding (PLNE)</strong>，將每層的基礎嵌入輸出替換為 N-gram 嵌入輸出：</p>
 <script type="math/tex; mode=display">\text{FFN}^{(l)}(x_i) = W_d^{(l)} \left( \text{SiLU}(W_g^{(l)} x_i^{(l)}) \odot e_i^{(l)}  \right) \tag{5}</script><p>其中 <script type="math/tex">e_i^{(l)}</script> 依據公式 (3) 計算，使用各層專屬的嵌入表與投影矩陣。</p>
 <h3 id="5-3-實證對比">5.3 實證對比</h3><p><a href="/higumalu-note/images/scaling_embeddings/loss-ple_n.svg" data-zoom><img src="/higumalu-note/images/scaling_embeddings/loss-ple_n.svg" alt="NE、PLE 與 PLNE 損失對比" loading="lazy" decoding="async" width="718" height="271"></a><br><em>圖 9：790M 激活參數設定下 N-gram 嵌入（NE）、PLE 與 PLNE 的損失對比。</em></p>
 <p>圖 9 顯示，PLE 的表現劣於 N-gram Embedding，而 PLNE 相對 NE 僅取得微幅改善。我們將前者歸因於 N-gram 嵌入相比標準嵌入具備更優越的學習效率。</p>
@@ -514,10 +514,10 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </div>
 <p>在 8× H800 GPU 叢集上，端到端投機解碼吞吐實現了 <strong>1.81 倍</strong>的純硬體加速。</p>
 <hr>
-<h2 id="7-結論（Conclusions）">7. 結論（Conclusions）</h2><p>在本技術報告中，我們挑戰了僅靠增加 MoE 專家來擴展模型容量的傳統思維。我們證明了：<strong>擴展 N-gram 嵌入在特定高稀疏度區間能實現更優的 Pareto 前沿</strong>。透過深入刻畫預算配比（<script type="math/tex">\le 50\%</script>）、避開整數倍詞表的雜湊規則、嵌入放大（<script type="math/tex">\sqrt{D}</script> 縮放與 Norm），以及與模型寬度和深度的幾何關係，我們成功駕馭了大規模嵌入擴展。</p>
+<h2 id="7-結論（Conclusions）">7. 結論<wbr>（Conclusions）</h2><p>在本技術報告中，我們挑戰了僅靠增加 MoE 專家來擴展模型容量的傳統思維。我們證明了：<strong>擴展 N-gram 嵌入在特定高稀疏度區間能實現更優的 Pareto 前沿</strong>。透過深入刻畫預算配比（<script type="math/tex">\le 50\%</script>）、避開整數倍詞表的雜湊規則、嵌入放大（<script type="math/tex">\sqrt{D}</script> 縮放與 Norm），以及與模型寬度和深度的幾何關係，我們成功駕馭了大規模嵌入擴展。</p>
 <p>美團開源的 <strong>LongCat-Flash-Lite</strong> 證明了這一範式在工業級落地中的巨大威力：將 31.4B 參數賦予嵌入層，以僅約 3B 的激活計算量，在 Agent 與 Coding 領域達到了極具競爭力的性能水準，為下一代高效大模型架構設計開闢了全新方向。</p>
 <hr>
-<h2 id="譯者技術洞察與深度點評（Technical-Insights）">譯者技術洞察與深度點評（Technical Insights）</h2><h3 id="1-為什麼是美團-LongCat？與-DeepSeek、Kimi-架構路線的趣味對比">1. 為什麼是美團 LongCat？與 DeepSeek、Kimi 架構路線的趣味對比</h3><p>2025~2026 年的開源大模型架構呈現出百花齊放的局面：</p>
+<h2 id="譯者技術洞察與深度點評（Technical-Insights）">譯者技術洞察與深度點評<wbr>（Technical Insights）</h2><h3 id="1-為什麼是美團-LongCat？與-DeepSeek、Kimi-架構路線的趣味對比">1. 為什麼是美團 LongCat？與 DeepSeek、Kimi 架構路線的趣味對比</h3><p>2025~2026 年的開源大模型架構呈現出百花齊放的局面：</p>
 <ul>
 <li><strong>DeepSeek-V3 / Kimi K3</strong> 走的是「極致細粒度專家路由 + 深度通信重疊」路線（如 DeepSeek DualPipe、MoonEP），在 FFN 層將專家數量堆疊到數百個，激活數十個；</li>
 <li><strong>美團 LongCat 團隊</strong> 則獨闢蹊徑：他們發現當 MoE 的專家數堆到一定程度後，邊際效益急劇遞減，同時顯存和通訊開銷暴增。因此，他們把超過 46% 的參數預算直接扔進了底層的 <strong>N-gram Embedding</strong>！</li>

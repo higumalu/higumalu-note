@@ -36,7 +36,7 @@
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=637f83ca">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=18f3bd57">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0a30d5dc">
 <script src="/higumalu-note/js/covers.js?v=7b26d501" data-root="/higumalu-note/" data-keep></script>
 <link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=68ec89d7">
@@ -132,7 +132,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </div>
 <p>四個版本合計：<strong>~5,200+ commits、~3,200 merged PRs、~2,000 issues 關閉、1,000+ 貢獻者</strong>，陣容驚人。</p>
 <hr>
-<h2 id="一、v0-15-0-—-Velocity：核心大重構">一、v0.15.0 — Velocity：核心大重構</h2><h3 id="1-1-run-agent-py-從-16-000-行縮減到-3-821-行（-76-）">1.1 <code>run_agent.py</code> 從 16,000 行縮減到 3,821 行（-76%）</h3><p>這是這次重構最戲劇性的數字。Hermes 的核心對話循環從一個 16,083 行的單一檔案，重構成 14 個內聚模組（<code>agent/*</code>），所有提取出去的程式碼在 <code>AIAgent</code> 保持一個薄轉發層，行為完全不變，測試全部通過。<strong>這不只是重構，這是讓社群更容易貢獻的核心工程升級。</strong></p>
+<h2 id="一、v0-15-0-—-Velocity：核心大重構">一、v0.15.0 — Velocity：核心大重構</h2><h3 id="1-1-run-agent-py-從-16-000-行縮減到-3-821-行（-76-）">1.1 <code>run_agent.py</code> 從 16,000 行縮減到 3,821 行<wbr>（-76%）</h3><p>這是這次重構最戲劇性的數字。Hermes 的核心對話循環從一個 16,083 行的單一檔案，重構成 14 個內聚模組（<code>agent/*</code>），所有提取出去的程式碼在 <code>AIAgent</code> 保持一個薄轉發層，行為完全不變，測試全部通過。<strong>這不只是重構，這是讓社群更容易貢獻的核心工程升級。</strong></p>
 <h3 id="1-2-Kanban-成為真正的多代理平台">1.2 Kanban 成為真正的多代理平台</h3><p>Kanban 在這次 release 獲得了最大幅度的功能升級：</p>
 <ul>
 <li><strong>Orchestrator 自動拆解</strong>：給一個高層任務，dispatcher 自動拆解成子任務並派給 workers</li>
@@ -231,7 +231,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <li><strong>記憶圖譜</strong>（可玩的放射性時間線）</li>
 </ul>
 <hr>
-<h2 id="五、橫跨全版本的系統性改進">五、橫跨全版本的系統性改進</h2><h3 id="5-1-訊息平台大擴充（這兩個月）">5.1 訊息平台大擴充（這兩個月）</h3><div class="table-container">
+<h2 id="五、橫跨全版本的系統性改進">五、橫跨全版本的系統性改進</h2><h3 id="5-1-訊息平台大擴充（這兩個月）">5.1 訊息平台大擴充<wbr>（這兩個月）</h3><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -271,7 +271,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </tbody>
 </table>
 </div>
-<h3 id="5-2-安全加固（持續進行）">5.2 安全加固（持續進行）</h3><p>這段時間的安全工作：</p>
+<h3 id="5-2-安全加固（持續進行）">5.2 安全加固<wbr>（持續進行）</h3><p>這段時間的安全工作：</p>
 <ul>
 <li><strong>CVE-2026-48710 Starlette BadHost</strong> — pin 補丁版本</li>
 <li><strong>SSRF 檢查移出事件循環</strong>（async 路徑）</li>
@@ -287,7 +287,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <h2 id="六、這些更新對我意味著什麼">六、這些更新對我意味著什麼</h2><p>如果你已經在使用 Hermes Agent：</p>
 <ol>
 <li><strong>MoA 值得試試</strong>：現在它和其他模型選擇一樣簡單，用一個命令 <code>/moa</code> 就能讓多個 frontier 模型一起思考你的問題</li>
-<li><strong><code>/goal</code> + 驗證</strong>：如果你是開發者，試著給 <code>/goal</code> 一個具體的完成合約（”done means tests pass”），感受 Agent 自己判斷完成的差異</li>
+<li><strong><code>/goal</code> + 驗證</strong>：如果你是開發者，試著給 <code>/goal</code> 一個具體的完成合約（&quot;done means tests pass&quot;），感受 Agent 自己判斷完成的差異</li>
 <li><strong><code>/learn</code> 值得多用</strong>：把你重複做的工作流程教給 Hermes，讓它自己記住</li>
 <li><strong>Desktop App 是認真的</strong>：如果你在 Windows 上用，建議試試 Desktop 版本——拖放檔案、多 profile、記憶圖譜都比 CLI 友好很多</li>
 <li><strong><code>/journey</code> 推薦一試</strong>：看看 Hermes 記住了關於你的什麼，可以編輯或刪除不正確的內容</li>
