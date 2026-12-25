@@ -221,7 +221,7 @@ Volt 提出三招對抗 shortcut learning：
 
 ### 多資料集聯合訓練
 
-最終 Volt 透過**多資料集聯合訓練（joint training）** 突破監督不足的瓶牀：同時在 ScanNet、SemanticKITTI、S3DIS 等資料集上訓練。實驗發現：隨著監督規模擴大，**Volt 相比 domain-specific 模型獲益更多**。規模越大，hand-crafted 架構 prior 的價值越低，data-driven 的 Volt 優勢越大。
+最終 Volt 透過**多資料集聯合訓練（joint training）** 突破監督不足的瓶頸：同時在 ScanNet、SemanticKITTI、S3DIS 等資料集上訓練。實驗發現：隨著監督規模擴大，**Volt 相比 domain-specific 模型獲益更多**。規模越大，hand-crafted 架構 prior 的價值越低，data-driven 的 Volt 優勢越大。
 
 ---
 
@@ -258,7 +258,7 @@ Transformer 生態經過 5 年發展，已累積大量優化：FlashAttention、
 
 ### 局限性
 
-- **記憶體瓶牀**：full attention 在超大型場景（>100K points）仍會面臨挑戰
+- **記憶體瓶頸**：full attention 在超大型場景（>100K points）仍會面臨挑戰
 - **座標系假設**：axial RoPE 依賴於正交座標軸，可能不適用於非規則座標系
 - **仍是 encoder-only**：目前只做了 semantic segmentation 的骨幹，未探索 decoder 端的 Transformer 設計
 
