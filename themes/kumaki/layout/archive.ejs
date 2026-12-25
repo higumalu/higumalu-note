@@ -1,0 +1,22 @@
+<%
+const all = kuma().views, year = page.year && String(page.year), month = page.month && String(page.month).padStart(2, '0');
+const vs = all.filter(v => (!year || v.year === year) && (!month || v.month === month));
+// everything: one block per year. One year: one block per month. One month: one block.
+const by = v => (year ? v.year + '/' + v.month : v.year), blocks = [...new Set(vs.map(by))];
+const label = b => (year ? +b.slice(5) + ' 月' : b + ' 年');
+const heading = month ? `${year} 年 ${+month} 月` : year ? `${year} 年` : '全部文章';
+const meta = (year ? `<a href="${url_for('/archives/')}">全部文章</a>` : '') + (month ? `<a href="${url_for('/archives/' + year + '/')}">${year} 年</a>` : '') + `<span>${vs.length} 篇</span>`;
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<%- partial('_partial/header', {heading: `<span class="t-main">${runs(heading)}</span>`, meta}) %>
+<div class="years">
+<% blocks.forEach(b => { const own = vs.filter(v => by(v) === b); -%>
+<section class="log student">
+<div class="log-head"><h2><% if (month) { %><%= label(b) %><% } else { %><a href="<%- url_for('/archives/' + b + '/') %>"><%= label(b) %></a><% } %></h2><p><%= own.length %> 篇</p></div>
+<div class="log-list"><ol><% own.forEach(v => { %><%- partial('_partial/line', {v}).trim() %><% }) %></ol></div>
+</section>
+<% }) -%>
+</div>
+</main>
+<%- partial('_partial/colophon') %>

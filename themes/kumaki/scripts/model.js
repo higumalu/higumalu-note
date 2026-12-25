@@ -1,0 +1,173 @@
+/* global hexo */
+'use strict';
+// Turns the posts plus source/_data/topics.yml into what the pages show:
+// clean titles, reading minutes, topics, series, list entries and their pictures.
+// Templates get it through the helper `kuma()`.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const {plain} = require('../lib/text');
+
+const FALLBACK = {id: 'misc', name: '其他', show: 'list', order: 9};
+const EMOJI = '(?:\\p{Extended_Pictographic}|\\p{Emoji_Modifier}|[\\u{1F1E6}-\\u{1F1FF}\\u200d\\ufe0f\\u20e3])';
+const LEADING_EMOJI = new RegExp('^(?:' + EMOJI + '\\s*)+', 'u');
+const PART = /^(.+?)（([一二三四五六七八九十]+|\d+)）\s*(?:：|——|—)\s*(.+)$/;
+const NUMERALS = '一二三四五六七八九十';
+
+const list = x => (x == null ? [] : Array.isArray(x) ? x : [x]).map(String);
+const hash = s => parseInt(crypto.createHash('md5').update(s).digest('hex').slice(0, 8), 16);
+function numeral(s) {
+  if (/^\d+$/.test(s)) return +s;
+  const [tens, ones] = s.includes('十') ? s.split('十') : ['', s];
+  return (s.includes('十') ? (tens ? NUMERALS.indexOf(tens) + 1 : 1) * 10 : 0) + (ones ? NUMERALS.indexOf(ones) + 1 : 0);
+}
+
+// "Main：subtitle", "Main —— subtitle" or "Main — subtitle"
+function split(title) {
+  const m = title.match(/^(.+?)(?:：| — |—— )(.+)$/);
+  return m ? [m[1], m[2]] : [title, ''];
+}
+
+function matches(rule, post) {
+  if (!rule) return false;
+  const names = c => c.toArray().map(x => x.name.toLowerCase());
+  const any = (want, have) => list(want).some(w => have.includes(w.toLowerCase()));
+  return any(rule.category, names(post.categories)) || any(rule.tag, names(post.tags)) ||
+    list(rule.folder).some(f => post.source.startsWith('_posts/' + f.replace(/^\/|\/$/g, '') + '/')) ||
+    list(rule.title).some(t => post.title.includes(t));
+}
+
+function build(ctx) {
+  const rules = (ctx.locals.get('data') || {}).topics || {};
+  const themeDir = ctx.theme_dir;
+  const thumbs = fs.readdirSync(path.join(themeDir, 'source/img'))
+    .map(f => (f.match(/^thumb-([\w-]+)\.webp$/) || [])[1]).filter(Boolean).sort();
+  const fallback = Object.assign({}, FALLBACK, rules.fallback);
+  const groups = (rules.groups || []).concat(fallback).map((g, i) => Object.assign({show: 'list', order: 10 + i, short: g.name}, g, {posts: []}));
+  const shells = (rules.titles || []).map(t => [new RegExp(t.from), t.to || '']);
+  const pins = rules.pictures || {};
+
+  /* ---- posts, newest first ---- */
+  const posts = ctx.locals.get('posts').toArray().filter(p => p.published !== false)
+    .sort((a, b) => b.date - a.date || (a.source < b.source ? -1 : 1));
+  const views = posts.map(post => {
+    const raw = String(post.title || '').replace(/\*\*/g, '').trim();
+    let title = raw;
+    for (const [from, to] of shells) title = title.replace(from, to);
+    title = title.replace(LEADING_EMOJI, '').trim() || '未命名';
+    const [main, sub] = split(title);
+    const group = groups.find(g => post.topic === g.id) || groups.find(g => matches(g.match, post)) || groups[groups.length - 1];
+    const chars = plain(post.content).length;
+    const view = {
+      post, path: post.path, title, main, sub, group,
+      full: title === raw ? title : raw.replace(/["“”]/g, '').replace(new RegExp(EMOJI + '\\s*', 'gu'), '').trim(),
+      slug: post.path.replace(/\/(?:index\.html)?$/, '').split('/').pop(),
+      chars, minutes: Math.max(1, Math.round(chars / 450)),
+      iso: post.date.format('YYYY-MM-DD'), day: post.date.format('YYYY.MM.DD'), year: post.date.format('YYYY'), month: post.date.format('MM'),
+      tags: post.tags.toArray().map(t => t.name),
+      labels: post.tags.toArray().map(t => 't:' + t.name).concat(post.categories.toArray().map(c => 'c:' + c._id))
+    };
+    group.posts.push(view);
+    return view;
+  });
+  const byPath = new Map(views.map(v => [v.path, v]));
+
+  /* ---- series ---- */
+  const series = [];
+  const join = (name, parts) => { const s = {name, parts}; series.push(s); parts.forEach(p => { p.view.series = s; }); };
+  const free = views.filter(v => v.group.show === 'list');
+  const cfg = rules.series || {};
+  for (const s of cfg.list || []) {
+    const vs = free.filter(v => !v.series && matches(s.match, v.post)).reverse();
+    if (vs.length > 1) join(s.name, vs.map((view, i) => ({view, n: NUMERALS[i] || i + 1, title: view.title})));
+  }
+  if (cfg.auto !== false) {
+    const found = new Map();
+    for (const view of free) {
+      const m = !view.series && view.title.match(PART);
+      if (m) found.set(m[1], (found.get(m[1]) || []).concat({view, n: m[2], title: m[3]}));
+    }
+    found.forEach((parts, name) => { if (parts.length > 1) join(name, parts.sort((a, b) => numeral(a.n) - numeral(b.n))); });
+  }
+
+  // A list as the reader sees it: single posts, and a series folded into one entry at the date of its newest part.
+  function entries(vs) {
+    const out = [], seen = new Map();
+    for (const v of vs) {
+      const s = v.series;
+      if (s && seen.has(s)) continue;
+      const parts = s ? s.parts.filter(p => vs.includes(p.view)) : [];
+      if (parts.length > 1) { const e = {series: s, parts, views: parts.map(p => p.view), group: v.group}; seen.set(s, e); out.push(e); }
+      else out.push({view: v, views: [v], group: v.group});
+    }
+    return out;
+  }
+
+  /* ---- one 16:9 picture per entry ---- */
+  const main = entries(views.filter(v => v.group.show === 'list'));
+  function own(v) { // cover: in the post itself, either a file or the number of a prepared picture
+    const c = list(v.post.cover)[0];
+    if (!c || c === 'true' || c === 'false') return null;
+    const old = c.match(/nena(?:cover(\d\d)|(welcom)cover)\.jpg$/); // pictures of the old theme: some are drawn sideways, use the prepared version
+    const id = old ? (old[1] || 'welcome') : c.replace(/^thumb-|\.webp$/g, '');
+    if (thumbs.includes(id)) return {id, src: '/img/thumb-' + id + '.webp'};
+    return old ? null : {src: c};
+  }
+  const pinned = e => { const id = e.views.map(v => pins[v.slug]).find(Boolean); return thumbs.includes(String(id)) ? {id: String(id), src: '/img/thumb-' + id + '.webp'} : null; };
+  const chosen = main.map(e => e.views.map(own).find(Boolean) || pinned(e));
+  const latest = new Map(); // tag, category or topic -> picture of its newest entry so far
+  for (let i = main.length - 1; i >= 0; i--) { // oldest first, so a new post never changes the older ones
+    const e = main[i], key = e.series ? e.series.name : e.view.path;
+    const labels = [...new Set(e.views.flatMap(v => v.labels))].concat('g:' + e.group.id);
+    if (!chosen[i] && thumbs.length) {
+      const near = [chosen[i + 1], chosen[i - 1]].map(c => c && c.id);
+      const cost = id => (near.includes(id) ? 1000 : 0) + (latest.get('g:' + e.group.id) === id ? 500 : 0) +
+        labels.filter(l => latest.get(l) === id).length * 20 +
+        chosen.slice(i + 1, i + 8).reduce((sum, c, k) => sum + (c && c.id === id ? 7 - k : 0), 0);
+      const id = thumbs.slice().sort((a, b) => cost(a) - cost(b) || hash(key + a) - hash(key + b))[0];
+      chosen[i] = {id, src: '/img/thumb-' + id + '.webp'};
+    }
+    labels.forEach(l => { if (chosen[i]) latest.set(l, chosen[i].id); });
+    e.views.forEach(v => { v.picture = chosen[i]; });
+  }
+  for (const v of views) { // logs and notes show no picture in lists; this one is for link previews
+    if (!v.picture && thumbs.length) v.picture = own(v) || {src: '/img/thumb-' + thumbs[hash(v.path) % thumbs.length] + '.webp'};
+  }
+
+  /* ---- first screen ---- */
+  const may = g => (g.lead == null ? g.show === 'list' : g.lead);
+  const lead = views.find(v => may(v.group)) || views[0];
+  const shown = groups.filter(g => g.posts.length).sort((a, b) => a.order - b.order);
+
+  // What to read next: neighbours in the same kind of list, and the whole series when the post is part of one.
+  function around(v) {
+    if (v.group.show === 'log' || v.group.show === 'notes') {
+      const i = v.group.posts.indexOf(v);
+      return {lines: [v.group.posts[i - 1], v.group.posts[i + 1]].filter(Boolean), newer: v.group.posts[i - 1], older: v.group.posts[i + 1]};
+    }
+    const i = main.findIndex(e => e.views.includes(v));
+    const near = i < 0 ? main.slice(0, 2) : [main[i - 1], main[i + 1]].filter(Boolean);
+    if (i >= 0 && near.length < 2) near.push(...(i ? main.slice(Math.max(0, i - 2), i - 1) : main.slice(i + 2, i + 3)));
+    if (v.series) return {entries: [main[i]].concat(near.slice(0, 1)), newer: main[i - 1], older: main[i + 1]};
+    return {entries: near, newer: main[i - 1], older: i < 0 ? null : main[i + 1]};
+  }
+
+  return {views, groups: shown, main, lead, entries, around, thumbs, find: p => byPath.get(p.path || p), chosen};
+}
+
+let model = null;
+hexo.extend.filter.register('before_generate', () => { model = null; }, 1);
+hexo.extend.helper.register('kuma', () => model || (model = build(hexo)));
+
+// Small text fixes from topics.yml, applied before Markdown so pages, search and RSS agree. Post files stay as they are.
+let fixes = null;
+hexo.extend.filter.register('before_post_render', data => {
+  if (!fixes) {
+    const file = path.join(hexo.source_dir, '_data/topics.yml');
+    const rules = fs.existsSync(file) ? hexo.render.renderSync({path: file}) || {} : {};
+    fixes = (rules.text || []).map(t => [new RegExp(t.from, 'g'), t.to]);
+  }
+  for (const [from, to] of fixes) if (data.content) data.content = data.content.replace(from, to);
+  return data;
+}, 1);

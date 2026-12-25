@@ -1,0 +1,2 @@
+<% const c = theme.default_cover, media = is_home() ? '(max-width:999px) and (max-aspect-ratio:4/5)' : '(max-width:640px) and (max-aspect-ratio:5/4)'; -%>
+<div class="pic" id="pic"><noscript><picture><source media="<%- media %>" srcset="<%- url_for('/img/hero-' + c.id + '-m.webp') %>"><img src="<%- url_for('/img/hero-' + c.id + '-d.webp') %>" alt="<%- esc(c.alt) %>"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>

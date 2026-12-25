@@ -1,0 +1,62 @@
+<%
+const k = kuma(), lead = k.lead, q = theme.default_cover.quote;
+const lists = k.groups.filter(g => g.show === 'list'), logs = k.groups.filter(g => g.show === 'log' || g.show === 'notes');
+const rest = k.main.filter(e => e.series || e.view !== lead);
+const big = rest.findIndex((e, i) => e.series || i >= theme.home.big); // the first few long reads, up to the first series
+const count = g => g.posts.length;
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<section class="hero" aria-labelledby="hero-t">
+<%- partial('_partial/pic') %>
+<div class="wedge"><%- partial('_partial/film').trim() %>
+<div class="text"><span class="slope" aria-hidden="true"></span>
+<p class="kicker">最新文章</p>
+<h2 id="hero-t"><a href="<%- url_for(lead.path) %>"><%- partial('_partial/headline', {v: lead}).trim() %></a></h2>
+<div class="act">
+<p class="meta"><span class="topic"><%- esc(lead.group.name) %></span><span class="nb"><%- partial('_partial/time', {v: lead}).trim() %><span>閱讀約 <%= lead.minutes %> 分鐘</span></span></p>
+<p class="go"><a href="<%- url_for(lead.path) %>" aria-label="閱讀全文：<%- esc(lead.main) %>">閱讀全文</a></p>
+</div>
+</div>
+<div class="foot">
+<figure class="quote" lang="en"><blockquote><p><%- esc(q.text) %></p></blockquote><figcaption><span class="by"><%- esc(q.author) %></span>, <cite><%- esc(q.work) %></cite></figcaption></figure>
+<script>Quote.fill(document.querySelector('.quote'))</script>
+<a class="more" href="#posts">更多文章 <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v13M1 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></a>
+</div>
+</div>
+<p class="picbar"><%- partial('_partial/credit').trim() %><button type="button" id="swap" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h12M9.5 1.5 13 5 9.5 8.5M15 11H3M6.5 7.5 3 11l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>換一張圖</button></p>
+</section>
+
+<section class="posts" id="posts" aria-labelledby="posts-h">
+<div class="fold">
+<h2 id="posts-h">其他文章</h2>
+<p><% theme.home.tagline.forEach(t => { %><span class="run"><%- esc(t) %></span><% }) %></p>
+</div>
+<div class="tools">
+<div class="topics" id="topics" role="group" aria-label="依主題篩選">
+<button type="button" data-f="" aria-pressed="true">全部</button>
+<% lists.forEach(g => { %><button type="button" data-f="<%= g.id %>" aria-pressed="false"><%- esc(g.short) %> <span class="n"><%= count(g) %></span></button>
+<% }) -%>
+<% logs.forEach(g => { %><a href="#<%= g.id %>"><%- esc(g.short) %> <span class="n"><%= count(g) %></span></a>
+<% }) -%>
+</div>
+<form class="search" role="search" id="search" action="<%- url_for('/search/') %>"><label for="q">搜尋文章</label><input id="q" name="q" type="search" placeholder="搜尋標題或標籤" autocomplete="off"></form>
+</div>
+<p class="status" role="status" hidden></p>
+<ol class="rows">
+<% if (lead.series) { %><li hidden class="is-lead" data-t="-" data-q=""></li>
+<% } else { %><%- partial('_partial/entry', {e: {view: lead, views: [lead], group: lead.group}, extra: 'big is-lead', hidden: true}) %><% } -%>
+<% rest.forEach((e, i) => { %><%- partial('_partial/entry', {e, extra: i < (big < 0 ? rest.length : big) ? 'big' : ''}) %><% }) -%>
+</ol>
+</section>
+<% logs.forEach(g => { const cut = g.show === 'log' ? theme.home.log_lines : Infinity, tail = g.posts.slice(cut); %>
+<section class="log<%= g.show === 'notes' ? ' student' : '' %>" id="<%= g.id %>" aria-labelledby="<%= g.id %>-h">
+<div class="log-head"><h2 id="<%= g.id %>-h"><%- esc(g.name) %></h2><% if (g.note) { %><p><%- esc(g.note.replace('{n}', count(g))) %></p><% } %></div>
+<div class="log-list"><ol<%- g.show === 'notes' ? ' class="two"' : '' %>><% g.posts.slice(0, cut).forEach(v => { %><%- partial('_partial/line', {v}).trim() %><% }) %></ol>
+<% if (g.show === 'log') { %><details<%- tail.length ? '' : ' hidden' %>><summary>看其他 <%= tail.length %> 則</summary><ol><% tail.forEach(v => { %><%- partial('_partial/line', {v}).trim() %><% }) %></ol></details><% } %></div>
+</section>
+<% }) -%>
+</main>
+<%- partial('_partial/colophon') %>
+<script src="<%- asset('js/home.js') %>"></script>
+<script src="<%- asset('js/kumaki.js') %>"></script>

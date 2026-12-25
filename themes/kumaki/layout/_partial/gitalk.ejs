@@ -1,0 +1,5 @@
+<% const t = theme.gitalk; if (t.enable && page.comments !== false) { const o = {clientID: t.clientID, clientSecret: t.clientSecret, repo: t.repo, owner: t.owner, admin: [].concat(t.admin), distractionFreeMode: t.distractionFreeMode}; -%>
+<section class="comments" id="comments" data-auto="<%= t.autoExpand %>" data-gitalk="<%- esc(JSON.stringify(o)) %>"><button type="button">查看留言</button></section>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
+<script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js" defer></script>
+<% } -%>

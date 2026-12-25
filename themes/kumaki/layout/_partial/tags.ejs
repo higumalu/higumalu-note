@@ -1,0 +1,12 @@
+<%
+const tags = site.tags.toArray().filter(t => t.length).sort((a, b) => b.length - a.length || a.name.localeCompare(b.name, 'zh-Hant-TW'));
+const bands = [['五篇以上', t => t.length >= 5], ['兩到四篇', t => t.length > 1 && t.length < 5], ['一篇', t => t.length === 1]];
+-%>
+<div class="years">
+<% bands.forEach(([name, fits], i) => { const own = tags.filter(fits); if (own.length) { -%>
+<section class="log student band-<%= i %>">
+<div class="log-head"><h2><%= name %></h2></div>
+<ul class="cloud"><% own.forEach(t => { %><li><a href="<%- url_for(t.path) %>"><%- esc(t.name) %><% if (t.length > 1) { %> <span class="n"><%= t.length %></span><% } %></a></li><% }) %></ul>
+</section>
+<% } }) -%>
+</div>

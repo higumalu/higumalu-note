@@ -1,0 +1,62 @@
+# kumaki 佈景（斜切）。主題、系列和列表圖片的規則在 source/_data/topics.yml。
+# 要換回舊佈景：把網站 _config.yml 的 theme: kumaki 改回 theme: diaspora。
+
+description: HigumaLu 的工程筆記：AI 論文、Agent 實作與 3D 醫學影像。
+favicon: /img/favicon.png
+logo: /img/logo.png
+rss: atom.xml
+
+# 首頁
+home:
+  tagline: [HigumaLu 的工程筆記。, 讀 AI 論文、做 Agent，也寫 3D 醫學影像。]
+  big: 3          # 首屏那篇之後，前幾篇用大圖
+  log_lines: 5    # 開發日誌先露出幾則，其餘收起來
+
+# 沒有 JavaScript 時的首屏圖（要和 covers.js 的第一筆一致）
+default_cover:
+  id: g-winter
+  credit: 插圖：AI 繪製
+  theme_color: '#263256'
+  alt: 插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊
+  # 沒有 JavaScript 時的第一句短句
+  quote: {text: There is more day to dawn. The sun is but a morning star., author: Henry David Thoreau, work: Walden}
+
+# 頁尾
+about:
+  avatar: /img/avatar.png
+  avatar_alt: HigumaLu 的頭像：戴著棕熊帽的角色
+  title: 關於 HigumaLu
+  text: 我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。
+  links:
+    合作接案: https://work.higumalu.com
+    名片: https://higumalu.com
+    關於這個 Blog: /2026/05/29/about/
+  credit: Nina(Nena)
+  credit_also: 短髮的熊耳少女和大熊是 AI 繪製
+  github: https://github.com/higumalu
+  email: hello@higumalu.com
+
+# source/ 底下的獨立頁面，標題顯示成中文（左邊是該頁的 title:）
+page_titles:
+  about: 關於
+  tags: 標籤
+  categories: 分類
+  search: 搜尋
+
+# 暗色模式：還沒放進來。先跑 tools/sync-from-mockup.sh <設計稿> --dark <暗色資料夾>，再改成 true。
+# 它的 css 和 js 會寫進 layout/_partial/dark-head.ejs（排在 covers.js 後面），按鈕寫進 dark-button.ejs（接在主選單後面）。
+dark: false
+
+# 舊佈景的圖檔、css、js 網址照樣能開（直接取自 themes/diaspora/source，不另存一份）
+legacy_assets: diaspora
+
+# 留言（Gitalk），和舊佈景的設定相同：目前沒有啟用
+gitalk:
+  enable: false
+  autoExpand: true
+  clientID: ''
+  clientSecret: ''
+  repo: ''
+  owner: ''
+  admin: ['']
+  distractionFreeMode: false

@@ -1,0 +1,11 @@
+<%
+/* One entry of an article list: a post, or a series with its parts. */
+const words = e.views.map(v => v.title + ' ' + v.tags.join(' ') + ' ' + v.group.name).join(' ').toLowerCase();
+const first = e.views[0], cls = typeof extra === 'string' ? extra : '';
+const here = typeof current === 'object' ? current : null;
+-%>
+<% if (e.series) { const days = e.views.map(v => v.iso).sort(), a = e.views.find(v => v.iso === days[0]), b = e.views.find(v => v.iso === days[days.length - 1]); -%>
+<li class="row series <%= cls %>" data-t="<%= e.group.id %>" data-q="<%- esc(words) %>"><div class="words"><h3><%- esc(e.series.name) %></h3><ol><% e.parts.forEach(p => { %><li><a href="<%- url_for(p.view.path) %>"<%- p.view === here ? ' aria-current="page"' : '' %>><span class="vol">（<%= p.n %>）</span><span><%- esc(p.title) %> <span class="min"><%= p.view.minutes %> 分鐘</span></span></a></li><% }) %></ol><p class="meta"><span class="topic"><%- esc(e.group.name) %></span><span><%- partial('_partial/time', {v: a}).trim() %><% if (a.iso !== b.iso) { %> 到 <time datetime="<%= b.iso %>"><%= a.year === b.year ? b.day.slice(5) : b.day %></time><% } %></span></p></div><%- partial('_partial/shot', {src: first.picture.src}).trim() %></li>
+<% } else { -%>
+<li<%- typeof hidden === 'boolean' && hidden ? ' hidden' : '' %> class="row <%= cls %>" data-t="<%= e.group.id %>" data-q="<%- esc(words) %>"><div class="words"><h3><a href="<%- url_for(first.path) %>"><span class="t-main"><%- esc(first.main) %></span><% if (first.sub) { %><span class="t-sep">：</span><span class="t-sub"><%- esc(first.sub) %></span><% } %></a></h3><p class="meta"><span class="topic"><%- esc(e.group.name) %></span><%- partial('_partial/time', {v: first}).trim() %><span><%= first.minutes %> 分鐘</span></p></div><%- partial('_partial/shot', {src: first.picture.src}).trim() %></li>
+<% } -%>

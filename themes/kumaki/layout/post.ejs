@@ -1,0 +1,34 @@
+<%
+const k = kuma(), v = k.find(page), g = v.group, body = article(page, v.title), next = k.around(v);
+const topic = g.show === 'list' ? url_for('/') + '?topic=' + g.id + '#topics' : g.show === 'none' ? '' : url_for('/') + '#' + g.id;
+const meta = (topic ? `<a class="topic" href="${topic}">${esc(g.name)}</a>` : `<span class="topic">${esc(g.name)}</span>`) +
+  partial('_partial/time', {v}).trim() + `<span>閱讀約 ${v.minutes} 分鐘</span>`;
+const toc = body.heads.length > 1;
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<article>
+<%- partial('_partial/header', {heading: partial('_partial/headline', {v}).trim(), meta}) %>
+<div class="page<%= toc ? '' : ' no-toc' %>">
+<aside class="side"<%- toc ? '' : ' hidden' %>><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><%- toc ? contents(body.heads) : '' %></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+<div class="body">
+<% if (page.tags && page.tags.length) { %><ul class="tags" aria-label="標籤"><% page.tags.toArray().forEach(t => { %><li><a href="<%- url_for(t.path) %>"><%- esc(t.name) %></a></li><% }) %></ul>
+<% } -%>
+<div class="prose">
+<%- body.html %>
+</div>
+<%- partial('_partial/gitalk') %>
+</div>
+</div>
+</article>
+<nav class="after" aria-label="其他文章"><h2><%= next.lines ? '前後幾則' : '接著讀' %></h2>
+<% if (next.lines) { %><div class="log-list"><ol><% next.lines.forEach(n => { %><%- partial('_partial/line', {v: n, rel: n === next.newer ? 'next' : 'prev'}).trim() %><% }) %></ol>
+<p class="all"><a href="<%- topic %>">看全部<%- esc(g.name) %></a></p></div>
+<% } else { %><ol class="rows">
+<% next.entries.forEach(e => { %><%- partial('_partial/entry', {e, current: v}) %><% }) -%>
+</ol><% } %></nav>
+</main>
+<%- partial('_partial/colophon') %>
+<script src="<%- asset('js/post.js') %>"></script>
+<script src="<%- asset('js/kumaki.js') %>"></script>

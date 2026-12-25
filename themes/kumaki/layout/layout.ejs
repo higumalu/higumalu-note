@@ -1,0 +1,9 @@
+<% const base = page.base || ''; if ((page.current || 1) > 1) { /* the lists are on one page now, so /page/2/ and so on lead back to it */ -%>
+<%- partial('_partial/redirect', {to: url_for(base) + (is_home() ? '#posts' : ''), full: canonical(base)}) %>
+<% } else { -%>
+<%- partial('_partial/head') %>
+<body class="<%= is_home() ? 'home' : 'post' + (is_post() ? '' : ' plain') %>">
+<%- body.trim() %>
+</body>
+</html>
+<% } -%>

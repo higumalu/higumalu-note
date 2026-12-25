@@ -1,0 +1,15 @@
+<%
+const cats = site.categories.toArray().filter(c => c.length).sort((a, b) => b.length - a.length || a.name.localeCompare(b.name, 'zh-Hant-TW'));
+const under = id => cats.filter(c => (c.parent || '') === (id || '')), views = kuma().views;
+const latest = c => views.filter(v => c.posts.toArray().some(p => p.path === v.path)).slice(0, 3);
+-%>
+<div class="years">
+<% under('').forEach(c => { const kids = under(c._id); -%>
+<section class="log student">
+<div class="log-head"><h2><a href="<%- url_for(c.path) %>"><%- esc(c.name) %></a></h2><p><%= c.length %> 篇</p></div>
+<div class="log-list"><% if (kids.length) { %><ul class="cloud"><% kids.forEach(d => { %><li><a href="<%- url_for(d.path) %>"><%- esc(d.name) %> <span class="n"><%= d.length %></span></a></li><% }) %></ul><% } %>
+<ol><% latest(c).forEach(v => { %><%- partial('_partial/line', {v}).trim() %><% }) %></ol>
+<% if (c.length > 3) { %><p class="all"><a href="<%- url_for(c.path) %>">看全部 <%= c.length %> 篇</a></p><% } %></div>
+</section>
+<% }) -%>
+</div>

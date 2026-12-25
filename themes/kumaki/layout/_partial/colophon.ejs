@@ -1,0 +1,8 @@
+<% const a = theme.about; -%>
+<footer class="colophon" id="about"><%- partial('_partial/film').trim() %>
+<img class="avatar" src="<%- url_for(a.avatar) %>" alt="<%- esc(a.avatar_alt) %>" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2><%- esc(a.title) %></h2>
+<p><%- esc(a.text) %></p>
+<p class="colophon-links"><% Object.keys(a.links).forEach(n => { %><a href="<%- url_for(a.links[n]) %>"><%- esc(n) %></a><% }) %></p></div>
+<dl><div><dt>插畫</dt><dd><%- esc(a.credit) %><span class="also"><%- esc(a.credit_also) %></span></dd></div><div><dt>文章</dt><dd class="ways"><a href="<%- url_for('/archives/') %>">依年份</a> <a href="<%- url_for('/categories/') %>">分類</a> <a href="<%- url_for('/tags/') %>">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:<%= a.email %>"><%= a.email %></a></dd></div><div><dt>程式碼</dt><dd><a href="<%- a.github %>">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="<%- url_for(theme.rss) %>">RSS</a></dd></div></dl>
+</footer>

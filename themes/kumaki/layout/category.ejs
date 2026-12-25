@@ -1,0 +1,11 @@
+<%
+const cat = site.categories.toArray().find(c => c.path.replace(/index\.html$/, '') === page.base) || site.categories.findOne({name: page.category});
+const up = cat && cat.parent ? site.categories.findOne({_id: cat.parent}) : null;
+const meta = `<a href="${url_for('/categories/')}">分類</a>` + (up ? `<a href="${url_for(up.path)}">${esc(up.name)}</a>` : '') + `<span>${cat.length} 篇</span>`;
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<%- partial('_partial/header', {heading: `<span class="t-main">${runs(page.category)}</span>`, meta}) %>
+<%- partial('_partial/listing', {posts: cat.posts.toArray()}) %>
+</main>
+<%- partial('_partial/colophon') %>

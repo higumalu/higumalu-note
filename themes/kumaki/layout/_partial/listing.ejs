@@ -1,0 +1,18 @@
+<%
+/* Posts of a tag or a category: articles with their picture, then log entries and notes one line each. Series stay together. */
+const k = kuma(), vs = k.views.filter(v => posts.some(p => p.path === v.path));
+const rows = k.entries(vs.filter(v => v.group.show === 'list')), lines = vs.filter(v => v.group.show !== 'list');
+-%>
+<% if (rows.length) { %><section class="posts" aria-labelledby="list-h">
+<h2 class="hush" id="list-h">文章</h2>
+<ol class="rows">
+<% rows.forEach(e => { %><%- partial('_partial/entry', {e}) %><% }) -%>
+</ol>
+</section>
+<% } -%>
+<% k.groups.filter(g => lines.some(v => v.group === g)).forEach(g => { const own = lines.filter(v => v.group === g); -%>
+<section class="log student" aria-label="<%- esc(g.name) %>">
+<div class="log-head"><h2><%- esc(g.name) %></h2><p><%= own.length %> 篇</p></div>
+<div class="log-list"><ol><% own.forEach(v => { %><%- partial('_partial/line', {v}).trim() %><% }) %></ol></div>
+</section>
+<% }) -%>

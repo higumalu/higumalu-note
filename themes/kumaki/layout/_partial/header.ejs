@@ -1,0 +1,12 @@
+<%# the low header strip of every page but the first: title over the painting. heading and meta are HTML %>
+<header class="hero is-short">
+<%- partial('_partial/pic') %>
+<div class="wedge"><%- partial('_partial/film').trim() %>
+<div class="text"><span class="slope" aria-hidden="true"></span>
+<h1><%- heading %></h1>
+<% if (meta) { %><p class="meta"><%- meta %></p>
+<% } -%>
+</div>
+</div>
+<p class="picbar"><%- partial('_partial/credit').trim() %></p>
+</header>

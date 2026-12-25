@@ -1,0 +1,7 @@
+<% const tag = site.tags.findOne({name: page.tag}); -%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<%- partial('_partial/header', {heading: `<span class="t-main">${runs(page.tag)}</span>`, meta: `<a href="${url_for('/tags/')}">標籤</a><span>${tag.length} 篇</span>`}) %>
+<%- partial('_partial/listing', {posts: tag.posts.toArray()}) %>
+</main>
+<%- partial('_partial/colophon') %>

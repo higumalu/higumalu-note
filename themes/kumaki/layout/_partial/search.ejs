@@ -1,0 +1,9 @@
+<%# every post is listed here, so the page also works without JavaScript; search.js narrows the list down %>
+<section class="find" data-index="<%- url_for((config.search && config.search.path) || 'search.xml') %>">
+<%- partial('_partial/search-form') %>
+<p class="status" role="status" hidden></p>
+<ol class="hits"><% kuma().views.forEach(v => { %>
+<li data-url="<%- url_for(v.path) %>" data-q="<%- esc((v.full + ' ' + v.tags.join(' ') + ' ' + v.group.name).toLowerCase()) %>"><h2><a href="<%- url_for(v.path) %>"><%- esc(v.title) %></a></h2><p class="meta"><span class="topic"><%- esc(v.group.name) %></span><%- partial('_partial/time', {v}).trim() %><span><%= v.minutes %> 分鐘</span></p></li><% }) %>
+</ol>
+</section>
+<script src="<%- asset('js/search.js') %>"></script>

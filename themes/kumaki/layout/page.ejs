@@ -1,0 +1,28 @@
+<%
+const kind = page.search ? 'search' : page.type, title = (theme.page_titles || {})[page.title] || page.title || '';
+const count = {tags: () => `${site.tags.filter(t => t.length).length} 個標籤`, categories: () => `${site.categories.filter(c => c.length).length} 個分類`, search: () => `${kuma().views.length} 篇文章`}[kind];
+const body = kind in {tags: 1, categories: 1, search: 1} ? null : article(page, page.title);
+const toc = body && body.heads.length > 3;
+-%>
+<%- partial('_partial/bar') %>
+<main id="main">
+<%- partial('_partial/header', {heading: `<span class="t-main">${runs(title)}</span>`, meta: count ? `<span>${count()}</span>` : ''}) %>
+<% if (!body) { -%>
+<%- partial('_partial/' + kind) %>
+<% } else { -%>
+<article class="page<%= toc ? '' : ' no-toc' %>">
+<aside class="side"<%- toc ? '' : ' hidden' %>><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><%- toc ? contents(body.heads) : '' %></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+<div class="body">
+<div class="prose">
+<%- body.html %>
+</div>
+<%- partial('_partial/gitalk') %>
+</div>
+</article>
+<% } -%>
+</main>
+<%- partial('_partial/colophon') %>
+<% if (body) { %><script src="<%- asset('js/post.js') %>"></script>
+<% } -%>
+<script src="<%- asset('js/kumaki.js') %>"></script>

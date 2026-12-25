@@ -1,0 +1,102 @@
+/* 設計稿沒有畫到的頁面與狀態：彙整、標籤、分類、搜尋、404，以及文章裡設計稿沒出現過的元素。
+   顏色一律用 style.css 的變數，所以換圖、換暗色都會跟著變。這個檔案不會被 sync-from-mockup.sh 蓋掉。 */
+
+/* ---- header strip of lists and plain pages: lower than an article's, so the painting is shown smaller and whole faces fit ---- */
+.is-short .meta a{color:inherit}
+@media (min-width:560px) and (min-aspect-ratio:5/4) and (min-height:521px){
+  .plain .hero.is-short{--h:clamp(300px,42svh,420px)}
+  .plain .is-short h1{padding-top:max(108px,var(--h)*.34)}
+  .plain .pic img{position:absolute;top:calc(var(--py)*-.55);right:0;width:auto;height:155%;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
+}
+@media (max-width:559px),(max-aspect-ratio:5/4){.plain .is-short::before{flex-basis:256px}.plain .is-short h1{padding-top:62px}}
+
+/* ---- lists ---- */
+.hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* for screen readers only */
+.plain .posts{padding:22px 0 40px}
+.plain .posts+.log{border-top:1px solid var(--line)}
+.years{padding:20px 0 40px}
+.years .log{padding-block:26px;scroll-margin-top:0}
+.years .log+.log{border-top:1px solid var(--line)}
+.log h2 a{color:inherit;text-decoration:none}
+.log h2 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px}
+.years .log-head p{margin-top:2px}
+.years .log-list>*+*{margin-top:12px}
+.log-list .all a{display:inline-block;border:0;padding:6px 0;color:var(--accent);font-family:var(--round);font-weight:700;text-decoration:underline;text-decoration-thickness:1px}
+.log-list .all a:hover{text-decoration-thickness:2px}
+/* names of tags and categories, cut on the site's line like the topic row */
+.cloud{display:flex;flex-wrap:wrap;gap:2px 0;margin-left:-14px;font-family:var(--round)}
+.cloud a,.log-list .cloud a{position:relative;z-index:0;display:block;border:0;padding:6px 16px;color:var(--ink);font-size:16px;font-weight:600;line-height:1.5;text-decoration:none}
+.cloud a::before{content:"";position:absolute;inset:0 4px;z-index:-1;transform:skewX(var(--sk))}
+.cloud a:hover::before{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cloud .n{color:var(--ink-2);font-size:14px;font-weight:500;margin-left:1px}
+.log-list .cloud a::before{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.log-list .cloud{gap:6px 0}
+.band-0 .cloud a{font-size:21px;font-weight:800}
+.band-1 .cloud a{font-size:18px}
+.band-2 .cloud a{font-weight:500}
+
+/* ---- search and 404 ---- */
+.find{padding:32px var(--gut) 56px}
+.find .status{padding:14px 0 0}
+.search.wide input{width:min(100%,560px);font-size:18px;padding:11px 14px}
+.hits{margin-top:18px;max-width:900px}
+.hits li{position:relative;padding:12px 0;border-bottom:1px solid var(--line)}
+.hits h2{font-size:18px;font-weight:700;line-height:1.5}
+.hits h2 a{color:var(--ink);text-decoration:none}
+.hits h2 a::after{content:"";position:absolute;inset:0}
+.hits li:hover h2 a{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.hits h2 a:focus-visible{outline:0}.hits h2 a:focus-visible::after{outline:3px solid var(--accent);outline-offset:-1px}
+.snip{margin-top:4px;font-size:15.5px;line-height:1.75;color:var(--ink-2);overflow-wrap:anywhere}
+mark{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--ink);font-weight:700}
+.lost{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:20px;font-family:var(--round);font-weight:700}
+.status a{margin-left:10px}
+
+/* ---- article ---- */
+@media (min-width:1000px){.page.no-toc{grid-template-columns:minmax(0,820px)}.page.no-toc .body{justify-self:start}}
+.after .log-list{padding:0 var(--gut);max-width:calc(820px + var(--gut)*2)}
+.row li a[aria-current]{color:var(--accent)}
+.row li a[aria-current]::before{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.prose{padding-bottom:1px}
+.prose :is(h4,h5,h6){font-size:18px;line-height:1.6;font-weight:800;margin-top:1.7em;scroll-margin-top:24px;font-family:var(--round)}
+.prose :is(h4,h5,h6)+*{margin-top:.6em}
+.prose :is(h2,h3,h4) a{color:inherit}
+.prose sup{line-height:1;font-size:.72em}
+.prose :not(figure *)>pre,.prose>pre{max-width:none;margin-inline:0;padding:16px 20px;background:var(--tint);border-top:4px solid var(--accent);border-bottom:1px solid var(--accent);overflow-x:auto;font:14.5px/1.75 var(--mono)}
+.prose pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.prose figure.highlight .params{color:inherit}
+.prose figure.highlight :is(.literal,.symbol,.bullet){color:var(--accent)}
+.prose figure.highlight .class{color:inherit}
+.prose img.is-small{width:auto}
+.prose a[data-zoom]{cursor:zoom-in}
+.prose .video-container{position:relative;max-width:none;aspect-ratio:16/9;background:var(--tint)}
+.prose .video-container iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.comments{max-width:42.5em;margin-top:56px}
+
+/* the picture at full size */
+.zoom{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(18 20 30/.94);color:#fff;overflow:hidden}
+.zoom[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.zoom-view{display:grid;place-items:center;min-height:0;overflow:auto;padding:16px;cursor:zoom-out}
+.zoom-view img{max-width:100%;max-height:100%;min-width:0;min-height:0;width:auto;height:auto;background:#fff;cursor:zoom-in}
+.is-real .zoom-view{place-items:start}
+.is-real .zoom-view img{max-width:none;max-height:none;min-width:min(1600px,220vw);cursor:zoom-out}
+.zoom-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:8px 16px 12px;font:500 15px/1.5 var(--round)}
+.zoom-text{margin-right:auto;font-variant-numeric:tabular-nums}
+.zoom button{border:0;background:none;color:inherit;font:700 16px/1.4 var(--round);padding:10px 12px;cursor:pointer}
+.zoom button:hover{text-decoration:underline;text-underline-offset:.25em}
+.zoom :focus-visible{outline-color:#fff}
+
+/* ---- footer ---- */
+.ways{display:flex;flex-wrap:wrap;gap:0 12px}
+
+@media (max-width:640px){
+  .plain .posts{padding:12px 0 28px}
+  .years .log{padding-block:20px}
+  .find{padding-block:22px 40px}
+  .search.wide input{width:100%}
+  .cloud a{padding-block:8px}
+  .band-0 .cloud a{font-size:19px}.band-1 .cloud a{font-size:17px}
+  .prose>pre{margin-inline:-20px}
+  .prose .video-container{margin-inline:-20px}
+  .prose img.is-small{max-width:100%}
+}
+@media (scripting:none){.find .search{display:none}}
