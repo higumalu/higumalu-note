@@ -720,7 +720,7 @@ Kimi K3 從零開發了一個完整的 Triton-like 編譯器 MiniTriton，包含
 | ![CUDA-core roofline](/higumalu-note/images/k3_tech_report/minitriton-roofline-a.png) | ![Tensor-core roofline](/higumalu-note/images/k3_tech_report/minitriton-roofline-b.png) |
 | *(a) CUDA-core roofline（fp32）* | *(b) Tensor-core roofline（tf32/bf16）* |
 | ![GPT loss curve](/higumalu-note/images/k3_tech_report/minitriton-roofline-c.png) | ![DDP scaling](/higumalu-note/images/k3_tech_report/minitriton-roofline-d.png) |
-| *(c) MiniTriton 訓練 GPT 損失曲線與 torch eager 對比* | *(d) 兩 GPU DDP 與單 GPU 訓練 loss 幾乎完全一致（max \|diff\| = 0.0033）* |
+| *(c) MiniTriton 訓練 GPT 損失曲線與 torch eager 對比* | *(d) 兩 GPU DDP 與單 GPU 訓練 loss 幾乎完全一致（max &#124;diff&#124; = 0.0033）* |
 
 *圖 15：MiniTriton GPU 編譯器案例研究，NVIDIA L20（sm_89）*
 
