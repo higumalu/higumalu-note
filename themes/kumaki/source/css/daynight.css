@@ -39,6 +39,9 @@ html.dn-docked .dn-btn{position:fixed;z-index:6;margin:0;color:var(--ink);top:17
 .dn-stage{position:fixed;left:0;top:0;pointer-events:none;z-index:60;contain:strict}
 .dn-pane{right:0;bottom:0;opacity:1}
 
+/* 首屏的字平常就自成一層：換場、換圖的時候字的邊緣畫法不變，演完那一刻才不會跳一下 */
+.bar,.hero .text,.hero .foot{will-change:opacity}
+
 /* ---- View Transitions：舊頁與新頁各自成層，新頁那層帶著一道斜的柔邊移進來 ---- */
 html.dn-run{scroll-behavior:auto}
 html.dn-run::view-transition{pointer-events:none}
