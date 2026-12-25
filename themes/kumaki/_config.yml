@@ -15,7 +15,6 @@ home:
 # 沒有 JavaScript 時的首屏圖（要和 covers.js 的第一筆一致）
 default_cover:
   id: g-winter
-  credit: 插圖：AI 繪製
   theme_color: '#263256'
   alt: 插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊
   # 沒有 JavaScript 時的第一句短句
@@ -31,8 +30,6 @@ about:
     合作接案: https://work.higumalu.com
     名片: https://higumalu.com
     關於這個 Blog: /2026/05/29/about/
-  credit: Nina(Nena)
-  credit_also: 短髮的熊耳少女和大熊是 AI 繪製
   github: https://github.com/higumalu
   email: hello@higumalu.com
 

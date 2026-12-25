@@ -22,6 +22,6 @@ description: 我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。這裡
 - 名片：[higumalu.com](https://higumalu.com)
 - 程式碼：[github.com/higumalu](https://github.com/higumalu)
 
-## 站上的插畫
+## 插畫
 
-插畫是 Nina(Nena) 畫的。短髮的熊耳少女和大熊是 AI 繪製。
+繪師 Nina、AI 自行產生
