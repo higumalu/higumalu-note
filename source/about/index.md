@@ -9,7 +9,7 @@ date: 2021-10-02 04:37:51
 學生族，熱愛機械學習，Python使用者。
 ---
 ## Solcials
-email：higumalu@gmail.com
+email：hello@higumalu.com
 github：[higumalu](https://github.com/higumalu)
 speakerdeck：[higumalu](https://speakerdeck.com/higumalu)
 youtube：[滷棕熊Record](https://www.youtube.com/channel/UCrD9BABoyMUrn2EzCRtVdjA)
