@@ -151,10 +151,12 @@
         A(k.map(function(f){return {translate:f.x+'px 0px',offset:f.offset,easing:'steps(8)'}}),name);
         A(k.map(function(f){return {translate:-f.x+'px 0px',offset:f.offset,easing:'steps(8)'}}),name,'image-pair');
       }
-      sweep('dn-new',{left:0,top:0,width:S.W,height:S.H},S.soft);
+      // 瀏覽器拍的整頁含右邊的捲軸，比 clientWidth 寬。照它拍的尺寸放，不然圖會被縮小一點，演完那一刻彈回原大小，看起來像閃一下
+      var shot=getComputedStyle(root,g+'dn-new)'),full=function(v,least){v=parseFloat(v);return v>=least?v:least};
+      sweep('dn-new',{left:0,top:0,width:full(shot.width,Math.max(S.W,innerWidth)),height:full(shot.height,S.H)},S.soft);
       L.forEach(function(x){
         rules+='html.dn-run'+g+x.name+'){transform-origin:0 0;scale:'+K+'}';
-        A(frames(n,function(p){return {translate:((S.set?lightAt(S,p):edgeAt(S,p))+x.off).toFixed(1)+'px 0px'}}),x.name);
+        A(frames(n,function(p){return {translate:((S.set?lightAt(S,p):edgeAt(S,p))+x.off).toFixed(1)+'px 0px',opacity:(1-step(.74,.95,p)).toFixed(3)}}),x.name); // 結束前光要全部退乾淨，收掉時才沒有落差
       });
       P.forEach(function(x,i){A(frames(24,function(p){return {opacity:paneAt(S,i,p).toFixed(3)}}),x.name)});
       // 字：跟著同一道斜邊，由右往左一個字一個字換色
