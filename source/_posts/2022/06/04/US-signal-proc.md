@@ -38,6 +38,6 @@ The following example will use the raw signals obtained from the Terson Model 30
 ## image filter
 ## fan out
 
-![defan1](https://imgur.com/uglQwPk.jpg)
+![defan1](/higumalu-note/images/notes/uglQwPk.png)
 
 

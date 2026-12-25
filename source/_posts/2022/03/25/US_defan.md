@@ -9,12 +9,12 @@ categories:
 ---
 
 ### A universal method for ultrasound image defan
-![defan1](https://imgur.com/uglQwPk.jpg)
+![defan1](/higumalu-note/images/notes/uglQwPk.png)
 
 
 # step 1
 ### import moudle & load image
-![load](https://imgur.com/cuaq1Cd.jpg)
+![load](/higumalu-note/images/notes/cuaq1Cd.png)
 ```py
 import cv2
 from matplotlib import pyplot as plt
@@ -87,7 +87,7 @@ def cross_point(line1,line2):
 
 # step 3
 ### caculating the distance of focus point to surface and bottom
-![var](https://i.imgur.com/sElg0Dn.png)
+![var](/higumalu-note/images/notes/sElg0Dn.png)
 ```py
 sur = math.dist(focus, point[0])
 rad = math.dist(focus, point[1])
@@ -149,6 +149,6 @@ def rotate_image_topcenter(mat, angle):
 ```
 &nbsp;
 finally---
-![fin](https://i.imgur.com/yPYAMkn.png)
+![fin](/higumalu-note/images/notes/yPYAMkn.png)
 &nbsp;
 

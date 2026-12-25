@@ -70,7 +70,7 @@ print(os.listdir())
 切換到目前的工作資料夾
 列出所有檔案
 
-![Imgur](https://imgur.com/9tQ7FyJ.jpg)
+![Imgur](/higumalu-note/images/notes/9tQ7FyJ.png)
 
 &nbsp;
 &nbsp;

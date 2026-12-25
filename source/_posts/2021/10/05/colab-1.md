@@ -12,14 +12,14 @@ categories:
 
 1.直接透過首頁新增新的jupyiter notebook檔案
 [https://colab.research.google.com/](https://colab.research.google.com/)
-![Imgur](https://i.imgur.com/0fwVdK9.png)
+![Imgur](/higumalu-note/images/notes/0fwVdK9.png)
 ---
 
 2.透過Google Drive建立jupyiter notebook檔案
 [https://drive.google.com/](https://drive.google.com/)
-![Imgur](https://i.imgur.com/uil2ui6.png)
-![Imgur](https://i.imgur.com/2ZAOteD.png)
-![Imgur](https://i.imgur.com/3pEWdDP.png)
+![Imgur](/higumalu-note/images/notes/uil2ui6.png)
+![Imgur](/higumalu-note/images/notes/2ZAOteD.png)
+![Imgur](/higumalu-note/images/notes/3pEWdDP.png)
 
 ### colab上方列表
 *一圖流由左至右*
@@ -30,7 +30,7 @@ categories:
 &nbsp;
 編輯->筆記本設定->啟用GPU加速
 
-![Imgur](https://i.imgur.com/tlPQqtb.png)
+![Imgur](/higumalu-note/images/notes/tlPQqtb.png)
 
 ### 主要工作區
 *important hot key*
@@ -42,5 +42,5 @@ Ctr + M + B = 在下方建立一個新的程式格
 其他功能可以從
 '工具->鍵盤快捷鍵' 去做設定
 
-![Imgur](https://i.imgur.com/LBC5h4f.png)
+![Imgur](/higumalu-note/images/notes/LBC5h4f.png)
 

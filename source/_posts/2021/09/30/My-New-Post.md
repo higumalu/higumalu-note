@@ -15,4 +15,4 @@ test test
 
 # Picture test
 
-![klee](https://i.imgur.com/WDqHaZP.jpg)
+![klee](/higumalu-note/images/notes/WDqHaZP.jpg)

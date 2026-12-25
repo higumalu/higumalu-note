@@ -4,7 +4,7 @@ date: 2021-10-02 04:37:51
 ---
 
 # About
-![Imgur](https://i.imgur.com/hsOlDej.png)
+![Imgur](/higumalu-note/images/notes/hsOlDej.png)
 *毫無反應，只是隻熊*
 學生族，熱愛機械學習，Python使用者。
 ---
