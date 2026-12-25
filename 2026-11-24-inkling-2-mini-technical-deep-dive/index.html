@@ -19,31 +19,37 @@
 <meta name="theme-color" content="#263256">
 <link rel="icon" href="/higumalu-note/img/favicon.png">
 <link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
-<link rel="preload" href="/higumalu-note/fonts/round-3d94316168.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/higumalu-note/fonts/text-0d4b793099.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/higumalu-note/fonts/round-50a03f07d7.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/higumalu-note/fonts/text-48962faa18.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-fbb6a20eb0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-54e4dc78a6.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-04644d0efe.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-250a2e8c58.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-3d94316168.woff2) format("woff2")}
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-0d4b793099.woff2) format("woff2")}
-@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-50a03f07d7.woff2) format("woff2");unicode-range:U+2013,U+2192,U+4e03,U+4e26,U+4e5d,U+4f30,U+4f4e,U+4f55,U+503c,U+5132,U+5143,U+516b-516c,U+521d,U+5225,U+5236,U+526a,U+529b,U+52d9,U+5340,U+5354,U+53c3,U+53e3,U+5410,U+541e,U+55ae,U+56e0,U+56fa,U+5708,U+57fa,U+584a,U+59cb,U+5b50,U+5b58,U+5b9a,U+5bc6,U+5c0f,U+5c1a,U+5fa9,U+606f,U+610f,U+62c6,U+6368,U+6389,U+63a7,U+64da,U+653e,U+6548,U+6578,U+6599,U+660e,U+672a,U+679d,U+67e5,U+6982,U+6a94,U+6aa2,U+6b04,U+6b0a,U+6bcf,U+6ce8,U+6d3b,U+6d41,U+6e2c,U+6e96,U+6fc0,U+7167,U+72c0,U+7368,U+7387,U+754c,U+76e3,U+77e5,U+786c,U+7aef,U+7ba1,U+7bc0,U+7d20,U+7d30,U+7dad,U+7e2e,U+7f3a,U+81f4,U+8457,U+84b8,U+884c,U+898f,U+8a55,U+8aaa,U+8b49,U+8b58,U+8b70,U+8f2a,U+8ff0,U+8ff4,U+901f,U+9078,U+908a,U+914d,U+91cb,U+9580,U+9598,U+9650,U+96c6,U+9805,U+993e,U+9ad4,U+9f4a,U+ff0f}
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-48962faa18.woff2) format("woff2");unicode-range:U+b1,U+394,U+2013,U+2192,U+2299,U+4e14,U+4e26,U+4e32,U+4e4b,U+4e4e,U+4e58,U+4e5f,U+4e8b,U+4ea4,U+4eab,U+4ecd,U+4ee4-4ee5,U+4efd,U+4f30,U+4f3c,U+4f46,U+4f48,U+4f4e,U+4f54,U+4f75,U+4f9b,U+4f9d,U+4fdd,U+4fe1,U+5009,U+500d,U+503c,U+504f,U+505a,U+50b3,U+50c5,U+50f9,U+5104,U+512a,U+5143,U+5148,U+514d,U+516c,U+5176-5177,U+517c,U+518d,U+51aa,U+51fa,U+51fd,U+5206,U+521d,U+5225,U+522a,U+5236,U+524d,U+5269-526a,U+5283,U+529b,U+529f,U+52d9,U+52e2,U+52f5,U+5305,U+5340,U+5347,U+534a,U+5361,U+5373,U+5377,U+53c3,U+53ca,U+53cd,U+53d7,U+53e3,U+53e6,U+53eb,U+5403-5404,U+540c,U+542b,U+5438,U+543b,U+5448,U+547c,U+54c1,U+552f,U+554f,U+555f,U+55ae,U+5668,U+56de,U+56e0,U+56fa,U+5708,U+570d,U+5747,U+57df,U+57f7,U+57fa,U+584a,U+586b,U+58d3,U+58de,U+5916,U+592a,U+5951,U+5982,U+59cb,U+5a6a,U+5b50,U+5b58,U+5b9a,U+5ba3,U+5bc6,U+5bdf,U+5bec,U+5c01,U+5c07,U+5c0e-5c0f,U+5c11,U+5c16,U+5c1a,U+5c24,U+5c3e,U+5cf0,U+5d29,U+5dee,U+5df1,U+5e36,U+5e38,U+5e40,U+5e73,U+5e79,U+5e7b,U+5e7e,U+5eab,U+5ef6,U+5f15,U+5f31,U+5f8b-5f8c,U+5f91,U+5fa9-5faa,U+5fb5,U+5fc5,U+5feb,U+6046,U+606f,U+60e1,U+610f,U+6162,U+6216,U+622a,U+6236,U+6240,U+624d,U+6253,U+626e,U+6295,U+62bd,U+62c6,U+62c9,U+6301,U+6368,U+6383,U+6389,U+6392,U+63a1,U+63a7,U+63aa,U+63cf-63d0,U+640d,U+642d,U+64c7,U+64ec,U+6536,U+6548,U+6574,U+6578,U+65b7,U+65bd,U+65e2,U+65e5,U+660e,U+6613,U+66ab,U+6703,U+6709,U+671f,U+672a-672b,U+679c-679d,U+67e5,U+6821,U+6846,U+689d,U+68af,U+68cb,U+695a,U+6a23,U+6a5f,U+6a94,U+6aa2,U+6b0a,U+6b62,U+6b64-6b65,U+6b78,U+6b98,U+6bcd,U+6bd4,U+6c42,U+6c7a,U+6c92,U+6cbf,U+6cd5,U+6d29,U+6d3b,U+6d41,U+6d88-6d89,U+6df7,U+6e05,U+6e2c,U+6e4a,U+6e96,U+6ea2,U+6ed1,U+6f0f,U+6f14,U+6f5b,U+6f70,U+6fc0,U+7121,U+7167,U+7279,U+72c0,U+734e,U+7368,U+737b,U+7387,U+73fe,U+7522,U+7531,U+754c,U+7559,U+7565,U+7570,U+7576,U+758f,U+767c,U+7686,U+76ca,U+76e3-76e4,U+76ee,U+76f8,U+7701,U+771f,U+77e5,U+7814,U+7834,U+78ba,U+790e,U+793a,U+79d2,U+7a00,U+7a20,U+7a2e,U+7a4d,U+7a76,U+7a97,U+7b2c,U+7b49,U+7b56,U+7ba1,U+7bc0,U+7c21,U+7c97,U+7cbe,U+7d00,U+7d04,U+7d1a,U+7d20,U+7d2f-7d30,U+7d55,U+7d66,U+7d93,U+7d9c,U+7dad,U+7db4,U+7dca,U+7e2e,U+7e8c,U+7f3a,U+8001,U+8005,U+800c,U+8017,U+80fd,U+8139,U+81a8,U+81ea,U+81f3-81f4,U+822c,U+826f,U+82e5,U+82f1,U+843d,U+8457,U+84b8,U+85a6,U+85cf,U+865b,U+878d,U+884c,U+8877,U+88ab,U+88dc,U+8907,U+898b,U+898f,U+89c0,U+89f8,U+8a2a,U+8a55,U+8a5e,U+8a62,U+8a71,U+8a8d,U+8aaa,U+8acb,U+8b49,U+8b58,U+8b70,U+8c61,U+8ca0,U+8ca2,U+8caa,U+8cac,U+8cbb,U+8cea,U+8cf4,U+8d70,U+8da8,U+8db3,U+8dd1,U+8ddd,U+8de1,U+8def,U+8e8d,U+8ecc,U+8ef8,U+8f03,U+8f09,U+8f2a,U+8f2f,U+8f38,U+8fad,U+8ff4,U+8ffd,U+9000,U+900f-9010,U+9014,U+904b,U+904e,U+9054,U+905e,U+9069,U+9072,U+9075,U+9078,U+907f,U+9084,U+908a,U+908f,U+914d,U+91cb,U+91dd,U+92b7,U+9396,U+9418,U+9580,U+9598,U+9632,U+9644,U+964d,U+9650,U+9664,U+9677,U+96a8,U+96b1,U+96c6,U+96d6,U+96dc,U+96e2,U+9700,U+975c,U+975e,U+9801,U+9805,U+9808,U+9810,U+982d,U+983b,U+984d,U+986f,U+98fd,U+9918,U+993e,U+994b,U+9996,U+9a5f,U+9aa8,U+9ad4,U+9ad8,U+9f4a,U+ff1b}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-fbb6a20eb0.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-54e4dc78a6.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-04644d0efe.woff2) format("woff2");unicode-range:U+2013,U+2192,U+4e03,U+4e26,U+4e5d,U+4f30,U+4f4e,U+4f55,U+503c,U+5132,U+5143,U+516b-516c,U+521d,U+5236,U+526a,U+529b,U+52d9,U+5340,U+5354,U+53c3,U+53e3,U+5410,U+541e,U+56e0,U+56fa,U+5708,U+57fa,U+584a,U+59cb,U+5b50,U+5b58,U+5b9a,U+5bc6,U+5c0f,U+5c1a,U+5fa9,U+606f,U+610f,U+62c6,U+6368,U+6389,U+63a7,U+64da,U+6548,U+6578,U+660e,U+672a,U+679d,U+67e5,U+6982,U+6a94,U+6aa2,U+6b04,U+6b0a,U+6ce8,U+6d3b,U+6d41,U+6e2c,U+6e96,U+6fc0,U+7167,U+72c0,U+7368,U+7387,U+754c,U+76e3,U+77e5,U+786c,U+7aef,U+7ba1,U+7bc0,U+7d20,U+7d30,U+7dad,U+7e2e,U+7f3a,U+81f4,U+8457,U+84b8,U+884c,U+898f,U+8a55,U+8aaa,U+8b49,U+8b58,U+8b70,U+8f2a,U+8ff0,U+8ff4,U+901f,U+908a,U+914d,U+91cb,U+9580,U+9598,U+9650,U+96c6,U+9805,U+993e,U+9ad4,U+9f4a,U+ff0f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-250a2e8c58.woff2) format("woff2");unicode-range:U+b1,U+394,U+2013,U+2192,U+2299,U+4e14,U+4e26,U+4e32,U+4e4b,U+4e4e,U+4e58,U+4e8b,U+4ea4,U+4eab,U+4ecd,U+4ee4-4ee5,U+4efd,U+4f30,U+4f3c,U+4f46,U+4f48,U+4f4e,U+4f54,U+4f75,U+4f9b,U+4f9d,U+4fdd,U+4fe1,U+5009,U+500d,U+503c,U+504f,U+505a,U+50b3,U+50c5,U+50f9,U+5104,U+512a,U+5143,U+5148,U+514d,U+516c,U+5171,U+5176,U+517c,U+518d,U+51aa,U+51fa,U+51fd,U+5206,U+521d,U+5225,U+522a,U+5236,U+524d,U+5269-526a,U+5283,U+529b,U+529f,U+52d9,U+52e2,U+52f5,U+5305,U+5340,U+5347,U+534a,U+5361,U+5373,U+5377,U+53c3,U+53ca,U+53cd,U+53d7,U+53e3,U+53e6,U+53eb,U+5403-5404,U+540c,U+542b,U+5438,U+543b,U+5448,U+547c,U+54c1,U+552f,U+554f,U+555f,U+5668,U+56de,U+56e0,U+56fa,U+5708,U+570d,U+5747,U+57df,U+57f7,U+57fa,U+584a,U+586b,U+58d3,U+58de,U+5916,U+592a,U+5951,U+5982,U+59cb,U+5a6a,U+5b50,U+5b58,U+5b9a,U+5ba3,U+5bc6,U+5bdf,U+5bec,U+5c01,U+5c07,U+5c0e-5c0f,U+5c11,U+5c16,U+5c1a,U+5c24,U+5c3e,U+5cf0,U+5d29,U+5dee,U+5e36,U+5e38,U+5e40,U+5e73,U+5e79,U+5e7b,U+5e7e,U+5eab,U+5ef6,U+5f15,U+5f31,U+5f8b-5f8c,U+5f91,U+5fa9-5faa,U+5fb5,U+5fc5,U+5feb,U+6046,U+606f,U+60e1,U+610f,U+6162,U+6216,U+622a,U+6236,U+6240,U+624d,U+626e,U+6295,U+62bd,U+62c6,U+62c9,U+6301,U+6368,U+6383,U+6389,U+6392,U+63a1,U+63a7,U+63aa,U+63cf-63d0,U+640d,U+642d,U+64c7,U+64ec,U+6536,U+6548,U+6574,U+6578,U+65b7,U+65bd,U+65e2,U+65e5,U+660e,U+6613,U+66ab,U+6703,U+671f,U+672a-672b,U+679c-679d,U+67e5,U+6821,U+689d,U+68af,U+68cb,U+695a,U+6a23,U+6a5f,U+6a94,U+6aa2,U+6b0a,U+6b62,U+6b64-6b65,U+6b78,U+6b98,U+6bcd,U+6bd4,U+6c42,U+6c7a,U+6c92,U+6cbf,U+6cd5,U+6d29,U+6d3b,U+6d41,U+6d88-6d89,U+6df7,U+6e05,U+6e2c,U+6e4a,U+6e96,U+6ea2,U+6ed1,U+6f0f,U+6f14,U+6f5b,U+6f70,U+6fc0,U+7121,U+7167,U+7279,U+72c0,U+734e,U+7368,U+737b,U+7387,U+73fe,U+7522,U+7531,U+754c,U+7559,U+7565,U+7570,U+7576,U+758f,U+7686,U+76ca,U+76e3-76e4,U+76ee,U+76f8,U+7701,U+771f,U+77e5,U+7814,U+7834,U+78ba,U+790e,U+793a,U+79d2,U+7a00,U+7a20,U+7a2e,U+7a4d,U+7a76,U+7a97,U+7b2c,U+7b49,U+7b56,U+7ba1,U+7bc0,U+7c21,U+7c97,U+7cbe,U+7d00,U+7d04,U+7d1a,U+7d20,U+7d2f-7d30,U+7d55,U+7d66,U+7d93,U+7d9c,U+7dad,U+7db4,U+7dca,U+7e2e,U+7e8c,U+7f3a,U+8001,U+8005,U+800c,U+8017,U+80fd,U+8139,U+81a8,U+81f3-81f4,U+822c,U+826f,U+82e5,U+82f1,U+843d,U+8457,U+84b8,U+85a6,U+85cf,U+865b,U+878d,U+884c,U+8877,U+88ab,U+88dc,U+8907,U+898b,U+898f,U+89c0,U+89f8,U+8a2a,U+8a55,U+8a5e,U+8a62,U+8a71,U+8a8d,U+8aaa,U+8acb,U+8b49,U+8b58,U+8b70,U+8c61,U+8ca0,U+8ca2,U+8caa,U+8cac,U+8cbb,U+8cea,U+8cf4,U+8d70,U+8da8,U+8db3,U+8dd1,U+8ddd,U+8de1,U+8def,U+8e8d,U+8ecc,U+8ef8,U+8f03,U+8f09,U+8f2a,U+8f2f,U+8f38,U+8fad,U+8ff4,U+8ffd,U+9000,U+900f-9010,U+9014,U+904b,U+9054,U+905e,U+9069,U+9072,U+9075,U+907f,U+9084,U+908a,U+908f,U+914d,U+91cb,U+91dd,U+92b7,U+9396,U+9418,U+9580,U+9598,U+9632,U+9644,U+964d,U+9650,U+9664,U+9677,U+96a8,U+96b1,U+96c6,U+96d6,U+96dc,U+96e2,U+9700,U+975c,U+975e,U+9801,U+9805,U+9808,U+9810,U+982d,U+983b,U+984d,U+986f,U+98fd,U+9918,U+993e,U+994b,U+9996,U+9a5f,U+9aa8,U+9ad4,U+9ad8,U+9f4a,U+ff1b}
 @font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-a7d4a0889a.woff2) format("woff2")}
 @font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-6b658b0c86.woff2) format("woff2")}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:500;font-display:swap;src:url(/higumalu-note/fonts/quote-ce70c51015.woff2) format("woff2")}
 @font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
 @font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
 @font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=18f3bd57">
-<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0a30d5dc">
-<script src="/higumalu-note/js/covers.js?v=4d654573" data-root="/higumalu-note/" data-keep></script>
-<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=68ec89d7">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
+<link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
+<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=5d7c6351">
+<script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=d5c4e5cc">
 <link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
-<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=253d3f80" media="(prefers-color-scheme:dark)"></noscript>
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=5978bffa" media="(prefers-color-scheme:dark)"></noscript>
 <script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
-<script src="/higumalu-note/js/daynight.js?v=53f01463"></script>
+<script src="/higumalu-note/js/daynight.js?v=b2f5e447"></script>
+
+<script src="/higumalu-note/js/quotes.js?v=4b986dc1" defer></script>
+<script src="/higumalu-note/js/menu.js?v=fbc1404c" defer></script>
 <meta name="generator" content="Hexo 5.4.0"></head>
 
 <body class="post">
@@ -52,12 +58,30 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
 <nav aria-label="主選單">
 <a href="/higumalu-note/#posts">文章</a>
-<a href="/higumalu-note/#topics">主題</a>
+<a href="/higumalu-note/topics/">主題</a>
 <a href="/higumalu-note/about/">關於</a>
-<a href="/higumalu-note/search/#search">搜尋</a>
+<a href="/higumalu-note/search/">搜尋</a>
 </nav>
+<div class="bar-end">
+<a class="find-btn" href="/higumalu-note/search/" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 15.8 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
 <button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+<button type="button" class="menu-btn" aria-label="打開選單" title="選單" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h15"/><path d="M4.5 12h15"/><path d="M7 18.5h15"/></svg></button>
+</div>
 </header>
+
+<nav class="menu tex2jax_ignore" id="menu" aria-label="網站選單" tabindex="-1" hidden>
+<div class="menu-page">
+<div class="pic" aria-hidden="true"></div>
+<div class="menu-side"><span class="menu-bed" aria-hidden="true"></span><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="menu-text">
+<ul class="menu-main"><li><a href="/higumalu-note/#posts">文章</a></li><li><a href="/higumalu-note/topics/">主題</a></li><li><a href="/higumalu-note/about/">關於</a></li></ul>
+<ul class="menu-more"><li><a href="/higumalu-note/archives/">年份</a></li><li><a href="/higumalu-note/tags/">標籤</a></li><li><a href="/higumalu-note/search/">搜尋</a></li></ul>
+<figure class="say" lang="en"><blockquote class="hush"><p></p></blockquote><div aria-hidden="true"><p class="say-text"></p><p class="say-by"></p></div><figcaption class="hush"></figcaption></figure>
+<ul class="menu-out"><li><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a></li><li><a href="https://higumalu.com">名片</a></li><li><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></li><li><a href="/higumalu-note/atom.xml">RSS</a></li></ul>
+</div>
+</div>
+</div>
+</nav>
 
 <main id="main">
 <article>
@@ -68,7 +92,7 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
 <div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
 <h1><span class="t-main"><span class="run">Inkling 2 Mini</span> <span class="run">架構與工程實作解析</span></span><span class="t-sep">：</span><span class="t-sub">Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</span></h1>
-<p class="meta"><a class="topic" href="/higumalu-note/?topic=papers#topics">論文與模型</a><time datetime="2026-11-24">2026.11.24</time><span>閱讀約 39 分鐘</span></p>
+<p class="meta"><a class="topic" href="/higumalu-note/topics/papers/">論文與模型</a><time datetime="2026-11-24">2026.11.24</time><span>閱讀約 39 分鐘</span></p>
 </div>
 </div>
 </header>
@@ -740,8 +764,8 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 </article>
 <nav class="after tex2jax_ignore" aria-label="其他文章"><h2>接著讀</h2>
 <ol class="rows">
-<li class="row " data-art="g-green" data-spare="06" data-t="papers" data-q="ucla 開源 openvlharness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 mllm 跨越「純內部思考」瓶頸 agent openvlharness ucla 多模態 mllm 視覺推理 具身智能 論文解讀 論文與模型"><div class="words"><h3><a href="/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"><span class="t-main">UCLA 開源 OpenVLHarness 深度解析</span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-22">2026.10.22</time><span>12 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-g-green.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
-<li class="row " data-art="welcome" data-spare="06" data-t="papers" data-q="美團 longcat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（scaling embeddings outperforms scaling experts in language models） moe 美團 longcat n-gram embedding 稀疏架構 投機解碼 論文翻譯 論文與模型"><div class="words"><h3><a href="/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="g-green" data-spare="06"><div class="words"><h3><a href="/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"><span class="t-main">UCLA 開源 OpenVLHarness 深度解析</span><span class="t-sep">：</span><span class="t-sub">多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-22">2026.10.22</time><span>12 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-g-green.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="welcome" data-spare="06"><div class="words"><h3><a href="/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
 </ol>
 <script>Covers.below()</script>
 </nav>
@@ -751,11 +775,11 @@ html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC",
 <div class="colophon-me"><h2>關於 HigumaLu</h2>
 <p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
 <p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
-<dl><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+<dl><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/topics/">主題</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
 </footer>
 
 <script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
-<script src="/higumalu-note/js/kumaki.js?v=6e5e0891"></script>
+<script src="/higumalu-note/js/kumaki.js?v=85a21549"></script>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({
   tex2jax: {

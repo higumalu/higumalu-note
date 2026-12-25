@@ -1,0 +1,169 @@
+/* 頂列右端的按鈕，和打開後的全螢幕選單（js/menu.js）。
+   選單和首屏是同一個畫面：同一張畫、同一條斜線、同樣三層色片，只是色片更寬，字後面多墊一層模糊的底色（.menu-bed），大字才壓得住畫。
+   手機和直放的視窗也和首屏一樣：畫在上面，色片從下面斜斜地升上來。 */
+
+/* ================= 頂列 ================= */
+/* 左邊只有標誌，右邊是搜尋、日夜和選單。沒有 JavaScript 時按鈕不出現，留文字連結（html 上的 data-cover 是 covers.js 寫的）。
+   頂列和視窗一樣寬，中間空的地方點得到後面的東西 */
+.bar{left:0;right:0;top:0;overflow:clip;padding:26px calc(var(--gut) - 9px + var(--sbw,0px)) 12px var(--gut);pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar{overflow-anchor:none} /* 打開選單時頂列變成固定的，Safari 會跟著捲一下 */
+html[data-cover] .bar nav,html:not([data-cover]) .bar-end{display:none}
+.bar-end{position:relative;display:flex;align-items:center;gap:6px;margin-left:auto}
+.find-btn,.menu-btn,:is(html:not(.dn-docked),html.is-menu) .bar .dn-btn{position:relative;inset:auto;z-index:auto;flex:none;align-items:center;justify-content:center;width:42px;height:42px;margin:-3px 0;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.find-btn,.menu-btn{display:flex}
+:is(.find-btn,.menu-btn)::before{content:"";position:absolute;inset:-3px -2px} /* 觸控範圍 46 x 48 */
+:is(.find-btn,.menu-btn) svg{display:block;width:24px;height:24px;overflow:visible}
+
+/* 按鈕底下是畫，不是色片，所以替它們墊一片：同一條斜線切出來的一角 */
+.bar-end::before{content:"";position:absolute;z-index:-1;inset:-30px calc((var(--gut) - 9px + var(--sbw,0px))*-1 - 40px) -10px -38px;background:var(--bar);border:solid rgb(255 255 255/.36);border-width:0 0 1.5px 1.5px;transform:skewX(var(--sk));transform-origin:0 0;transition:background-color .5s}
+html.is-sliding .bar-end::before{transition:none} /* 首頁換圖：顏色由斜邊換，不要自己淡過去 */
+
+/* 三條線：左端沿著斜線一條比一條退後；打開時變成叉 */
+.menu-btn path{fill:none;stroke:currentColor;stroke-width:2.2;transform-origin:12px 12px;transition:transform .36s cubic-bezier(.3,.7,.2,1),opacity .16s}
+@media (hover:hover){.menu-btn[aria-expanded=false]:hover path:nth-child(1){transform:translateX(2.5px)}.menu-btn[aria-expanded=false]:hover path:nth-child(3){transform:translateX(-2.5px)}}
+.menu-btn[aria-expanded=true] path:nth-child(1){transform:rotate(45deg) translate(2.5px,6.5px) scaleX(1.55)}
+.menu-btn[aria-expanded=true] path:nth-child(2){transform:scaleX(0);opacity:0}
+.menu-btn[aria-expanded=true] path:nth-child(3){transform:rotate(-45deg) translate(-2.5px,-6.5px) scaleX(1.55)}
+
+/* 文章讀到一半（html.dn-docked，daynight.js）：頂列捲走了，選單鈕和日夜鈕一起停靠在目錄列的右端。
+   打開選單時兩顆回到頂列，目錄列上留一份替身（.menu-dock），看起來就沒有動過 */
+:is(html.dn-docked:not(.is-menu) .bar,.menu-dock) .menu-btn{position:fixed;z-index:6;margin:0;color:var(--ink);top:16px;left:calc(var(--gut) + 178px)} /* 目錄很長時右邊有捲軸，不要蓋到它 */
+:is(html.dn-docked:not(.is-menu) .bar,.menu-dock) .dn-btn{left:calc(var(--gut) + 134px)}
+html.dn-docked:not(.is-menu) .menu-btn:focus-visible{outline-color:var(--accent);outline-offset:-2px}
+.menu-dock{position:relative;z-index:6;pointer-events:none}
+@media (max-width:999px){
+  :is(html.dn-docked:not(.is-menu) .bar,.menu-dock) .menu-btn{top:3px;left:auto;right:calc(var(--gut) + 17px)}
+  :is(html.dn-docked:not(.is-menu) .bar,.menu-dock) .dn-btn{left:auto;right:calc(var(--gut) + 62px)}
+  html.dn-docked .side .toc summary::after{margin-left:96px}
+}
+
+/* 選主題的頁面在中間寬度的視窗（css/topics.css 的列）：頂列後面是淺色的紙。打開選單時字色跟著選單，標誌在最左邊，選單最後才蓋到那裡，所以晚一點變 */
+@media (min-width:641px) and (max-width:1239.9px),(min-width:641px) and (max-aspect-ratio:7/5){
+  html[data-panes] :is(.bar,.logo img){transition:color .1s,filter .1s}
+  html[data-panes] .bar:has([aria-expanded=true]){color:var(--on)}
+  html[data-panes] .bar:has([aria-expanded=true]) .logo img{transition-delay:.26s}
+  html[data-panes][data-ink=light] .bar:has([aria-expanded=true]) .logo img{filter:invert(1)}
+  html[data-panes][data-ink][data-theme=dark] .bar:has([aria-expanded=true]) .logo img{filter:invert(1) brightness(.96)}
+}
+
+/* ================= 選單 ================= */
+/* 開著時頁面不捲動；捲軸收掉的寬度（--sbw）補回去，後面的畫面才不會跳一下 */
+html.is-menu{overflow:hidden}
+html.is-menu body{padding-right:var(--sbw,0px)}
+html.is-menu body>.bar{position:fixed;z-index:41}
+
+.menu{--wh:max(100svh,600px);--fh:0px;--top:max(42vw,480px);--g2:clamp(40px,4.6vw,88px);--g3:clamp(96px,11.5vw,220px);
+  position:fixed;z-index:40;inset:0;overflow:hidden auto;overscroll-behavior:contain;color:var(--on);background:var(--wash) center/cover;font-family:var(--round)}
+.menu a{color:inherit;text-decoration:none}
+.menu :focus-visible{outline-color:var(--on)}
+.menu:focus{outline:0} /* 用滑鼠或手指打開時，焦點在選單本身：看不到框，按 Tab 才從第一個連結開始 */
+.menu-page{position:relative;min-height:100%;overflow:clip}
+.menu .pic{inset:0;min-height:var(--wh)} /* 高度和首頁的首屏一樣，兩張畫才對得上 */
+.menu .pic img{transition:opacity .4s;transform-origin:100% 0}
+.menu .pic img.is-new{opacity:0}
+
+.menu-side{position:relative;z-index:1;min-height:100svh}
+.menu-side>.film{z-index:-1}
+/* 最密的那一片：模糊的畫，疊在清楚的畫上，畫就像退到毛玻璃後面。--press 是底色再壓一層，字色才讀得清楚 */
+.menu-bed{position:absolute;z-index:-1;inset:0;clip-path:polygon(0 0,var(--top) 0,calc(var(--top) + 100svh*var(--t)) 100%,0 100%);background:linear-gradient(var(--press,transparent) 0 0),var(--wash) 0 0/100% 100svh;opacity:var(--bed,.8)}
+[data-ink=light] :is(.menu,.menu-sweep){--press:rgb(16 20 44/.55)}
+[data-ink=dark] .menu{--press:color-mix(in srgb,var(--tint) 34%,transparent)}
+html[data-theme=dark] .menu{--press:transparent;--bed:.7}
+html[data-theme=dark] .menu-bed::after{content:"";position:absolute;inset:0;background:var(--n-far,rgb(136 140 205));mix-blend-mode:multiply}
+html[data-theme=dark] .menu-bed{isolation:isolate}
+html[data-theme=dark] .menu .film i:nth-child(3){background-image:linear-gradient(196deg,rgb(196 210 255/.17) 0,rgb(196 210 255/.06) 34%,transparent 62%)} /* 和首屏一樣，玻璃上緣留一點光 */
+
+.menu-text{position:relative;display:flex;flex-direction:column;min-height:100svh;padding:clamp(104px,15.5svh,150px) var(--gut) 26px;width:calc(var(--top) + 50svh*var(--t) - 12px)}
+.menu.is-open .menu-text{will-change:opacity}
+.menu-text ul{display:flex}
+.menu-text li{flex:none}
+.menu-text a{position:relative;z-index:0;display:inline-block}
+.menu-main{flex-direction:column;align-items:flex-start;font-weight:900;font-size:clamp(38px,min(3.6vw,6.6svh),70px);line-height:1.22;letter-spacing:.01em}
+.menu-main a{padding:.08em .5em .08em 0}
+.menu-more{flex-wrap:wrap;gap:0 30px;margin-top:clamp(8px,1.6svh,18px);font-weight:700;font-size:max(18px,1.3vw)}
+.menu-more a{padding:9px 0}
+.menu-out{flex-wrap:wrap;gap:0 26px;margin-top:auto;font-weight:600;font-size:max(16px,.86vw)}
+.menu-out a{padding:10px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 8px)/100% 1px no-repeat}
+.menu :is(.menu-more,.menu-out) a:hover{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/100% 2px no-repeat}
+/* 滑過大字：一片色片從左邊斜斜地滑進來（白字的底色要壓得住，所以薄一點）。目前所在的那一項和小字一樣畫底線，兩個不會弄混 */
+.menu-main a::before{content:"";position:absolute;z-index:-1;inset:.04em 0 .04em calc(var(--gut)*-1);background:currentColor;opacity:0;clip-path:polygon(0 0,calc(100% - .5em) 0,100% 100%,0 100%);transform:translateX(-40px);transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none} /* 三個字並排時，色片會蓋到前一個字，不能接走點擊 */
+.menu-main a:is(:hover,:focus-visible)::before{opacity:.2;transform:none}
+:is(html[data-theme=dark],[data-ink=light]) .menu-main a:is(:hover,:focus-visible)::before{opacity:.14}
+.menu-main a[aria-current]{background:linear-gradient(currentColor,currentColor) 0 calc(100% - .03em)/calc(100% - .5em) max(2px,.05em) no-repeat}
+.menu-more a[aria-current]{background:linear-gradient(currentColor,currentColor) 0 calc(100% - 7px)/100% 2px no-repeat}
+
+/* 短句：整句先排好、看不見，再一個字母一個字母現出來，所以行不會跳。框的高度固定，換哪一句都不會推動別的東西 */
+.say{margin-top:clamp(26px,6svh,64px);min-height:calc(var(--qs)*4.1 + 62px)}
+.say{--qs:clamp(29px,min(3.4vw,6svh),66px)}
+.say-text{font:italic 500 var(--qs)/1.24 var(--quote);letter-spacing:-.003em;text-wrap:balance;max-width:20em;word-spacing:.06em;font-variant-ligatures:none}
+.say.is-short .say-text{font-size:calc(var(--qs)*1.24)}
+.say.is-long{margin-right:calc(var(--gut)*-1)}.say.is-long .say-text{font-size:calc(var(--qs)*.74);max-width:none}
+.say-text .gap{margin-right:.11em}.say-text .stay{white-space:nowrap}
+.say-by{font-size:max(17px,1.2vw);font-weight:500;line-height:1.5;margin-top:.85em}
+.say-work{display:inline-block;text-wrap:balance}
+.say b{font-weight:inherit;visibility:hidden}
+.say b.on{visibility:visible}
+.say>div{position:relative}
+.caret{position:absolute;left:0;top:0;width:max(2px,.055em);height:1.02em;background:currentColor;pointer-events:none}
+.say.is-idle .caret{animation:caret 1s steps(1) infinite}
+.say.is-done .caret{animation:caret 1s steps(1) 4 forwards}
+@keyframes caret{0%{opacity:1}50%,100%{opacity:0}}
+
+/* 進場：選單沿著斜線從右邊蓋過來，前面走著兩片薄薄的色片（.menu-sweep）；字跟著從右邊滑到位。直放的視窗全部改成由下往上 */
+.menu-sweep{position:fixed;z-index:39;inset:0;overflow:hidden;pointer-events:none}
+.menu-sweep i{position:absolute;left:0;top:0;height:100%;transform-origin:0 0;border-left:1.5px solid rgb(255 255 255/.7)}
+.menu-sweep i::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--press,transparent) 0 0),var(--wash) 0 0/100% 100%;opacity:.42}
+html[data-theme=dark] .menu-sweep i{border-color:rgb(226 232 255/.4)}
+html[data-theme=dark] .menu-sweep i::before{background:linear-gradient(var(--n-far,rgb(136 140 205)) 0 0),var(--wash) 0 0/100% 100%;background-blend-mode:multiply}
+@keyframes menu-in{from{opacity:0;translate:var(--from,34px 0)}}
+.menu.is-coming .menu-text>*{animation:menu-in .34s cubic-bezier(.2,.7,.2,1) .16s backwards}
+.menu.is-coming .menu-text>:nth-child(2){animation-delay:.2s}.menu.is-coming .menu-text>:nth-child(4){animation-delay:.24s}
+
+/* ================= 手機、直放和接近正方形的視窗：畫在上面，色片斜斜地升上來 ================= */
+@media (max-width:559px),(max-aspect-ratio:5/4){
+  .bar{height:52px;padding:0 calc(var(--gut) - 11px + var(--sbw,0px)) 0 var(--gut);overflow:visible;gap:0;pointer-events:auto}
+  .bar-end{gap:2px}
+  .bar .logo a{padding:3px 0}
+  .bar-end::before{content:none}
+  html.is-menu .bar::before{content:""}
+  .menu-sweep i{border-left:0;border-top:1.5px solid rgb(255 255 255/.7);width:100%}
+  .menu{--g2:26px;--g3:62px;--from:0 30px}
+  .menu-page{display:flex;flex-direction:column}
+  .menu .pic{inset:auto;min-height:0;flex:1 0 calc(var(--g3) + 88px)}
+  .menu-side{min-height:0}
+  .menu-side>.film{width:auto;right:0;top:calc(var(--g3)*-1)}
+  .menu-bed{clip-path:polygon(0 0,100% calc(100vw*var(--t)),100% 100%,0 100%);background-size:auto,100% 170%;background-position:0 0,0 100%}
+  .menu-text{width:auto;min-height:0;padding:clamp(34px,5svh,64px) var(--gut) 14px}
+  .menu-main{font-size:clamp(33px,min(9.4vw,4.7svh),62px);line-height:1.24}
+  html[data-theme=dark] .menu-main a:is(:hover,:focus-visible)::before{opacity:.1}
+  .menu-more{margin-top:6px;gap:0 26px;font-size:clamp(17px,2.4vw,22px)}
+  .menu-out{margin-top:10px;gap:0 22px}
+  .say{--qs:clamp(25px,min(7vw,3.5svh),50px);margin-top:clamp(12px,2.6svh,36px);min-height:calc(var(--qs)*5 + 44px)}
+  .say.is-long{margin-right:0}.say.is-long .say-text{font-size:calc(var(--qs)*.84)}
+  .say-by{font-size:clamp(15px,2.2vw,19px)}
+}
+@media (max-width:559px) and (max-height:699px){.say{min-height:calc(var(--qs)*3.75 + 44px)}}
+@media (max-width:559px) and (max-height:599px){.menu .pic{flex-basis:calc(var(--g3) + 56px)}}
+/* 不高的電腦視窗（短句這時只抽短的） */
+@media (max-height:699px) and (min-height:521px) and (min-aspect-ratio:5/4){
+  .menu-text{padding-top:92px;padding-bottom:12px}
+  .menu-main{font-size:clamp(34px,6.4svh,44px)}
+  .say{margin-top:clamp(14px,3svh,24px);min-height:calc(var(--qs)*2.6 + 50px)}
+}
+
+/* ================= 橫放的手機、很矮的視窗 ================= */
+@media (max-height:520px) and (min-aspect-ratio:5/4){
+  .bar{top:0;padding-top:12px}
+  .bar-end::before{top:-14px;bottom:-4px}
+  .menu{--wh:max(100svh,350px);--top:max(46vw,390px)}
+  .menu-text{padding-top:62px;padding-bottom:8px}
+  .menu-main{flex-direction:row;gap:0 .7em;font-size:30px}
+  .menu-main a{padding-block:.14em}
+  .menu-main a::before{left:-.3em;transform:translateX(-14px)}
+  .menu-more{margin-top:0;font-size:17px}
+  .say{--qs:clamp(25px,6svh,31px);margin-top:10px;min-height:calc(var(--qs)*2.5 + 34px)}
+  .say-by{margin-top:.4em}
+  .menu-out{font-size:15px}
+}
+html:not([data-cover]) .bar-end::before{content:none} /* without JavaScript there are no buttons, so no film for them either */

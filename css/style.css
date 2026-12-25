@@ -28,7 +28,7 @@ img{display:block;max-width:100%;height:auto}
 a{color:var(--accent);text-underline-offset:.22em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font-family:var(--round)}
+h1,h2,h3,.bar,.hero,.meta,.tags,summary,.colophon,.row ol,.go{font-family:var(--round)}
 .skip{position:absolute;left:12px;top:-60px;background:#fff;color:#1d2030;padding:8px 14px;z-index:20}
 .skip:focus{top:12px}
 
@@ -57,7 +57,6 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 /* night paintings, white words: a soft shadow just where the lines of text are, so the film itself can stay thin */
 [data-ink=light] .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(64% 31% at 32% 45%,var(--shade) 35%,transparent),radial-gradient(66% 17% at 32% 90%,var(--shade) 35%,transparent),radial-gradient(56% 13% at 22% 5%,var(--shade) 50%,transparent)}
 [data-ink=light] .hero.is-short .wedge::after{background:radial-gradient(64% 48% at 32% 48%,var(--shade) 35%,transparent),radial-gradient(48% 18% at 20% 9%,var(--shade) 35%,transparent)}
-[data-ink=light] .fold{background:radial-gradient(48% 90% at 18% 50%,var(--shade) 35%,transparent)}
 [data-ink=light] .colophon{background:linear-gradient(rgb(16 20 44/.66) 0 0),var(--wash) center/cover}
 
 .bar{position:absolute;z-index:2;left:var(--gut);top:26px;display:flex;align-items:center;gap:clamp(18px,2.2vw,34px);color:var(--on)}
@@ -91,41 +90,17 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 .go a::after{z-index:-2;opacity:.42;transform:translateX(13px);transition:transform .2s}
 .go a:hover::after{transform:translateX(24px)}
 .foot{position:absolute;left:var(--gut);bottom:22px}
-.quote{font-family:var(--quote);margin-bottom:16px}
-.quote p{font-style:italic;font-weight:500;font-size:clamp(20px,min(1.4vw,2.7svh),40px);max-width:24em;line-height:1.35;text-wrap:balance}
-.quote figcaption{font:500 14px/1.5 var(--round);margin-top:5px}
-.quote cite{font-style:normal;display:inline-block}
 .more{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:16px;line-height:1.5;text-decoration:none;padding:4px 0}
 .more svg{animation:nudge 2.4s ease-in-out infinite}
 @keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateY(5px)}}
 
-/* picture credit: a single piece of film cut on the same line */
-.picbar{position:absolute;z-index:2;right:0;bottom:0;display:flex;align-items:center;gap:18px;height:46px;padding:0 24px 0 40px;font-weight:500;font-size:14px}
-.picbar::before{content:"";position:absolute;inset:0 -30px 0 0;z-index:-1;background:var(--bar);transform:skewX(var(--sk));transform-origin:0 0;border-left:1.5px solid rgb(255 255 255/.42);transition:background-color .5s}
-.picbar button{display:flex;align-items:center;gap:7px;border:0;background:none;color:inherit;font:700 15px/1.4 var(--round);padding:9px 0;cursor:pointer}
-.picbar button[aria-busy=true]{opacity:.62;cursor:progress}
-.picbar button:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:2px}
-
-/* ================= below the fold: painting and film run on for one more strip and carry the list heading ================= */
+/* ================= list ================= */
 .posts{overflow-x:clip}.list{padding-bottom:72px}
-.fold{position:relative;z-index:1;height:var(--fh);padding-left:var(--gut);display:flex;flex-direction:column;justify-content:center;color:var(--on)}
-.fold h2{font-size:30px;font-weight:900;line-height:1.3}
-.fold p{font-size:16px;font-weight:500;line-height:1.6}
 
 /* The first screen's line runs on down the list: two very pale planes over a breath of the painting's light. */
 .list{position:relative;z-index:0;overflow-x:clip;background:linear-gradient(rgb(255 255 255/.86),rgb(255 255 255/.92) 45%,#fff 97%),var(--wash) 50% 0/100% 100%}
 .list::before,.list::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-2400px;width:calc(2400px + var(--wt) + (var(--wh) + var(--fh))*var(--t));background:color-mix(in srgb,var(--accent) 3.4%,transparent);border-right:1.5px solid #fff;transform:skewX(var(--sk));transform-origin:0 0;pointer-events:none}
 .list::after{width:calc(2400px + var(--wt) + (var(--wh) + var(--fh))*var(--t) + var(--g3))}
-.tools{display:flex;align-items:center;gap:12px 28px;padding:26px var(--gut) 22px}
-.topics{display:flex;gap:2px;flex:1;min-width:0;margin-left:-14px}
-.topics button,.topics a{position:relative;z-index:0;font:600 16px/1.4 var(--round);background:none;border:0;color:var(--ink);padding:8px 16px;cursor:pointer;white-space:nowrap;text-decoration:none}
-.topics :is(button,a)::before,.topics button::after{content:"";position:absolute;inset:0 4px;z-index:-1;transform:skewX(var(--sk))}
-.topics .n{font-weight:500;color:var(--ink-2);font-size:14px;margin-left:1px}
-.topics :is(button,a):hover::before{background:color-mix(in srgb,var(--accent) 9%,transparent)}
-.topics button[aria-pressed=true]{color:color-mix(in srgb,var(--accent) 76%,#000);font-weight:700}
-.topics button[aria-pressed=true]::before{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.topics button[aria-pressed=true]::after{background:color-mix(in srgb,var(--accent) 7%,transparent);inset:0 -4px 0 -4px}
-.topics button[aria-pressed=true] .n{color:inherit}
 .search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .search input{font:500 16px/1.4 var(--round);width:236px;padding:8px 12px;border:1.5px solid #6b7080;border-radius:0;background:#fff;color:var(--ink);appearance:none}
 .search input:focus-visible{outline-offset:0}
@@ -136,12 +111,12 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 .rows{display:grid;gap:26px clamp(28px,3vw,56px);padding:4px var(--gut) 0}
 .row{--pw:300px;--lean:66px;position:relative;z-index:0;min-width:0;display:grid;grid-template-columns:var(--pw) minmax(0,1fr);column-gap:clamp(22px,1.9vw,32px);align-items:center}
 .row.big{--pw:clamp(340px,37vw,640px);--lean:110px;column-gap:clamp(30px,3.2vw,56px)}
-.shot{order:-1;display:block}
+.shot{order:-1;display:block;pointer-events:none} /* the link of the row lies over the picture; at night the picture has a filter, which would put it on top */
 .shot img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--tint)}
 .words{min-width:0}
 /* the site's line, once more: on hover a plane of film slides in under the row */
 .row::before{content:"";position:absolute;z-index:-1;inset:-13px 0 -13px -640px;background:color-mix(in srgb,var(--accent) 12%,transparent);clip-path:polygon(0 0,calc(100% - var(--lean)) 0,100% 100%,0 100%);transform:translateX(-70px);opacity:0;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none}
-@media (hover:hover){.row:hover::before{opacity:1;transform:none}}
+@media (hover:hover){.row:not(.series):hover::before{opacity:1;transform:none}} /* a series is no link itself, its parts light up on their own */
 .row:has(h3 a:focus-visible)::before{opacity:1;transform:none}
 @media (min-width:1200px){
   .rows{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -155,7 +130,7 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 .row .t-main,.row h3,.row li a{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} /* break between words, not inside 團隊 */
 .t-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .row h3,.row .t-main{font-weight:800;color:var(--ink);font-size:21px;line-height:1.4}
-.row .t-sub{font-weight:500;color:var(--ink-2);font-size:16px;line-height:1.55;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row .t-sub{font-weight:500;color:var(--ink-2);font-size:16px;line-height:1.55;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:normal}
 .row.big .t-main{font-size:clamp(26px,2.1vw,34px)}
 .row.big .t-sub{font-size:18px;margin-top:4px}
 .meta{font-size:15px;font-weight:500;line-height:1.6;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 16px;font-variant-numeric:tabular-nums}
@@ -179,9 +154,7 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 .log-list a{display:flex;gap:20px;padding:7px 0;color:var(--ink);text-decoration:none;font-size:16px;line-height:1.55;border-bottom:1px solid #1d203026}
 .log-list a:hover span{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}
 .log-list time{flex:none;width:86px;color:var(--ink-2);font:500 15px/1.65 var(--round);font-variant-numeric:tabular-nums}
-.log details summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:16px;padding:12px 0}
 .student{background:var(--paper)}
-.two{columns:2;column-gap:48px}.two li{break-inside:avoid}
 
 /* ---- about ---- */
 /* the painting again, blurred down to its light, under the same film */
@@ -194,7 +167,6 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
 .colophon dl{font-size:16px;line-height:1.6}
 .colophon dl div{display:flex;gap:18px;padding:5px 0}
 .colophon dt{flex:none;width:3.4em;font-weight:700}
-.also{display:block;font-size:15px;max-width:11.5em}
 
 /* ================= article ================= */
 /* the same first screen, folded shorter; covers.js keeps the painting the reader just saw */
@@ -288,10 +260,8 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
   .pic::before{content:"";position:absolute;inset:0 0 auto;height:max(130svh,1300px);background:var(--wash) 0 0/100% 100%}
   .pic img,.is-short .pic img{--w:clamp(100vw,(100cqh - 124px + 20vw)/var(--fit),146vw);width:var(--w);height:auto;top:min(0px,52px - var(--w)*.1417);right:auto;left:calc(50vw - var(--w)/2);-webkit-mask-image:none;mask-image:none}
   [data-ink=light] .wedge::after,[data-ink=light] .hero.is-short .wedge::after{--d:37.14vw;background:linear-gradient(201.8deg,transparent var(--d),var(--shade) calc(var(--d) + 58px))} /* starts along the film's own edge */
-  [data-ink=light] .fold{background:var(--shade)}
   /* dark words over a painting: the film stays thin, a faint veil of its own colour lies just under the lines. Night has its own shade. */
   html:not([data-theme=dark])[data-ink=dark] .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;--d:37.14vw;background:linear-gradient(201.8deg,transparent var(--d),var(--veil,transparent) calc(var(--d) + 58px))}
-  html:not([data-theme=dark])[data-ink=dark] .fold{background:var(--veil,transparent)}
   .wedge{position:relative;inset:auto;width:auto}
   .wedge>.film{width:auto;right:0;top:calc(var(--g3)*-1)}
   .film i{left:0;right:0;width:auto;transform:skewY(var(--sk));border-right:0;border-top:1.5px solid rgb(255 255 255/.45)}
@@ -307,12 +277,7 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
   .go{margin-top:14px}
   .go a{padding:8px 34px 9px 18px;font-size:16px}
   .foot{position:static;padding:14px var(--gut) 6px}
-  .quote{margin-bottom:4px}
-  .quote figcaption{margin-top:3px}
-  .quote p{font-size:17px;line-height:1.3}
   .more{padding:9px 0}
-  .picbar{right:var(--gut);bottom:6px;height:42px;padding:0;gap:14px}
-  .picbar::before{content:none}
   .hero.is-short{min-height:0}
   .is-short .pic{flex:0 0 max(272px,46vw)}
   .is-short h1{padding-top:40px}
@@ -339,15 +304,14 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
   .hero.is-short{--top:400px}
   [data-ink=light] .wedge{--shade:rgb(16 20 44/.62)} /* here the lines lie over the open book */
 }
-/* phones with their toolbars showing: one line each for date and quote, so the painting keeps its room */
+/* phones with their toolbars showing: the date on one line, so the painting keeps its room */
 @media (max-width:559px) and (max-height:740px){
   .kicker{padding-top:54px}
   .act .meta,.act .nb{column-gap:9px;font-size:14.5px}
   .foot{padding-top:10px}
 }
-@media (max-width:559px) and (max-height:600px){.quote{display:none}}
-@media (max-width:380px) and (max-height:740px){.act .meta,.act .nb{font-size:14px;column-gap:8px}.quote figcaption{font-size:13.5px}}
-@media (max-width:350px){.more svg,.picbar button svg{display:none}}
+@media (max-width:380px) and (max-height:740px){.act .meta,.act .nb{font-size:14px;column-gap:8px}}
+@media (max-width:350px){.more svg{display:none}}
 /* phones held sideways, very short windows: the same wedge, everything one size down so it all fits */
 @media (max-height:520px) and (min-aspect-ratio:5/4) and (min-width:560px){
   :root{--wh:max(100svh,350px);--wt:max(41vw,336px)}
@@ -357,19 +321,15 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
   .hero .t-sub{font-size:16px;line-height:1.45;margin-top:.35em}
   .hero .meta{margin-top:6px}
   .go{margin-top:10px}.go a{padding:7px 34px 8px 18px;font-size:16px}
-  .quote{display:none}
   .foot{bottom:8px}
-  .picbar{height:42px;padding-right:18px}
   .hero.is-short{--h:max(84svh,300px);--top:var(--wt)}
   .is-short h1{padding-top:70px}
 }
-@media (scripting:none){.topics button,.search,.bar a[href$="#search"]{display:none}}
+@media (scripting:none){.search,.bar a[href$="/search/"]{display:none}}
 @media (scripting:none) and (min-width:1000px){.toc::details-content{content-visibility:visible}}
 
 /* ================= below the first screen ================= */
 @media (max-width:999px){
-  .topics{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--gut)*-1);padding-inline:calc(var(--gut) - 12px)}
-  .tools{flex-wrap:wrap}.search{order:-1}.topics{flex:1 0 calc(100% + var(--gut)*2)}
   .page{display:block;padding-top:0}
   .side{position:sticky;top:0;z-index:5;margin-inline:calc(var(--gut)*-1);background:var(--paper);border-bottom:1px solid var(--line)}
   .toc{position:static;max-height:none;overflow:visible}
@@ -383,16 +343,11 @@ h1,h2,h3,.bar,.hero,.fold,.topics,.meta,.tags,summary,.colophon,.row ol,.go{font
   .post .prose :is(h2,h3){scroll-margin-top:66px}
   .tags{padding-top:22px}
   .log{grid-template-columns:200px minmax(0,1fr);gap:20px 32px}
-  .two{columns:1}
   .colophon{--top:120%;grid-template-columns:110px minmax(0,1fr);padding-right:var(--gut)}.avatar{width:110px}.colophon dl{grid-column:2}
 }
 @media (max-width:640px){
   .posts{padding-bottom:0}.list{padding-bottom:48px}
-  .fold h2{font-size:26px}
-  .fold p{font-size:15px;line-height:1.5}
-  .tools{padding:20px var(--gut) 12px}
   .search,.search input{width:100%}
-  .topics{gap:0}
   /* long reads: the picture at full width; the rest: a small, still complete picture beside the title */
   .rows{row-gap:24px}
   .row{--pw:132px;column-gap:14px;align-items:start}

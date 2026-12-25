@@ -1,5 +1,5 @@
 /* 設計稿沒有畫到的頁面與狀態：彙整、標籤、分類、搜尋、404，以及文章裡設計稿沒出現過的元素。
-   顏色一律用 style.css 的變數，所以換圖、換暗色都會跟著變。這個檔案不會被 sync-from-mockup.sh 蓋掉。 */
+   顏色一律用 style.css 的變數，所以換圖、換暗色都會跟著變。 */
 
 /* ---- on a slow line: a base colour until the painting arrives, so white words are readable at once and the night does not flash ---- */
 [data-ink=light] :is(.pic,.hero,.colophon),[data-ink=light] .pic::before{background-color:#39436b}
@@ -125,7 +125,7 @@ main>.page:last-child{padding-bottom:64px} /* About: nothing follows the text, s
 /* a function name in a title is one long word: let it break instead of leaving the header */
 .hero :is(h1,h2){overflow-wrap:anywhere}
 .log-list a span{min-width:0;overflow-wrap:anywhere}
-/* highlight.js uses the class names meta and quote too: keep the site's own .meta and .quote out of code */
+/* highlight.js uses the class name meta too: keep the site's own .meta out of code */
 .prose figure.highlight .line span{display:inline;margin:0;font-family:inherit}
 @media (min-width:1000px){.page.no-toc .body{width:100%}}
 .prose .MathJax_CHTML.is-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.3em 0}

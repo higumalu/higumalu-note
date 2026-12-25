@@ -1,6 +1,6 @@
 // 首頁的圖每 10 秒換一張：新的從右邊滑進來，前緣是斜的，和色片同一個角度；舊的往左讓開。
 // 每張圖配的字色不同，所以標題和選單也跟著斜邊換色：斜邊掃到哪裡，字就換到哪裡，全程都讀得到。
-// 不換的時候：看不到首屏、分頁在背景、鍵盤正停在首屏的連結上、日夜正在切換、讀者要求減少動態效果或節省流量。
+// 不換的時候：看不到首屏、選單開著、分頁在背景、鍵盤正停在首屏的連結上、日夜正在切換、讀者要求減少動態效果或節省流量。
 (function(){
   var EVERY=10000,MS=1000,box=document.getElementById('pic'),hero=box&&box.closest('.hero'),bar=document.querySelector('.bar'),root=document.documentElement;
   var calm=matchMedia('(prefers-reduced-motion:reduce)'),net=navigator.connection;
@@ -8,7 +8,7 @@
   var wedge=hero.querySelector('.wedge'),next=null,timer=0,run=null,seen=false,focus=false,misses=0;
   var INK=['--on','--f1','--f2','--f3','--bar','--veil','--shade','--btn','--btn-on','--accent','--tint','--nh','--edge'];
 
-  function may(){return seen&&!focus&&!document.hidden&&!calm.matches}
+  function may(){return seen&&!focus&&!document.hidden&&!calm.matches&&!root.classList.contains('is-menu')}
   function turning(){return document.querySelector('.dn-stage')||/\bdn-(run|rise|fade|words|snap)\b/.test(root.className)} // 日夜正在切換
   function arm(ms){clearTimeout(timer);timer=may()?setTimeout(tick,ms||EVERY):0}
   function load(){if(!next)next=Covers.next();return Promise.all([next.picture.querySelector('img').decode(),next.wash.decode().catch(function(){})])} // 圖和底色圖都先下載並解碼，滑進來時才不會是空的或透出上一張
@@ -74,6 +74,7 @@
   });
   if(calm.addEventListener)calm.addEventListener('change',function(){arm()});
   addEventListener('resize',function(){if(run)run.end()});
+  document.addEventListener('kumaki:menu',function(e){if(run)run.end();if(!e.detail.keys)focus=false;arm()}); // 選單打開和關上時各通知一次（js/menu.js）。用滑鼠打開、按 Esc 關上的，不算在用鍵盤
   // 切換日夜前先讓圖停好
   document.addEventListener('click',function(e){if(run&&e.target.closest&&e.target.closest('.dn-btn'))run.end()},true);
   addEventListener('load',function(){setTimeout(early,600)});

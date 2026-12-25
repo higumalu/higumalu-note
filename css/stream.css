@@ -1,0 +1,169 @@
+/* 首頁：首屏下面是一條依時間排的文章列表，/page/2/ 起也用這個列表（layout/_partial/stream.ejs）。
+   長文是兩欄大圖（.r 在右邊那一欄，.it-solo 是落單的一篇），短筆記一行一則、橫過兩欄；手機一欄。
+   .stream 的 --side 是年份和日期那一欄的寬，和彙整頁的年份欄同寬；--gap 是欄與欄之間。 */
+html{--gap:clamp(24px,2.6vw,48px)}
+
+/* ---- 首屏：畫到視窗底就停，標題不再擠在「其他文章」的箭頭底下 ---- */
+.home{--fh:0px}
+.stream-head{display:flex;align-items:baseline;justify-content:space-between;gap:0 24px;padding:72px var(--gut) 48px}
+.stream-head h2{font-size:30px;font-weight:900;line-height:1.3}
+.by-topic{display:inline-block;color:var(--ink);font:700 16px/1.5 var(--round);padding:10px 0;text-decoration-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.by-topic:hover{text-decoration-color:var(--accent)}
+/* 橫幅裡的小連結：看起來一樣，按得到的範圍大一點 */
+.is-short .meta a{position:relative}
+.is-short .meta a::after{content:"";position:absolute;inset:-11px -8px}
+/* 第二頁起，標題在上面的橫幅裡。換頁的連結都帶 #posts：橫的視窗停在頁首，標題和前兩篇一起看得到；直的視窗橫幅很高，只留標題那一段在上面 */
+.plain .stream:first-child{padding-top:34px}
+.plain #posts{scroll-margin-top:100vh}
+@media (max-width:559px),(max-aspect-ratio:5/4){.plain #posts{scroll-margin-top:max(150px,33vw + 21px)}} /* 標題的大小跟著視窗寬度走 */
+@media (max-height:520px) and (min-aspect-ratio:5/4){.plain #posts{scroll-margin-top:0}} /* 橫拿的手機：橫幅就佔滿了，直接到列表 */
+
+/* ---- 列表 ---- */
+.stream{padding:0 var(--gut)}
+.it{position:relative;z-index:0;min-width:0}
+.it .told{min-width:0}
+.it h3{font-weight:800;color:var(--ink);font-size:24px;line-height:1.4;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.it h3 a{color:inherit;text-decoration:none}
+.it h3 a::after{content:"";position:absolute;inset:0}
+.it h3 a:focus-visible{outline:0}
+.it h3 a:focus-visible::after{outline:3px solid var(--accent);outline-offset:6px}
+.it .t-sub{font-weight:500;color:var(--ink-2);font-size:16.5px;line-height:1.6;margin-top:4px;word-break:normal} /* 跟著標題用 keep-all 的話，Safari 會把英文字切成兩半 */
+.it .meta{margin-top:10px}
+.it time{font:500 16px/1.5 var(--round);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.it .y{font-size:20px;font-weight:800;color:var(--ink)}
+/* 換年才寫年份，短筆記的主題換主題或換年才寫；重複的那些只給螢幕閱讀器 */
+.it :is(.same,.dot){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 系列：各集列在標題下面 */
+.set .told ol{margin:8px 0 0 -.5em}
+.set .told li a{position:relative;display:inline-flex;padding:4px 0;color:var(--ink);font:600 16.5px/1.5 var(--round);text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+.set .told li a:is(:hover,:focus-visible)>span:last-child{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.25em}
+/* 短筆記：一行一則 */
+.it.note{padding:11px 0;border-bottom:1px solid var(--hair)}
+.it.note.first{border-top:1px solid var(--hair)}
+.stream{--hair:color-mix(in srgb,var(--ink) 14%,transparent)}
+.it.note h3{font:400 16.5px/1.6 var(--text);text-wrap:wrap}
+.it.note .topic{font:700 15px/1.6 var(--round);white-space:nowrap}
+.it.note h3 a:focus-visible::after{inset:0 -8px;outline-offset:-2px} /* 兩側往外一點，才不會壓到年份 */
+@media (hover:hover){.it.note:hover h3 a{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.25em}}
+/* 滑過時，站上那片斜的色片從左邊滑進來墊在底下。只有整列是一個連結的才有；系列要點的是各集，滑到哪一集，那一集畫底線 */
+.it:not(.note,.set)::before{content:"";position:absolute;z-index:-1;inset:-20px 0 -20px -640px;background:color-mix(in srgb,var(--accent) 9%,transparent);clip-path:polygon(0 0,calc(100% - var(--lean)) 0,100% 100%,0 100%);transform:translateX(-70px);opacity:0;transition:transform .32s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none}
+.it:has(h3 a:focus-visible)::before{opacity:1;transform:none}
+.it:not(.note):has(h3 a:focus-visible) :is(time,.meta,.t-sub){color:var(--ink)} /* 色片上的小字跟著變深一點，讀起來才一樣清楚 */
+.it:not(.note):has(h3 a:focus-visible) .topic{color:color-mix(in srgb,var(--accent) 78%,var(--ink))}
+@media (hover:hover){
+  .it:hover::before{opacity:1;transform:none}
+  .it:not(.note,.set):hover :is(time,.meta,.t-sub){color:var(--ink)}
+  .it:not(.note,.set):hover .topic{color:color-mix(in srgb,var(--accent) 78%,var(--ink))}
+  html[data-theme=dark] .it:not(.set):hover .shot img{filter:none}
+}
+
+/* ---- 換頁 ---- */
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 16px;padding:64px var(--gut) 24px;font:700 16px/1.5 var(--round)}
+.pager a{color:var(--ink);text-decoration:none}
+.pager>a{display:inline-flex;align-items:center;gap:10px;padding:10px 0;grid-row:1}
+.pager .newer{grid-column:1;justify-self:start}.pager .older{grid-column:3;justify-self:end}
+.pager .newer svg{transform:scaleX(-1)}
+.pager svg{color:var(--accent);transition:translate .2s}
+.pager>a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.3em}
+.pager .newer:hover svg{translate:-4px}.pager .older:hover svg{translate:4px}
+.pager ol{grid-column:2;grid-row:1;display:flex}
+.pager li a{position:relative;z-index:0;display:grid;place-items:center;min-width:48px;height:44px;font-variant-numeric:tabular-nums}
+.pager li a::before{content:"";position:absolute;inset:3px 6px;z-index:-1;transform:skewX(var(--sk))}
+.pager li a:hover::before{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.pager [aria-current]{color:color-mix(in srgb,var(--accent) 76%,var(--ink))}
+.pager [aria-current]::before{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pager .gap{display:grid;place-items:center;min-width:28px;color:var(--ink-2)}
+
+@media (min-width:641px){
+  /* 短筆記：日期自己一欄，右邊的內容從同一條線開始 */
+  .stream{--side:clamp(132px,24vw,340px)}
+  .it.note{display:grid;grid-template-columns:var(--side) minmax(0,1fr) 112px;column-gap:var(--gap);align-items:first baseline}
+  .it.note time{display:grid;grid-template-columns:clamp(72px,4.8vw,90px) auto;justify-content:start;align-items:baseline}
+  .it.note time>span:last-child{grid-column:2}
+  .it.note .topic{text-align:right}
+
+  /* 長文：圖在上，兩欄 */
+  .stream{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gap)}
+  .it.note{grid-column:1/-1}
+  .it:not(.note){grid-column:1;display:grid;grid-template:auto auto/auto minmax(0,1fr);column-gap:16px;align-content:start;align-items:first baseline;margin-bottom:72px}
+  .it.r{grid-column:2}
+  .it:not(.note)::before{grid-row:2/auto;inset:0 12% -24px -20px;--lean:62px} /* 只墊在圖下面的字後面 */
+  .it.note.last:not(:last-child){margin-bottom:72px}
+  .stream:not(:has(.note:last-child))+script+.pager{padding-top:16px}
+  .told{display:contents}
+  .it:not(.note) :is(.shot,h3,ol){grid-column:1/-1}
+  .it:not(.note) h3{margin-top:20px}
+  .it:not(.note) :is(time,.meta){order:1;margin-top:10px;font-size:15px;line-height:1.6}
+  /* 落單的一篇：圖還是在左邊那一欄，字放到右邊那一欄，對著圖的中間，旁邊就不會空一個洞 */
+  .it.it-solo:not(.note){grid-column:1/-1;grid-template:minmax(0,1fr) auto auto auto minmax(0,1fr)/calc((100% + var(--gap))/2 - 16px) auto minmax(0,1fr)}
+  .it.it-solo:not(.note)::before{grid-area:1/2/-1/-1;inset:-20px 0 -20px -20px}
+  .it.it-solo:not(.note) .shot{grid-area:1/1/-1/2;align-self:start;margin-right:calc(var(--gap) - 16px)}
+  .it.it-solo:not(.note) h3{grid-area:2/2/3/-1;margin-top:0}
+  .it.it-solo:not(.note) ol{grid-area:3/2/4/-1}
+  .it.it-solo:not(.note) :is(time,.meta){grid-row:4}
+}
+@media (min-width:1000px){
+  /* 左邊留一欄給年份，圖從第二欄開始 */
+  .stream{grid-template-columns:var(--side) repeat(2,minmax(0,1fr))}
+  .it:not(.note){grid-column:2}
+  .it.it-solo:not(.note){grid-column:2/-1}
+  .it.r{grid-column:3}
+  .it:not(.note) .y:not(.same){position:absolute;top:-6px;left:calc((var(--side) + var(--gap))*-1);line-height:1.4}
+}
+/* 沒有年份欄時，日期寫全 */
+@media (max-width:999px){
+  .it:not(.note) :is(.y,.dot){position:static;width:auto;height:auto;clip-path:none;font-size:inherit;font-weight:inherit;color:inherit}
+}
+
+@media (max-width:640px){
+  .stream-head{padding:44px var(--gut) 24px}
+  .stream-head h2{font-size:26px}
+  .home .foot{padding-bottom:12px}
+  .home .more,.home .go a{padding-block:10px 11px}
+  .plain .stream:first-child{padding-top:14px}
+  .it::before{content:none!important}
+  .it h3{font-size:19px}
+  .it .t-sub{font-size:15px;line-height:1.55;margin-top:3px;text-wrap:pretty}
+  .it time,.it .meta,.it.note .topic{font-size:14px;line-height:1.6}
+  .it .meta{margin-top:0;gap:0 10px}
+  .set .told ol{margin-top:4px}
+  .set .told li a{padding:10px 0;font-size:16px}
+  .it .shot{margin:0}
+  .it .y{font-size:16px}
+  .set .of{display:none} /* 下面就列著各集，手機上不必再寫幾篇 */
+  .pager{padding-top:44px;gap:4px 8px}
+  .pager li a{min-width:44px}
+  .pager .long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pager:has(li:nth-child(5)) ol{grid-area:2/1/3/-1;justify-self:center} /* 頁數多了，數字自己一行 */
+
+  /* 短筆記：年份和主題在上面一行，日期和標題在下面一行 */
+  .it.note{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:12px;align-items:first baseline}
+  .it.note time{display:contents}
+  .it.note .y:not(.same){grid-area:1/1}
+  .it.note .topic:not(.same){grid-area:1/2}
+  .it.note time>span:last-child{grid-area:2/1}
+  .it.note h3{grid-area:2/2;font-size:16px;line-height:1.6}
+  .it:not(.note)+.it.note{margin-top:32px}
+
+  /* 長文：一欄，圖和字一樣寬 */
+  .it:not(.note){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:first baseline}
+  .it+.it:not(.note){margin-top:44px}
+  .told{display:contents}
+  .it:not(.note) :is(.shot,h3,ol){grid-column:1/-1}
+  .it:not(.note) h3{margin-top:12px;font-size:21px}
+  .it:not(.note) :is(time,.meta){order:1;margin-top:6px}
+}
+
+/* 橫拿的手機：「其他文章」按得到的範圍大一點，字不動 */
+@media (min-width:641px) and (pointer:coarse){.home .more{padding-block:10px 11px;margin-block:-6px -7px}}
+
+/* ---- 頁尾：「文章」多了一個「主題」，四個要排成一行；手指按的地方至少 44 px 高 ---- */
+.ways{gap:0 10px}
+@media (max-width:640px),(pointer:coarse){
+  .colophon dl div{align-items:baseline;padding:0}
+  .colophon :is(dl a,.colophon-links a){display:inline-block;padding-block:10px}
+  .ways{gap:0;margin-left:-5px}
+  .colophon .ways a{padding-inline:5px}
+  .colophon p.colophon-links{margin-top:6px;gap:0 22px}
+  .set .told li a{padding:10px 0}
+}

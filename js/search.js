@@ -49,6 +49,11 @@
   part.querySelector('form').addEventListener('submit',function(e){e.preventDefault();load();run()});
   var ask=new URLSearchParams(location.search).get('q');
   if(ask){box.value=ask;load();run()}
-  if(location.hash==='#search'||ask)addEventListener('load',function(){setTimeout(function(){box.focus({preventScroll:!!ask})},0)});
-  document.querySelectorAll('a[href$="#search"]').forEach(function(a){a.addEventListener('click',function(){setTimeout(function(){box.focus()},0)})});
+  // 進這一頁就是要打字，所以游標直接放進格子裡；不捲動，標題和頂列都還看得到（舊網址 #search 由瀏覽器自己捲過去）
+  addEventListener('load',function(){[0,300].forEach(function(ms){setTimeout(function(){if(document.activeElement===document.body)box.focus({preventScroll:location.hash!=='#search'||!!ask})},ms)})}); // 兩次：捲到 #search 時瀏覽器有時會把游標拿走
+  // 已經在這一頁時，頂列的放大鏡不必重新載入（選單開著時由 js/menu.js 處理）
+  document.querySelectorAll('.bar a[href$="/search/"]').forEach(function(a){a.addEventListener('click',function(e){
+    if(document.documentElement.classList.contains('is-menu')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();box.focus();
+  })});
 })();

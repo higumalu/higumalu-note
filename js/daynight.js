@@ -31,9 +31,9 @@
 
   /* ================= 幾何 ================= */
   function scene(to){
-    var W=root.clientWidth,H=innerHeight,hero=document.querySelector('.hero'),box=hero&&hero.getBoundingClientRect();
+    var W=root.clientWidth,H=innerHeight,menu=document.querySelector('.menu.is-open'),hero=menu||document.querySelector('.hero'),box=hero&&hero.getBoundingClientRect(); // 選單開著時，光走過的是選單
     var small=!box||box.bottom<H*.5,phone=matchMedia('(max-width:559px),(max-aspect-ratio:5/4)').matches;
-    var S={W:W,H:H,set:to==='dark',small:small,phone:phone,box:box,film:hero?hero.querySelectorAll('.film i'):[],dim:root.getAttribute('data-ink')==='light',ms:small?1100:to==='dark'?2400:1900};
+    var S={W:W,H:H,set:to==='dark',small:small,phone:phone,box:box,hero:hero,wedge:document.querySelector(menu?'.menu-side':'.wedge'),words:menu?MENU:WORDS,film:hero?hero.querySelectorAll('.film i'):[],dim:root.getAttribute('data-ink')==='light',ms:small?1100:to==='dark'?2400:1900};
     S.soft=small?Math.max(110,W*.15):Math.max(130,W*.19);  // 柔邊的一半寬
     S.pad=T*H+2*S.soft;S.U=W+T*H*.5;                      // U：光走一趟的尺度，窄而高的手機把斜度也算進去
     return S;
@@ -89,7 +89,7 @@
   /* 三層色片像彩色玻璃：光從後面經過時，一片一片亮起來。位置直接量畫面上的 .film，所以電腦、手機、文章頁都準。由外到裡 */
   function panes(S){
     if(S.small||S.film.length<3)return [];
-    var b=S.box,hero=document.querySelector('.hero'),h=Math.round(b.height+(parseFloat(getComputedStyle(hero).getPropertyValue('--fh'))||0)),w=document.querySelector('.wedge').getBoundingClientRect(),st=[],i,o=[];
+    var b=S.box,h=Math.round(b.height+(parseFloat(getComputedStyle(S.hero).getPropertyValue('--fh'))||0)),w=S.wedge.getBoundingClientRect(),st=[],i,o=[];
     for(i=0;i<3;i++)st.push(S.phone?SIN*(w.top-b.top+S.film[i].parentNode.offsetTop+S.film[i].offsetTop)+COS*S.W:SIN*(b.left+S.film[i].offsetLeft+S.film[i].offsetWidth)+COS*h);
     var tone=S.set?['255 248 228','255 228 206','255 204 188']:['214 230 255','255 226 230','255 234 196'],k=S.dim?.55:1;
     for(i=0;i<3;i++){
@@ -108,9 +108,10 @@
   }
 
   var WORDS=[['.bar','dn-w1','dn-n1'],['.hero .text','dn-w2','dn-n2'],['.hero .foot','dn-w3','dn-n3'],['.picbar','dn-w4','dn-n4']]; // 首屏的字自成一層：光從字後面過，字一直是清楚的
+  var MENU=[['.bar','dn-w1','dn-n1'],['.menu-text','dn-w2','dn-n2']]; // 選單開著時，字是選單的字；底下首屏的字不能自成一層，不然會浮到選單上面
   function nameWords(S,i){ // i：1 舊頁、2 新頁、0 收掉
     if(S.small)return;
-    WORDS.forEach(function(x){var e=document.querySelector(x[0]);if(e)e.style.viewTransitionName=i?x[i]:''});
+    S.words.forEach(function(x){var e=document.querySelector(x[0]);if(e)e.style.viewTransitionName=i?x[i]:''});
     var b=document.querySelector('.dn-btn');if(b)b.style.viewTransitionName=i?'dn-btn':'';
   }
 
@@ -161,7 +162,7 @@
       P.forEach(function(x,i){A(frames(24,function(p){return {opacity:paneAt(S,i,p).toFixed(3)}}),x.name)});
       // 字：跟著同一道斜邊，由右往左一個字一個字換色
       if(!S.small){
-        WORDS.forEach(function(x){var e=document.querySelector(x[0]),r=e&&e.getBoundingClientRect();if(!r||!r.width||r.bottom<0||r.top>S.H)return;var q=Math.min(60,S.soft*.4);sweep(x[1],r,q,true);sweep(x[2],r,q)});
+        S.words.forEach(function(x){var e=document.querySelector(x[0]),r=e&&e.getBoundingClientRect();if(!r||!r.width||r.bottom<0||r.top>S.H)return;var q=Math.min(60,S.soft*.4);sweep(x[1],r,q,true);sweep(x[2],r,q)});
         if(btn){var r=btn.getBoundingClientRect(),i=0;while(i<100&&edgeAt(S,i/100)+T*(r.top+20-S.H/2)>r.left+20)i++;setTimeout(function(){if(!R.done){btn.style.transition='color .3s';btn.style.color=''}},Math.max(0,S.ms*i/100-150))}
       }
       var css=document.createElement('style');css.textContent=rules;document.head.appendChild(css);R.nodes.push(css);
@@ -247,5 +248,5 @@
     }
     if(row&&window.IntersectionObserver){watch();addEventListener('resize',watch)}
   });
-  window.DayNight={get theme(){return now},set:function(v){forced=null;save(v);go(v,'none')}};
+  window.DayNight={get theme(){return now},set:function(v){forced=null;save(v);go(v,'none')},finish:function(){if(run)run.stop()}}; // finish：還在演就直接到位（js/menu.js 開關選單前用）
 })();
