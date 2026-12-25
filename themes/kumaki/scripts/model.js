@@ -77,6 +77,7 @@ function build(ctx) {
     return view;
   });
   const byPath = new Map(views.map(v => [v.path, v]));
+  const first = ctx.extend.helper.get('first_address');
 
   /* ---- series ---- */
   const series = [];
@@ -123,7 +124,7 @@ function build(ctx) {
   const chosen = main.map(e => e.views.map(own).find(Boolean) || pinned(e));
   const latest = new Map(); // tag, category or topic -> picture of its newest entry so far
   for (let i = main.length - 1; i >= 0; i--) { // oldest first, so a new post never changes the older ones
-    const e = main[i], key = e.series ? e.series.name : e.view.path;
+    const e = main[i], key = e.series ? e.series.name : first(e.view.path);
     const labels = [...new Set(e.views.flatMap(v => v.labels))].concat('g:' + e.group.id);
     if (!chosen[i] && thumbs.length) {
       const near = [chosen[i + 1], chosen[i - 1]].map(c => c && c.id);
@@ -137,7 +138,7 @@ function build(ctx) {
     e.views.forEach(v => { v.picture = chosen[i]; });
   }
   for (const v of views) { // logs and notes show no picture in lists; this one is for link previews
-    if (!v.picture && thumbs.length) { const known = until(v.iso); v.picture = own(v) || {src: '/img/thumb-' + known[hash(v.path) % known.length] + '.webp'}; }
+    if (!v.picture && thumbs.length) { const known = until(v.iso); v.picture = own(v) || {src: '/img/thumb-' + known[hash(first(v.path)) % known.length] + '.webp'}; }
   }
 
   /* ---- first screen ---- */

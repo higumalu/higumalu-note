@@ -15,7 +15,7 @@ timezone: Asia/Taipei
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
 url: https://higumalu.com/higumalu-note
 root: /higumalu-note/
-permalink: :title/
+permalink: :year/:month/:day/:title/ # 每篇文章都是 /年/月/日/英文短名/；短名和日期來自檔名，規則見下面的 new_post_name
 permalink_defaults:
 pretty_urls:
   trailing_index: true # Set to false to remove trailing 'index.html' from permalinks
@@ -32,7 +32,9 @@ i18n_dir: :lang
 skip_render:
 
 # Writing
-new_post_name: :title.md # File name of new posts
+# 新文章的檔案：source/_posts/年/年-月-日-英文短名.md，例如 source/_posts/2026/2026-08-19-deepseek-harness.md。
+# 短名只用小寫英文、數字和 -，檔名的日期要和文章開頭的 date 一樣。放錯地方時網站不會發布，並說明哪裡要改（themes/kumaki/scripts/addresses.js）。
+new_post_name: :year/:year-:month-:day-:title.md
 default_layout: post
 titlecase: false # Transform title into titlecase
 external_link:

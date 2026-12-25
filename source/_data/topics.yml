@@ -32,7 +32,6 @@ groups:
     cover: g-green
     order: 4
     match:
-      folder: pydicomRT-commits
       category: pydicomRT
 
   - id: student
@@ -97,20 +96,20 @@ series:
 # ───────── 列表圖片 ─────────
 # 文章開頭寫了 cover:（任何 16:9 的圖）就用它；也可以寫成 cover: g-green 這種編號。
 # 沒寫的話，從 themes/kumaki/source/img/thumb-<編號>.webp 自動挑一張：同一篇永遠是同一張，和前後篇不重複。
-# 想指定、又不想動文章檔，寫在這裡（左邊是網址的最後一段；系列寫第一集就好）。
+# 想指定、又不想動文章檔，寫在這裡（左邊是網址最後的英文短名；系列寫第一集就好）。
 pictures:
-  2026-11-24-inkling-2-mini-technical-deep-dive: '06'
-  2026-10-22-openvlharness-multimodal-agent: g-green
-  2026-10-21-scaling-embeddings-outperforms-scaling-experts: welcome
-  2026-08-19-deepseek-harness: '05'
-  2026-07-28-kimi-k3-technical-report-full-translation: g-winter
-  2026-07-24-hermes-indextts-podcast-diary: b-summer
-  2026-07-09-volume-transformer-volt-research-report: '04'
-  2026-07-06-hermes-agent-v015-v018-release-highlights: '02'
+  inkling-2-mini-technical-deep-dive: '06'
+  openvlharness-multimodal-agent: g-green
+  scaling-embeddings-outperforms-scaling-experts: welcome
+  deepseek-harness: '05'
+  kimi-k3-technical-report-full-translation: g-winter
+  hermes-indextts-podcast-diary: b-summer
+  volume-transformer-volt-research-report: '04'
+  hermes-agent-v015-v018-release-highlights: '02'
   hermes-desktop-windows-install: '07'
-  2026-06-11-claude-blog-workflows-1-dynamic-patterns: b-winter
-  2026-05-30-hermesbear-retrospective: g-summer
-  2026-05-22-hermes-search-system-searxng: '03'
+  claude-blog-workflows-1-dynamic-patterns: b-winter
+  hermesbear-retrospective: g-summer
+  hermes-search-system-searxng: '03'
 
 # ───────── 顯示用的文字修正（不改文章檔）─────────
 # titles：標題要去掉的外殼。標題最前面的表情符號和 ** 本來就會去掉。
