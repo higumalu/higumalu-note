@@ -22,6 +22,8 @@ async function figure(block) {
   let {svg, name, words, width} = await draw(decode(code.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')));
   // accTitle and accDescr in the source win; without them a screen reader hears the kind of diagram and its labels
   if (!/ aria-labelledby=/.test(svg)) svg = svg.replace('<svg ', () => `<svg aria-label="${attr(name + (words.length ? '：' + words.join('、') : ''))}" `);
+  // role="img" hides everything inside from screen readers, so a diagram with links (click B "https://…") is a group instead
+  if (/<a [^>]*href=/.test(svg)) svg = svg.replace(' role="img"', ' role="group"');
   // wider than the column even on a large screen: let the keyboard reach it, to scroll
   const wide = width * .8 > 768 ? ` tabindex="0" role="group" aria-label="${name}，可左右捲動"` : '';
   // "$" is escaped: scripts/mathjax-inline.js reads every "$…$" in the finished page as a formula
