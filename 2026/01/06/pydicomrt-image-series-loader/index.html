@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-ink="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pydicomRT｜Image Series Loader — 錯誤處理改進 | Higuma's Note</title>
+<meta name="description" content="這次我改進了 image_series_loader.py 中 DICOM 檔案排序的錯誤處理。">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2026/01/06/pydicomrt-image-series-loader/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="pydicomRT｜Image Series Loader — 錯誤處理改進">
+<meta property="og:description" content="這次我改進了 image_series_loader.py 中 DICOM 檔案排序的錯誤處理。">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/2026/01/06/pydicomrt-image-series-loader/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-g-summer.webp">
+<meta property="article:published_time" content="2026-01-06T04:00:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-fbb6a20eb0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-54e4dc78a6.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-4e2c4fe195.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-7736d1820f.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-fbb6a20eb0.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-54e4dc78a6.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-4e2c4fe195.woff2) format("woff2");unicode-range:U+53d7,U+5f71,U+5f97,U+6a94,U+97ff}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-7736d1820f.woff2) format("woff2");unicode-range:U+4e4b,U+4e82,U+4e9b,U+4ee5,U+4f46,U+5047,U+505a,U+5148,U+518d,U+51fa,U+51fd,U+5225,U+524d,U+5305,U+53bb,U+53c3,U+53eb,U+5404,U+5426,U+547c,U+54ea,U+554f,U+56e0,U+584a,U+58de,U+5982,U+5b9a,U+5c07,U+5c11,U+5c31,U+5c4e,U+5e38,U+5e7e,U+5f8c,U+5fc5,U+5feb,U+600e,U+6015,U+606f,U+60f3,U+616e,U+6216,U+6240,U+624d,U+6279,U+6389,U+6392,U+6548,U+6574,U+6578,U+6703,U+679c,U+67d0,U+67e5,U+6839,U+6a94,U+6aa2,U+6bd4,U+6c92,U+6cd5,U+6d6e,U+7279,U+73fe,U+7576,U+7701,U+77e5,U+793a,U+7a2e,U+7aef,U+7b2c,U+7ca5,U+7f3a,U+8001,U+8005,U+80fd,U+81f3,U+898b,U+8a71,U+8aaa,U+8b49,U+8dd1,U+8f03,U+901f,U+9053,U+9084,U+90fd,U+934b,U+9664,U+9846,U+986f,U+9ad4,U+9f20}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-08f170a432.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-3288517fde.woff2) format("woff2")}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:500;font-display:swap;src:url(/higumalu-note/fonts/quote-ce70c51015.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
+<link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
+<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=0563f75a">
+<script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=28f19fb2">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=4ef5241a" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
+<script src="/higumalu-note/js/daynight.js?v=e7083367"></script>
+
+<script src="/higumalu-note/js/quotes.js?v=4b986dc1" defer></script>
+<script src="/higumalu-note/js/menu.js?v=fbc1404c" defer></script>
+<meta name="generator" content="Hexo 5.4.0"></head>
+
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/topics/">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/">搜尋</a>
+</nav>
+<div class="bar-end">
+<a class="find-btn" href="/higumalu-note/search/" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 15.8 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+<button type="button" class="menu-btn" aria-label="打開選單" title="選單" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h15"/><path d="M4.5 12h15"/><path d="M7 18.5h15"/></svg></button>
+</div>
+</header>
+
+<nav class="menu tex2jax_ignore" id="menu" aria-label="網站選單" tabindex="-1" hidden>
+<div class="menu-page">
+<div class="pic" aria-hidden="true"></div>
+<div class="menu-side"><span class="menu-bed" aria-hidden="true"></span><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="menu-text">
+<ul class="menu-main"><li><a href="/higumalu-note/#posts">文章</a></li><li><a href="/higumalu-note/topics/">主題</a></li><li><a href="/higumalu-note/about/">關於</a></li></ul>
+<ul class="menu-more"><li><a href="/higumalu-note/archives/">年份</a></li><li><a href="/higumalu-note/tags/">標籤</a></li><li><a href="/higumalu-note/search/">搜尋</a></li></ul>
+<figure class="say" lang="en"><blockquote class="hush"><p></p></blockquote><div aria-hidden="true"><p class="say-text"></p><p class="say-by"></p></div><figcaption class="hush"></figcaption></figure>
+<ul class="menu-out"><li><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a></li><li><a href="https://higumalu.com">名片</a></li><li><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></li><li><a href="/higumalu-note/atom.xml">RSS</a></li></ul>
+</div>
+</div>
+</div>
+</nav>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">Image</span> <span class="run">Series</span> <span class="run">Loader</span></span><span class="t-sep">：</span><span class="t-sub">錯誤處理改進</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/topics/pydicomrt/">pydicomRT 開發日誌</a><time datetime="2026-01-06">2026.01.06</time><span>閱讀約 2 分鐘</span></p>
+</div>
+</div>
+</header>
+
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%F0%9F%93%8B-%E8%AE%8A%E5%8B%95%E5%85%A7%E5%AE%B9">📋 變動內容</a></li><li><a href="#%F0%9F%93%81-%E5%8F%97%E5%BD%B1%E9%9F%BF%E6%AA%94%E6%A1%88">📁 受影響檔案</a></li><li><a href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97">💭 熊熊的開發心得</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/pydicomRT/">pydicomRT</a></li><li><a href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/">開發日誌</a></li></ul>
+<div class="prose">
+<p><strong>Commit:</strong> <code>d03e995</code><br><strong>日期：</strong> 2026-01-06</p>
+<hr>
+<h2 id="📋-變動內容">📋 變動內容</h2><p>這次我改進了 <code>image_series_loader.py</code> 中 DICOM 檔案排序的錯誤處理。</p>
+<p><strong>修正內容：</strong><br><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 修正前</span></span><br><span class="line">image_ds_list = sort_ds_list(image_ds_list)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 修正後</span></span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    image_ds_list = sort_ds_list(image_ds_list)</span><br><span class="line"><span class="keyword">except</span> Exception <span class="keyword">as</span> e:</span><br><span class="line">    <span class="keyword">raise</span> ValueError(<span class="string">f&quot;Error sorting DICOM files: <span class="subst">&#123;e&#125;</span>, check if the ImageOrientationPatient attribute is valid&quot;</span>)</span><br></pre></td></tr></table></figure></p>
+<p><strong>改進說明：</strong></p>
+<ol>
+<li><p><strong>更明確的錯誤訊息</strong> — 當排序失敗時，會顯示更具體的錯誤原因，特別是指向 <code>ImageOrientationPatient</code> 屬性的有效性檢查。</p>
+</li>
+<li><p><strong>提升除錯效率</strong> — 在處理大量 DICOM 檔案時，如果某些檔案的 <code>ImageOrientationPatient</code> 缺失或格式錯誤，開發者可以快速定位問題。</p>
+</li>
+<li><p><strong>統一的例外處理</strong> — 將各種可能的排序錯誤包裝成 <code>ValueError</code>，讓呼叫端可以使用統一的方式處理。</p>
+</li>
+</ol>
+<h2 id="📁-受影響檔案">📁 受影響檔案</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">src/pydicomrt/utils/image_series_loader.py</span><br><span class="line">  - load_sorted_image_series 函數錯誤處理強化</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="💭-熊熊的開發心得">💭 熊熊的開發心得</h2><p><strong>Q1: <code>ImageOrientationPatient</code> 缺失或格式錯誤會導致什麼問題？</strong></p>
+<blockquote>
+<p>這個屬性是影像空間定位的關鍵。如果它不見了或格式不對，切片排序會亂掉，3D 重建也會出問題。之前錯誤訊息只說「排序失敗」，根本不知道問題在哪，現在至少知道要去檢查這個屬性。</p>
+</blockquote>
+<p><strong>Q2: 除了錯誤處理，有沒有預防措施可以確保檔案的正確性？</strong></p>
+<blockquote>
+<p>理想的做法是加一個驗證函數，在讀取影像序列之前先檢查所有必要屬性是否完整。這塊我還在考慮怎麼設計比較好，現階段先從錯誤處理下手，讓問題浮現出來再說。</p>
+</blockquote>
+<p><strong>Q3: 這個改進對於批量處理大量 DICOM 檔案時有什麼幫助？</strong></p>
+<blockquote>
+<p>批量處理最怕的就是少數幾顆老鼠屎壞了一鍋粥。假設有 500 張切片，前面 499 張都正常，但第 300 張的方向參數有問題，沒有好的錯誤處理的話可能要跑到最後才知道出錯。現在可以直接從錯誤訊息看出哪張有問題，省下不少除錯時間。</p>
+</blockquote>
+<hr>
+<p>📂 <strong>查看完整差異：</strong> <a target="_blank" rel="noopener" href="https://github.com/higumalu/pydicomRT/commit/d03e995">GitHub</a></p>
+</div>
+
+</div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>前後幾則</h2>
+<div class="log-list"><ol><li><a href="/higumalu-note/2026/02/04/pydicomrt-bspline-float64/" rel="next"><time datetime="2026-02-04">2026.02.04</time><span>BSpline — 位移場類型從 VectorFloat32 改為 VectorFloat64</span></a></li><li><a href="/higumalu-note/2025/12/19/pydicomrt-0-6-4/" rel="prev"><time datetime="2025-12-19">2025.12.19</time><span>版本 0.6.4 — 劑量方向計算修正</span></a></li></ol>
+<p class="all"><a href="/higumalu-note/topics/pydicomrt/">看全部pydicomRT 開發日誌</a></p></div>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/topics/">主題</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=85a21549"></script>
+</body>
+</html>

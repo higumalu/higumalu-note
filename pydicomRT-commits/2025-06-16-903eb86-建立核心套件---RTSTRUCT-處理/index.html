@@ -1,164 +1,17 @@
 <!doctype html>
-<html lang="zh-Hant-TW" data-ink="light">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>pydicomRT｜建立核心套件 — RTSTRUCT 處理 v0.3.1 | Higuma's Note</title>
-<meta name="description" content="我想要把醫學影像操作變簡單——這就是 pydicomRT 最初的念頭。要把 DICOM 處理成可以實際操作的物件，往往得先深入研究儀器的成像原理與資料型態，其中 RT（放射治療）的需求特別複雜。">
-<meta name="author" content="Higumalu">
-<link rel="canonical" href="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-06-16-903eb86-%E5%BB%BA%E7%AB%8B%E6%A0%B8%E5%BF%83%E5%A5%97%E4%BB%B6---RTSTRUCT-%E8%99%95%E7%90%86/">
-<meta property="og:site_name" content="Higuma's Note">
-<meta property="og:locale" content="zh_TW">
-<meta property="og:type" content="article">
-<meta property="og:title" content="pydicomRT｜建立核心套件 — RTSTRUCT 處理 v0.3.1">
-<meta property="og:description" content="我想要把醫學影像操作變簡單——這就是 pydicomRT 最初的念頭。要把 DICOM 處理成可以實際操作的物件，往往得先深入研究儀器的成像原理與資料型態，其中 RT（放射治療）的需求特別複雜。">
-<meta property="og:url" content="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-06-16-903eb86-%E5%BB%BA%E7%AB%8B%E6%A0%B8%E5%BF%83%E5%A5%97%E4%BB%B6---RTSTRUCT-%E8%99%95%E7%90%86/">
-<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-06.webp">
-<meta property="article:published_time" content="2025-06-16T04:00:00.000Z">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#263256">
-<link rel="icon" href="/higumalu-note/img/favicon.png">
-<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
-<link rel="preload" href="/higumalu-note/fonts/round-fbb6a20eb0.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/higumalu-note/fonts/text-54e4dc78a6.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/higumalu-note/fonts/round-42439a9aeb.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/higumalu-note/fonts/text-634b9f3b2d.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-fbb6a20eb0.woff2) format("woff2")}
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-54e4dc78a6.woff2) format("woff2")}
-@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-42439a9aeb.woff2) format("woff2");unicode-range:U+53d7,U+5f71,U+5f97,U+6a94,U+80cc,U+97ff}
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-634b9f3b2d.woff2) format("woff2");unicode-range:U+2194,U+4e4b,U+4e4f,U+4e92,U+4e9b,U+4ee5,U+4f46,U+4fdd,U+5100,U+5148,U+5176,U+5192,U+51fa,U+5206,U+521d,U+5225,U+5275,U+5283,U+529f,U+52a9,U+5305,U+53bb,U+53c3,U+53cd,U+53e6,U+5404,U+542b,U+54e1,U+5543,U+5668,U+56e0,U+570d,U+5730,U+5916,U+592a,U+59cb,U+5b50,U+5b9a,U+5ba2,U+5c0f,U+5c11,U+5c31,U+5e6b,U+5e7e,U+5e8a,U+5ea7,U+5f80,U+5f88,U+5f8c,U+5fc5,U+6015,U+60f3,U+610f,U+6240,U+62fc,U+63cf,U+64cd,U+64da,U+6574,U+6578,U+65e5,U+6613,U+6703,U+6839,U+6a23,U+6a94,U+6b7b,U+6c42,U+6c7a,U+6cd5,U+6d6e,U+6d88,U+6e38,U+6e4a,U+6e96,U+70b8,U+7167,U+7206,U+7269,U+7279,U+73fe,U+7576,U+76f8,U+7814,U+78ba,U+7a76,U+7b2c,U+7b49,U+7bc0,U+7c21,U+7cbe,U+7d30,U+7d81,U+7f3a,U+800c,U+80fd,U+81e8,U+81f4,U+884c,U+88dc,U+8907,U+898f,U+8a73,U+8aaa,U+8def,U+8edf,U+8ff0,U+9055,U+9084,U+908a,U+90a3,U+9580,U+9644,U+96dc,U+96e3,U+9700,U+9760,U+982d,U+9867,U+9ad4}
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-87cb7212f7.woff2) format("woff2")}
-@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-a80d1c86db.woff2) format("woff2")}
-@font-face{font-family:"Alegreya";font-style:italic;font-weight:500;font-display:swap;src:url(/higumalu-note/fonts/quote-ce70c51015.woff2) format("woff2")}
-@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
-@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
-@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
-@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
-html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
-</style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
-<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
-<link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
-<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=0563f75a">
-<script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
-<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=28f19fb2">
-<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
-<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=4ef5241a" media="(prefers-color-scheme:dark)"></noscript>
-<script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
-<script src="/higumalu-note/js/daynight.js?v=e7083367"></script>
-
-<script src="/higumalu-note/js/quotes.js?v=4b986dc1" defer></script>
-<script src="/higumalu-note/js/menu.js?v=fbc1404c" defer></script>
+<title>Higuma&#39;s Note</title>
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2025/06/16/pydicomrt-core-rtstruct/">
+<script>location.replace("/higumalu-note/2025/06/16/pydicomrt-core-rtstruct/"+location.search+location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url=/higumalu-note/2025/06/16/pydicomrt-core-rtstruct/"></noscript>
+<script>try{var t=localStorage.getItem('higuma-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>body{margin:0;min-height:100svh;display:grid;place-content:center;font:500 17px/1.7 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#1d2030}a{color:#8a4a12}html[data-theme=dark]{color-scheme:dark;background:#191c2b}html[data-theme=dark] body{color:#e6e7ee}html[data-theme=dark] a{color:#f0b777}</style>
 <meta name="generator" content="Hexo 5.4.0"></head>
-
-<body class="post">
-<a class="skip" href="#main">跳到主要內容</a>
-<header class="bar">
-<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
-<nav aria-label="主選單">
-<a href="/higumalu-note/#posts">文章</a>
-<a href="/higumalu-note/topics/">主題</a>
-<a href="/higumalu-note/about/">關於</a>
-<a href="/higumalu-note/search/">搜尋</a>
-</nav>
-<div class="bar-end">
-<a class="find-btn" href="/higumalu-note/search/" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 15.8 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
-<button type="button" class="menu-btn" aria-label="打開選單" title="選單" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h15"/><path d="M4.5 12h15"/><path d="M7 18.5h15"/></svg></button>
-</div>
-</header>
-
-<nav class="menu tex2jax_ignore" id="menu" aria-label="網站選單" tabindex="-1" hidden>
-<div class="menu-page">
-<div class="pic" aria-hidden="true"></div>
-<div class="menu-side"><span class="menu-bed" aria-hidden="true"></span><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
-<div class="menu-text">
-<ul class="menu-main"><li><a href="/higumalu-note/#posts">文章</a></li><li><a href="/higumalu-note/topics/">主題</a></li><li><a href="/higumalu-note/about/">關於</a></li></ul>
-<ul class="menu-more"><li><a href="/higumalu-note/archives/">年份</a></li><li><a href="/higumalu-note/tags/">標籤</a></li><li><a href="/higumalu-note/search/">搜尋</a></li></ul>
-<figure class="say" lang="en"><blockquote class="hush"><p></p></blockquote><div aria-hidden="true"><p class="say-text"></p><p class="say-by"></p></div><figcaption class="hush"></figcaption></figure>
-<ul class="menu-out"><li><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a></li><li><a href="https://higumalu.com">名片</a></li><li><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></li><li><a href="/higumalu-note/atom.xml">RSS</a></li></ul>
-</div>
-</div>
-</div>
-</nav>
-
-<main id="main">
-<article>
-
-<header class="hero is-short">
-<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
-
-<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
-<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
-<h1><span class="t-main"><span class="run">建立核心套件</span></span><span class="t-sep">：</span><span class="t-sub">RTSTRUCT 處理 v0.3.1</span></h1>
-<p class="meta"><a class="topic" href="/higumalu-note/topics/pydicomrt/">pydicomRT 開發日誌</a><time datetime="2025-06-16">2025.06.16</time><span>閱讀約 3 分鐘</span></p>
-</div>
-</div>
-</header>
-
-<div class="page">
-<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%F0%9F%8C%B1-%E5%B0%88%E6%A1%88%E8%B5%B7%E6%BA%90%E8%83%8C%E6%99%AF">🌱 專案起源背景</a></li><li><a href="#%F0%9F%93%8B-%E8%AE%8A%E5%8B%95%E5%85%A7%E5%AE%B9">📋 變動內容</a></li><li><a href="#%F0%9F%93%81-%E5%8F%97%E5%BD%B1%E9%9F%BF%E6%AA%94%E6%A1%88">📁 受影響檔案</a></li><li><a href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97">💭 熊熊的開發心得</a></li></ol></nav></details></aside>
-<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
-
-<div class="body">
-<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/">開發日誌</a></li><li><a href="/higumalu-note/tags/pydicomRT/">pydicomRT</a></li></ul>
-<div class="prose">
-<p><strong>Commit:</strong> <code>903eb86</code><br><strong>日期：</strong> 2025-06-16</p>
-<hr>
-<h2 id="🌱-專案起源背景">🌱 專案起源背景</h2><p>我想要把醫學影像操作變簡單——這就是 pydicomRT 最初的念頭。要把 DICOM 處理成可以實際操作的物件，往往得先深入研究儀器的成像原理與資料型態，其中 RT（放射治療）的需求特別複雜。</p>
-<p>我在使用現有的開源工具處理 RTSTRUCT 時發現幾個痛點：</p>
-<ul>
-<li><strong>輪廓資料難以與 3D 影像對齊</strong> — 座標系統之間的轉換缺乏一致性實作</li>
-<li><strong>Mask ↔ Contour 轉換不直覺</strong> — 臨床軟體用 Mask，工程研究用 Contour，中間轉換往往是客製化 script</li>
-<li><strong>IOD 驗證不足</strong> — 自行拼湊的 RTSTRUCT 容易違反 DICOM 標準，上游系統一讀就爆炸</li>
-</ul>
-<p>所以我決定從頭打造一個專門處理 RTSTRUCT 的 Python 套件，讓研究人員用幾行 code 就能操作這些複雜資料，不必自己踩坑。</p>
-<hr>
-<h2 id="📋-變動內容">📋 變動內容</h2><p>這是 pydicomRT 的第一個功能 commit，我建立了核心套件，包含：</p>
-<ul>
-<li><strong>RTSTRUCT 建立與解析</strong> — 可以從頭創建新的 RTSTRUCT 檔案</li>
-<li><strong>3D Mask ↔ Contour 轉換</strong> — 兩邊格式的相互轉換</li>
-<li><strong>座標系統轉換</strong> — Image space ↔ Patient space</li>
-<li><strong>IOD 驗證</strong> — 確保符合 DICOM 標準</li>
-<li><strong>範例腳本</strong> — 附有使用範例</li>
-</ul>
-<p>18 個檔案、1642 行新增代碼，是一個相當完整的起始點。</p>
-<h2 id="📁-受影響檔案">📁 受影響檔案</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">18 files changed, 1642 insertions(+)</span><br><span class="line">src/pydicomrt/rs/</span><br><span class="line">src/pydicomrt/utils/</span><br><span class="line">example/</span><br></pre></td></tr></table></figure>
-<hr>
-<h2 id="💭-熊熊的開發心得">💭 熊熊的開發心得</h2><p><strong>Q1: RTSTRUCT 處理第一版最困難的部分是什麼？</strong></p>
-<blockquote>
-<p>說來可能意外——最難的不是 coding，而是規劃。因為我不確定日後會冒出什麼新需求，在整體架構上特別小心，生怕設計得太死。最後我決定根據 DICOM 資料的類型去設計各式各樣的處理方法，讓子模組各自發展時不會互相綁死。</p>
-</blockquote>
-<p><strong>Q2: Contour Sequence 的格式在網路上資料多嗎？還是主要靠 DICOM 標準文件？</strong></p>
-<blockquote>
-<p>網路上的資料很少，大部分還是得靠 DICOM 標準文件自己啃。另一部分則是我參考了 rt-utils 的實作方式，幫助理解官方文件中那些難以消化的描述。</p>
-</blockquote>
-<p><strong>Q3: 當時有參考其他 Python DICOM 處理庫嗎？pydicomRT 和它們的定位有何不同？</strong></p>
-<blockquote>
-<p>最一開始我確實用 rt-utils 處理 RTSTRUCT 相關資料，但後來發現一些更細節的寫入方式不在這個套件的範圍內——像是 Contour data 的浮點數精度、更詳細的 ROI 設定等。pydicomRT 的定位就是補上這些 rt-utils 照顧不到的地方，變成一個更完整的 RT 專門工具。</p>
-</blockquote>
-<hr>
-<p>📂 <strong>查看完整差異：</strong> <a target="_blank" rel="noopener" href="https://github.com/higumalu/pydicomRT/commit/903eb86">GitHub</a></p>
-</div>
-
-</div>
-</div>
-</article>
-<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>前後幾則</h2>
-<div class="log-list"><ol><li><a href="/higumalu-note/pydicomRT-commits/2025-08-18-6cc3899-Registration-%E6%A8%A1%E7%B5%84%E9%80%B2%E5%A0%B4/" rel="next"><time datetime="2025-08-18">2025.08.18</time><span>Registration 模組進場</span></a></li><li><a href="/higumalu-note/pydicomRT-commits/2025-06-16-c8f78e6-Initial-commit---%E5%B0%88%E6%A1%88%E8%B5%B7%E9%BB%9E/" rel="prev"><time datetime="2025-06-16">2025.06.16</time><span>Initial commit — 專案起點</span></a></li></ol>
-<p class="all"><a href="/higumalu-note/topics/pydicomrt/">看全部pydicomRT 開發日誌</a></p></div>
-</nav>
-</main>
-<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
-<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
-<div class="colophon-me"><h2>關於 HigumaLu</h2>
-<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
-<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
-<dl><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/topics/">主題</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
-</footer>
-
-<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
-<script src="/higumalu-note/js/kumaki.js?v=85a21549"></script>
+<body>
+<p>這篇文章換了網址。<a href="/higumalu-note/2025/06/16/pydicomrt-core-rtstruct/">前往文章</a></p>
 </body>
 </html>
+

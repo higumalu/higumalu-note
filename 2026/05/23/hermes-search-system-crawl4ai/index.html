@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-ink="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搜尋系統建置記（二）—— Crawl4AI + 順手修好的 SearXNG | Higuma's Note</title>
+<meta name="description" content="有了 SearXNG 找到目標網頁之後，下一個問題是：怎麼把網頁轉成乾淨的文字，讓 Hermes 消化？">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2026/05/23/hermes-search-system-crawl4ai/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="搜尋系統建置記（二）—— Crawl4AI + 順手修好的 SearXNG">
+<meta property="og:description" content="有了 SearXNG 找到目標網頁之後，下一個問題是：怎麼把網頁轉成乾淨的文字，讓 Hermes 消化？">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/2026/05/23/hermes-search-system-crawl4ai/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-03.webp">
+<meta property="article:published_time" content="2026-05-23T02:00:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-fbb6a20eb0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-54e4dc78a6.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-d215e5fe6a.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-7a2f7181ba.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-fbb6a20eb0.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-54e4dc78a6.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-d215e5fe6a.woff2) format("woff2");unicode-range:U+4e32,U+50cf,U+5229,U+534a,U+53f0,U+5c0e,U+5f97,U+60f3,U+6230,U+6574,U+679c,U+6b65,U+6bd4,U+7063,U+8017,U+8457,U+8981,U+90fd,U+9694,U+96e2,U+9700,U+9805,U+9a5f,U+9ad4}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-7a2f7181ba.woff2) format("woff2");unicode-range:U+2192-2193,U+22ef,U+26a0,U+4e32,U+4e4b,U+4e7e,U+4e8b,U+4ee4-4ee5,U+4efb,U+4f46,U+4f55,U+4f75,U+4f9b,U+4fbf,U+5019,U+503c,U+505a,U+5074,U+5176,U+518d,U+51fa,U+5206,U+5212,U+5225,U+5229,U+5236,U+524d,U+529b,U+52d9,U+5347,U+534a,U+53cb,U+53cd,U+53d7,U+53f0,U+5404,U+54ea,U+554f,U+555f,U+55ce,U+56de,U+56e0,U+5730,U+5805,U+5916,U+5920,U+592a,U+5982,U+59cb,U+5b50,U+5b9a,U+5c0e,U+5c31,U+5df2,U+5e38,U+5e7e,U+5ee2-5ee3,U+5f31,U+5f88,U+5f8c,U+5fa9,U+5fcd,U+6089,U+60f3,U+610f,U+6158,U+616e,U+6230,U+6240,U+624d,U+6293,U+6295,U+62c6,U+6301,U+6309,U+6389,U+639b,U+63a7,U+63d0,U+641e,U+6458,U+6574,U+65b7,U+665a,U+6703,U+670d,U+671f,U+6771,U+679c,U+67e5,U+689d,U+68c4,U+695a,U+6a5f,U+6aa2,U+6b04,U+6b65,U+6c92,U+6cd5,U+6d41,U+6d6e,U+6de8,U+6df7,U+6df9,U+6e05,U+7063,U+7121,U+7136,U+7167,U+719f,U+7206,U+722c,U+7279,U+72c0,U+7368,U+73fe,U+7576,U+7591,U+76ee,U+76f8,U+7779,U+7814,U+795e,U+79c1,U+79d2,U+7a69,U+7a76,U+7b2c,U+7bb1,U+7cbe,U+7cfe,U+7d1a,U+7d93,U+7dd2,U+7e2b,U+800c,U+80fd,U+8106,U+820a,U+842c,U+8457,U+88ab,U+897f,U+898b,U+8a71,U+8b58,U+8d70,U+8d81,U+8db3,U+8dd1,U+8def,U+8fa6,U+9000,U+901a,U+9084,U+90a3,U+90fd,U+9215,U+964d,U+9650,U+9663,U+96b1,U+96db,U+9700,U+9760,U+97ff,U+9801,U+9810,U+982d,U+99ac,U+9ad4,U+9ad8,U+9ed1,U+ff1f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-484a5efb09.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-79e07243a4.woff2) format("woff2")}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:500;font-display:swap;src:url(/higumalu-note/fonts/quote-ce70c51015.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
+<link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
+<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=0563f75a">
+<script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=28f19fb2">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=4ef5241a" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
+<script src="/higumalu-note/js/daynight.js?v=e7083367"></script>
+
+<script src="/higumalu-note/js/quotes.js?v=4b986dc1" defer></script>
+<script src="/higumalu-note/js/menu.js?v=fbc1404c" defer></script>
+<meta name="generator" content="Hexo 5.4.0"></head>
+
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/topics/">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/">搜尋</a>
+</nav>
+<div class="bar-end">
+<a class="find-btn" href="/higumalu-note/search/" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 15.8 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+<button type="button" class="menu-btn" aria-label="打開選單" title="選單" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h15"/><path d="M4.5 12h15"/><path d="M7 18.5h15"/></svg></button>
+</div>
+</header>
+
+<nav class="menu tex2jax_ignore" id="menu" aria-label="網站選單" tabindex="-1" hidden>
+<div class="menu-page">
+<div class="pic" aria-hidden="true"></div>
+<div class="menu-side"><span class="menu-bed" aria-hidden="true"></span><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="menu-text">
+<ul class="menu-main"><li><a href="/higumalu-note/#posts">文章</a></li><li><a href="/higumalu-note/topics/">主題</a></li><li><a href="/higumalu-note/about/">關於</a></li></ul>
+<ul class="menu-more"><li><a href="/higumalu-note/archives/">年份</a></li><li><a href="/higumalu-note/tags/">標籤</a></li><li><a href="/higumalu-note/search/">搜尋</a></li></ul>
+<figure class="say" lang="en"><blockquote class="hush"><p></p></blockquote><div aria-hidden="true"><p class="say-text"></p><p class="say-by"></p></div><figcaption class="hush"></figcaption></figure>
+<ul class="menu-out"><li><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a></li><li><a href="https://higumalu.com">名片</a></li><li><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></li><li><a href="/higumalu-note/atom.xml">RSS</a></li></ul>
+</div>
+</div>
+</div>
+</nav>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">搜尋系統建置記（二）</span></span><span class="t-sep">：</span><span class="t-sub">Crawl4AI + 順手修好的 SearXNG</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/topics/lab/">熊熊實驗室</a><time datetime="2026-05-23">2026.05.23</time><span>閱讀約 5 分鐘</span></p>
+</div>
+</div>
+</header>
+
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%F0%9F%A6%9E-%E7%82%BA%E4%BB%80%E9%BA%BC%E9%9C%80%E8%A6%81-Crawl4AI">🦞 為什麼需要 Crawl4AI</a></li><li><a href="#%F0%9F%90%B3-Docker-%E5%AE%89%E8%A3%9D%EF%BC%9A%E6%AF%94%E6%83%B3%E5%83%8F%E4%B8%AD%E9%A0%86%E5%88%A9">🐳 Docker 安裝：比想像中順利</a></li><li><a href="#%E2%9D%8C-MCP-%E7%9A%84%E6%95%99%E8%A8%93%EF%BC%9A%E4%B8%8D%E6%98%AF%E6%89%80%E6%9C%89%E5%AE%98%E6%96%B9%E6%96%B9%E6%A1%88%E9%83%BD%E8%83%BD%E7%94%A8">❌ MCP 的教訓：不是所有官方方案都能用</a></li><li><a href="#%F0%9F%94%8D-%E9%A0%86%E6%89%8B%E4%BF%AE%E5%A5%BD%E7%9A%84-SearXNG-%E5%9D%91">🔍 順手修好的 SearXNG 坑</a></li><li><a href="#%F0%9F%94%97-%E4%B8%B2%E4%B8%8A-Hermes%EF%BC%9AREST-API-Skill-%E6%A8%A1%E5%BC%8F">🔗 串上 Hermes：REST API Skill 模式</a></li><li><a href="#%F0%9F%93%8B-%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%AF%A6%E6%88%B0%EF%BC%9A%E5%8F%B0%E7%81%A3-AI-%E5%8D%8A%E5%B0%8E%E9%AB%94%E7%A0%94%E7%A9%B6">📋 第一次實戰：台灣 AI 半導體研究</a></li><li><a href="#%F0%9F%92%A1-%E6%95%B4%E5%90%88%E8%A8%AD%E8%A8%88%EF%BC%9A%E9%9A%94%E9%9B%A2%E5%BC%8F%E6%9E%B6%E6%A7%8B">💡 整合設計：隔離式架構</a></li><li><a href="#%F0%9F%93%8A-%E6%9C%80%E7%B5%82%E6%88%90%E6%9E%9C">📊 最終成果</a></li><li><a href="#%F0%9F%92%AD-%E7%86%8A%E7%86%8A%E7%9A%84%E9%96%8B%E7%99%BC%E5%BF%83%E5%BE%97">💭 熊熊的開發心得</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/Docker/">Docker</a></li><li><a href="/higumalu-note/tags/Hermes/">Hermes</a></li><li><a href="/higumalu-note/tags/%E6%90%9C%E5%B0%8B%E7%B3%BB%E7%B5%B1/">搜尋系統</a></li><li><a href="/higumalu-note/tags/self-host/">self-host</a></li><li><a href="/higumalu-note/tags/Crawl4AI/">Crawl4AI</a></li><li><a href="/higumalu-note/tags/%E7%88%AC%E8%9F%B2/">爬蟲</a></li></ul>
+<div class="prose">
+<h2 id="🦞-為什麼需要-Crawl4AI">🦞 為什麼需要 Crawl4AI</h2><p>有了 SearXNG 找到目標網頁之後，下一個問題是：</p>
+<blockquote>
+<p><strong>怎麼把網頁轉成乾淨的文字，讓 Hermes 消化？</strong></p>
+</blockquote>
+<p>用 <code>curl</code> 直接抓 HTML 通常慘不忍睹——廣告、側欄、浮動按鈕全部混在一起。要做深度研究就需要一個能把網頁轉成「乾淨 Markdown」的服務，這就是 <strong>Crawl4AI</strong>。</p>
+<hr>
+<h2 id="🐳-Docker-安裝：比想像中順利">🐳 Docker 安裝：比想像中順利</h2><p>Crawl4AI 官方提供 Docker 安裝，一條指令搞定：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">docker pull crawl4ai/chrome-less:latest</span><br><span class="line">docker run -d -p 11235:8000 crawl4ai/chrome-less:latest</span><br></pre></td></tr></table></figure>
+<blockquote>
+<p>✅ 這次沒有踩 Port 坑——Docker 起來後服務正常 Listen，REST API 直接可用。</p>
+</blockquote>
+<hr>
+<h2 id="❌-MCP-的教訓：不是所有官方方案都能用">❌ MCP 的教訓：不是所有官方方案都能用</h2><p>Crawl4AI 官方有 MCP Bridge（<code>mcp_bridge.py</code>），熊熊一開始也想走 MCP 整合路線。</p>
+<p>結果⋯⋯</p>
+<blockquote>
+<p>⚠️ <strong>MCP 在 Hermes 不支援</strong></p>
+<p>折騰了一陣子才搞清楚：MCP 那套在 Hermes 生態系裡走不通。放棄的當下，其實沒那麼糾結——因為 MCP 的問題在於「<strong>Agent 沒辦法知道自己的 MCP 問題出在哪</strong>」。</p>
+<p>用 Skill 的話，Agent 可以看見整個流程、找出哪一步出錯、修正後再試一次。但 MCP 是黑箱，出問題時 Agent 看不到任何資訊，沒辦法做診斷和修復。</p>
+<p>果斷放棄 MCP，改走 <strong>REST API</strong> 路線。</p>
+</blockquote>
+<hr>
+<h2 id="🔍-順手修好的-SearXNG-坑">🔍 順手修好的 SearXNG 坑</h2><p>研究 Crawl4AI 的過程中，熊熊順便檢查了一下 SearXNG 的狀態⋯⋯</p>
+<p>然後發現之前架的時候，port 設定一直沒對上、JSON API 也沒開。趁著研究的精神還在，全部修好。</p>
+<blockquote>
+<p>💡 <strong>收穫</strong>：有時候研究新東西時順便回頭看舊系統，反而是最對的時機——因為那時候對整個架構已經足夠熟悉，能一次看出好幾個問題。</p>
+</blockquote>
+<hr>
+<h2 id="🔗-串上-Hermes：REST-API-Skill-模式">🔗 串上 Hermes：REST API Skill 模式</h2><p>Crawl4AI REST API 的用法：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> urllib.request, json</span><br><span class="line"></span><br><span class="line">data = json.dumps(&#123;</span><br><span class="line">    <span class="string">&quot;url&quot;</span>: <span class="string">&quot;https://example.com/article&quot;</span>,</span><br><span class="line">    <span class="string">&quot;f&quot;</span>: <span class="string">&quot;fit&quot;</span>        <span class="comment"># fit = 適合研究的乾淨格式</span></span><br><span class="line">&#125;).encode()</span><br><span class="line"></span><br><span class="line">req = urllib.request.Request(</span><br><span class="line">    <span class="string">&quot;http://localhost:11235/md&quot;</span>,</span><br><span class="line">    data=data,</span><br><span class="line">    headers=&#123;<span class="string">&quot;Content-Type&quot;</span>: <span class="string">&quot;application/json&quot;</span>&#125;</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">with</span> urllib.request.urlopen(req, timeout=<span class="number">120</span>) <span class="keyword">as</span> r:</span><br><span class="line">    result = json.loads(r.read())</span><br><span class="line">    markdown = result.get(<span class="string">&quot;markdown&quot;</span>, <span class="string">&quot;&quot;</span>)</span><br></pre></td></tr></table></figure>
+<p>整個研究 Pipeline：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">SearXNG 搜尋（port 18080）→ 拿到 URL 列表</span><br><span class="line">         ↓</span><br><span class="line">Crawl4AI 批量爬取（port 11235）→ 乾淨的 Markdown 文章</span><br><span class="line">         ↓</span><br><span class="line">Subagent 摘要 → 濃縮成研究報告</span><br></pre></td></tr></table></figure>
+<hr>
+<h2 id="📋-第一次實戰：台灣-AI-半導體研究">📋 第一次實戰：台灣 AI 半導體研究</h2><p>設定完成後立馬實戰，研究「台灣 AI 半導體」相關文章。</p>
+<p>結果：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>耗時</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SearXNG 搜尋（5 個結果）</td>
+<td>2.8 秒</td>
+</tr>
+<tr>
+<td>Crawl4AI 爬取 + 轉 Markdown</td>
+<td>22.7 秒</td>
+</tr>
+<tr>
+<td>Subagent 摘要（45 萬字→800 字）</td>
+<td>170 秒</td>
+</tr>
+<tr>
+<td><strong>總計</strong></td>
+<td><strong>~3 分鐘</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>第一次跑 Pipeline 的時候，高於預期。原本以為會再折騰一陣子，結果意外地順利 😄</p>
+<blockquote>
+<p>Subagent 分 9 次讀取 45 萬字，context 完全沒爆。這就是 <strong>Map-Reduce</strong> 的好處——拆開處理再合併，LLM 的 context 就不會被淹沒。</p>
+</blockquote>
+<hr>
+<h2 id="💡-整合設計：隔離式架構">💡 整合設計：隔離式架構</h2><p>後來在設計 BFS Research Skill 的時候，熊熊特別堅持一個原則：</p>
+<blockquote>
+<p>🔒 <strong>Fault Isolation（故障隔離）</strong></p>
+<p>Crawl4AI 和 SearXNG 都是「可選加強模組」——任何一個掛掉，BFS Research 都能無縫降級，不受影響。</p>
+</blockquote>
+<p>這個設計不是一開始就想好的，而是在做到一半時熊熊自己意識到的問題。</p>
+<p>當時的設計雛形是 SearXNG → Crawl4AI 直接串在一起。後來熊熊提出疑慮：如果 Crawl4AI 掛了，整個研究流程就全部報廢，太脆弱了。所以改成各自獨立——Crawl4AI 在的時候可以做深度爬取，掛掉的時候退回單純的文字摘要，流程照常跑。</p>
+<p><strong>模組各自是自己的，壞掉的不會拖垮整個系統。</strong></p>
+<hr>
+<h2 id="📊-最終成果">📊 最終成果</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Crawl4AI 版本</strong></td>
+<td>chrome-less latest</td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td>11235</td>
+</tr>
+<tr>
+<td><strong>API</strong></td>
+<td>REST（放棄 MCP）</td>
+</tr>
+<tr>
+<td><strong>Markdown 格式</strong></td>
+<td><code>fit</code>（乾淨研究版）</td>
+</tr>
+<tr>
+<td><strong>SearXNG Port</strong></td>
+<td>18080（修正後）</td>
+</tr>
+<tr>
+<td><strong>JSON API</strong></td>
+<td>✅ 已啟用</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>兩套系統全部就緒，研究能力從「能用」升級到「能打」。</p>
+<hr>
+<h2 id="💭-熊熊的開發心得">💭 熊熊的開發心得</h2><p>整件事值得嗎？<strong>值得</strong>。折騰了好幾個晚上，但現在有了一套完全自己可控、隱私友好、不靠第三方 API 限制的研究系統。幾個晚上的投入換來長期穩定的能力，很划算。</p>
+</div>
+
+</div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>接著讀</h2>
+<ol class="rows">
+<li class="row series " data-art="03" data-spare="06"><div class="words"><h3>搜尋系統建置記</h3><ol><li><a href="/higumalu-note/2026/05/22/hermes-search-system-searxng/"><span class="vol">（一）</span><span>SearXNG Docker 部署踩坑實錄 <span class="min">3 分鐘</span></span></a></li><li><a href="/higumalu-note/2026/05/23/hermes-search-system-crawl4ai/" aria-current="page"><span class="vol">（二）</span><span>Crawl4AI + 順手修好的 SearXNG <span class="min">5 分鐘</span></span></a></li></ol><p class="meta"><span class="topic">熊熊實驗室</span><span><time datetime="2026-05-22">2026.05.22</time> 到 <time datetime="2026-05-23">05.23</time></span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-03.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="g-summer" data-spare="06"><div class="words"><h3><a href="/higumalu-note/2026/05/30/hermesbear-retrospective/"><span class="t-main">HermesBear 誕生記</span><span class="t-sep">：</span><span class="t-sub">一個月來的折騰與樂趣</span></a></h3><p class="meta"><span class="topic">熊熊實驗室</span><time datetime="2026-05-30">2026.05.30</time><span>4 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-g-summer.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+</ol>
+<script>Covers.below()</script>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/topics/">主題</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=85a21549"></script>
+</body>
+</html>

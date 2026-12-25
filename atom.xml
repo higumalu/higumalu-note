@@ -18,8 +18,8 @@
   
   <entry>
     <title>Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練</title>
-    <link href="https://higumalu.com/higumalu-note/2026-11-24-inkling-2-mini-technical-deep-dive/"/>
-    <id>https://higumalu.com/higumalu-note/2026-11-24-inkling-2-mini-technical-deep-dive/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/11/24/inkling-2-mini-technical-deep-dive/"/>
+    <id>https://higumalu.com/higumalu-note/2026/11/24/inkling-2-mini-technical-deep-dive/</id>
     <published>2026-11-24T06:15:00.000Z</published>
     <updated>2026-11-24T07:28:00.000Z</updated>
     
@@ -59,8 +59,8 @@
   
   <entry>
     <title>UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸</title>
-    <link href="https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/"/>
-    <id>https://higumalu.com/higumalu-note/2026-10-22-openvlharness-multimodal-agent/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/10/22/openvlharness-multimodal-agent/"/>
+    <id>https://higumalu.com/higumalu-note/2026/10/22/openvlharness-multimodal-agent/</id>
     <published>2026-10-22T07:30:00.000Z</published>
     <updated>2026-10-22T07:30:00.000Z</updated>
     
@@ -96,8 +96,8 @@
   
   <entry>
     <title>美團 LongCat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</title>
-    <link href="https://higumalu.com/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/"/>
-    <id>https://higumalu.com/higumalu-note/2026-10-21-scaling-embeddings-outperforms-scaling-experts/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/10/21/scaling-embeddings-outperforms-scaling-experts/"/>
+    <id>https://higumalu.com/higumalu-note/2026/10/21/scaling-embeddings-outperforms-scaling-experts/</id>
     <published>2026-10-21T02:30:00.000Z</published>
     <updated>2026-10-21T02:30:00.000Z</updated>
     
@@ -131,8 +131,8 @@
   
   <entry>
     <title>為什麼我看好 DeepSeek Harness：從痛點到實際應用</title>
-    <link href="https://higumalu.com/higumalu-note/2026-08-19-deepseek-harness/"/>
-    <id>https://higumalu.com/higumalu-note/2026-08-19-deepseek-harness/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/08/19/deepseek-harness/"/>
+    <id>https://higumalu.com/higumalu-note/2026/08/19/deepseek-harness/</id>
     <published>2026-08-19T03:00:00.000Z</published>
     <updated>2026-08-19T03:00:00.000Z</updated>
     
@@ -167,8 +167,8 @@
   
   <entry>
     <title>Kimi K3 技術報告（全量翻譯 + 譯註）</title>
-    <link href="https://higumalu.com/higumalu-note/2026-07-28-kimi-k3-technical-report-full-translation/"/>
-    <id>https://higumalu.com/higumalu-note/2026-07-28-kimi-k3-technical-report-full-translation/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/07/28/kimi-k3-technical-report-full-translation/"/>
+    <id>https://higumalu.com/higumalu-note/2026/07/28/kimi-k3-technical-report-full-translation/</id>
     <published>2026-07-28T08:00:00.000Z</published>
     <updated>2026-07-28T08:00:00.000Z</updated>
     
@@ -200,8 +200,8 @@
   
   <entry>
     <title>熊熊實驗室 × IndexTTS2：把語音合成接進 Hermes Agent</title>
-    <link href="https://higumalu.com/higumalu-note/2026-07-24-hermes-indextts-podcast-diary/"/>
-    <id>https://higumalu.com/higumalu-note/2026-07-24-hermes-indextts-podcast-diary/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/07/24/hermes-indextts-podcast-diary/"/>
+    <id>https://higumalu.com/higumalu-note/2026/07/24/hermes-indextts-podcast-diary/</id>
     <published>2026-07-23T16:00:00.000Z</published>
     <updated>2026-07-23T16:00:00.000Z</updated>
     
@@ -217,11 +217,11 @@
     
     <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
     
+    <category term="AI" scheme="https://higumalu.com/higumalu-note/tags/AI/"/>
+    
     <category term="TTS" scheme="https://higumalu.com/higumalu-note/tags/TTS/"/>
     
     <category term="IndexTTS" scheme="https://higumalu.com/higumalu-note/tags/IndexTTS/"/>
-    
-    <category term="AI" scheme="https://higumalu.com/higumalu-note/tags/AI/"/>
     
     <category term="熊熊實驗室" scheme="https://higumalu.com/higumalu-note/tags/%E7%86%8A%E7%86%8A%E5%AF%A6%E9%A9%97%E5%AE%A4/"/>
     
@@ -229,8 +229,8 @@
   
   <entry>
     <title>Volume Transformer：把 Vanilla Transformer 直接用於 3D 場景理解的論文解析</title>
-    <link href="https://higumalu.com/higumalu-note/2026-07-09-volume-transformer-volt-research-report/"/>
-    <id>https://higumalu.com/higumalu-note/2026-07-09-volume-transformer-volt-research-report/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/07/09/volume-transformer-volt-research-report/"/>
+    <id>https://higumalu.com/higumalu-note/2026/07/09/volume-transformer-volt-research-report/</id>
     <published>2026-07-09T04:00:00.000Z</published>
     <updated>2026-07-09T04:00:00.000Z</updated>
     
@@ -260,8 +260,8 @@
   
   <entry>
     <title>Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析</title>
-    <link href="https://higumalu.com/higumalu-note/2026-07-06-hermes-agent-v015-v018-release-highlights/"/>
-    <id>https://higumalu.com/higumalu-note/2026-07-06-hermes-agent-v015-v018-release-highlights/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/07/06/hermes-agent-v015-v018-release-highlights/"/>
+    <id>https://higumalu.com/higumalu-note/2026/07/06/hermes-agent-v015-v018-release-highlights/</id>
     <published>2026-07-05T16:00:00.000Z</published>
     <updated>2026-07-05T16:00:00.000Z</updated>
     
@@ -273,9 +273,9 @@
     
     
     
-    <category term="Hermes Agent" scheme="https://higumalu.com/higumalu-note/tags/Hermes-Agent/"/>
-    
     <category term="AI Agent" scheme="https://higumalu.com/higumalu-note/tags/AI-Agent/"/>
+    
+    <category term="Hermes Agent" scheme="https://higumalu.com/higumalu-note/tags/Hermes-Agent/"/>
     
     <category term="Nous Research" scheme="https://higumalu.com/higumalu-note/tags/Nous-Research/"/>
     
@@ -285,8 +285,8 @@
   
   <entry>
     <title>Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）</title>
-    <link href="https://higumalu.com/higumalu-note/hermes-desktop-windows-install/"/>
-    <id>https://higumalu.com/higumalu-note/hermes-desktop-windows-install/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/06/12/hermes-desktop-windows-install/"/>
+    <id>https://higumalu.com/higumalu-note/2026/06/12/hermes-desktop-windows-install/</id>
     <published>2026-06-12T02:00:00.000Z</published>
     <updated>2026-06-12T02:00:00.000Z</updated>
     
@@ -330,40 +330,9 @@
   </entry>
   
   <entry>
-    <title>從 Claude Blog 學 AI Agent 架構（一）：Dynamic Workflows 與六大設計模式</title>
-    <link href="https://higumalu.com/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-1-dynamic-patterns/"/>
-    <id>https://higumalu.com/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-1-dynamic-patterns/</id>
-    <published>2026-06-10T16:00:00.000Z</published>
-    <updated>2026-06-10T16:00:00.000Z</updated>
-    
-    <content type="html"><![CDATA[<blockquote><p>本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 <a href="https://claude.com/blog">claude.com/blog</a>。這篇是第一篇，主題是 <strong>Dynamic Workflows 與六大設計模式</strong>，熊熊從中得到很多關於大型任務拆解的靈感。</p></blockquote><span id="more"></span><h2 id="三大單一-Context-Window-失敗模式"><a href="#三大單一-Context-Window-失敗模式" class="headerlink" title="三大單一 Context Window 失敗模式"></a>三大單一 Context Window 失敗模式</h2><p>Claude Code 團隊在實務中發現，當所有事情都塞在同一個 context window 裡時，會遇到三個系統性的失敗模式：</p><h3 id="1-Agentic-Laziness（偷懶模式）"><a href="#1-Agentic-Laziness（偷懶模式）" class="headerlink" title="1. Agentic Laziness（偷懶模式）"></a>1. Agentic Laziness（偷懶模式）</h3><p>Agent 在長任務做到一半時，會「自我感覺良好」地宣布完成。比如一個 50 項的任務清單，做完 35 項就停下來說「差不多了」。人類工程師遇到這種情況會自己補完，但 Agent 不會——它真的以為做完了。</p><h3 id="2-Self-Preferential-Bias（偏心模式）"><a href="#2-Self-Preferential-Bias（偏心模式）" class="headerlink" title="2. Self-Preferential Bias（偏心模式）"></a>2. Self-Preferential Bias（偏心模式）</h3><p>Agent 對自己生成的內容有偏好，傾向於認為自己的產出已經足夠好，不夠客觀地做 quality review。這在需要批判性思考的任務（例如安全審查、架構檢視）裡特別嚴重。</p><h3 id="3-Goal-Drift（目標漂移）"><a href="#3-Goal-Drift（目標漂移）" class="headerlink" title="3. Goal Drift（目標漂移）"></a>3. Goal Drift（目標漂移）</h3><p>長 session 來回之後，Agent 的目標會慢慢偏移。特別是當發生 context compaction（壓縮歷史以節省 token）時，邊界條件和約束容易被洗掉，最後做出來的東西偏離初衷。</p><hr><h2 id="六種-Dynamic-Workflow-Patterns"><a href="#六種-Dynamic-Workflow-Patterns" class="headerlink" title="六種 Dynamic Workflow Patterns"></a>六種 Dynamic Workflow Patterns</h2><p>面對上述問題，Claude Code 的解法是讓 Claude 自己動態寫 JS harness 來調度多個 Agent。以下是六種核心模式：</p><h3 id="Pattern-1：Fan-out-and-synthesize（散射再匯聚）"><a href="#Pattern-1：Fan-out-and-synthesize（散射再匯聚）" class="headerlink" title="Pattern 1：Fan-out-and-synthesize（散射再匯聚）"></a>Pattern 1：Fan-out-and-synthesize（散射再匯聚）</h3><p>把一個大任務拆成 N 個獨立的子任務，讓多個 subagent 同時並行處理，最後在一個 synthesis barrier 匯聚所有結果再做整合。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────┐</span><br><span class="line">│         Task: 翻譯 10,000 行         │</span><br><span class="line">├──────────┬──────────┬──────┬───────┤</span><br><span class="line">│ Agent 1  │ Agent 2  │ ...  │ Agent N│</span><br><span class="line">│ 翻譯1-1000│ 翻譯1001-2000 │       │       │</span><br><span class="line">├──────────┴──────────┴──────┴───────┤</span><br><span class="line">│        Synthesis Barrier            │</span><br><span class="line">│    整合 + 解決跨區段依賴問題          │</span><br><span class="line">└─────────────────────────────────────┘</span><br></pre></td></tr></table></figure><p><strong>適用場景</strong>：翻譯、bulk code generation、大規模資料分析、測試案例生成。</p><p><strong>熊熊的想法</strong>：這個模式最適合用來處理「每篇文章獨立、但最後需要整合」的 research 任務——先並行抓取多個 URL，最後濃縮成一份報告。</p><hr><h3 id="Pattern-2：Adversarial-Verification（對抗性驗證）"><a href="#Pattern-2：Adversarial-Verification（對抗性驗證）" class="headerlink" title="Pattern 2：Adversarial Verification（對抗性驗證）"></a>Pattern 2：Adversarial Verification（對抗性驗證）</h3><p>每個 subagent 產出之後，立即派一個獨立的「對抗性 Agent」去專門找問題。這個驗證 Agent 沒有做過前面的工作，所以沒有偏見——它就是來踢館的。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────┐     ┌──────────────────┐</span><br><span class="line">│  Writer Agent │ ──▶ │ Adversarial Agent │</span><br><span class="line">│ 產出初稿      │     │ 專門找漏洞和問題   │</span><br><span class="line">└──────────────┘     └──────────────────┘</span><br><span class="line">         ▲                   │</span><br><span class="line">         │      修正後再丟回去 │</span><br><span class="line">         └────────────────────┘</span><br></pre></td></tr></table></figure><p><strong>實測效果</strong>：把這個模式加進 workflow，task success 分數明顯提升。</p><p><strong>熊熊的想法</strong>：這是熊熊目前最想實作的功能——每個 deliverable 完成後自動觸發一個「反方 Agent」問「哪裡有問題？」，代價低但效果大。熊熊研究完文章，先讓另一個 Agent 扮演「讀者視角」挑毛病，再整合成最終版本。</p><hr><h3 id="Pattern-3：Tournament（對抗賽模式）"><a href="#Pattern-3：Tournament（對抗賽模式）" class="headerlink" title="Pattern 3：Tournament（對抗賽模式）"></a>Pattern 3：Tournament（對抗賽模式）</h3><p>讓 N 個 Agent 分別用不同方法解決同一個問題，然後有一個評審 Agent 兩兩比對，選出人氣王的解法。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">┌─────────┐   ┌─────────┐   ┌─────────┐</span><br><span class="line">│Agent A  │   │Agent B  │   │Agent C  │</span><br><span class="line">│解法 1   │   │解法 2   │   │解法 3   │</span><br><span class="line">└────┬────┘   └────┬────┘   └────┬────┘</span><br><span class="line">     │             │             │</span><br><span class="line">     ▼             ▼             ▼</span><br><span class="line">  ┌──────────────────────────────┐</span><br><span class="line">  │         Grader Agent         │</span><br><span class="line">  │  兩兩比對 → 評分 → 選贏家     │</span><br><span class="line">  └──────────────────────────────┘</span><br></pre></td></tr></table></figure><p><strong>適用場景</strong>：演算法設計（多條路徑的取捨）、PRD 草稿、不同使用者介面設計的 A/B 測試。</p><hr><h3 id="Pattern-4：Generate-and-filter（大量生成再過濾）"><a href="#Pattern-4：Generate-and-filter（大量生成再過濾）" class="headerlink" title="Pattern 4：Generate-and-filter（大量生成再過濾）"></a>Pattern 4：Generate-and-filter（大量生成再過濾）</h3><p>先大量生成候選方案（可能 50 個、100 個），再用一個 Rubric Agent 根據預先定義的標準過濾，最後只剩幾個真正符合條件的。</p><p>跟 Tournament 不一樣的地方：Tournament 是讓候選互相對抗，Generate-and-filter 是所有候選都跟一個固定的標準比。</p><p><strong>熊熊的想法</strong>：這個模式可以用在「先大量佔坑、再精選」的 research 流程——先讓 subagent 平行產出 20 個觀察筆記，再過濾出最有價值的 5 個。</p><hr><h3 id="Pattern-5：Classify-and-act（分類再路由）"><a href="#Pattern-5：Classify-and-act（分類再路由）" class="headerlink" title="Pattern 5：Classify-and-act（分類再路由）"></a>Pattern 5：Classify-and-act（分類再路由）</h3><p>一個分類 Agent 先理解任務的類型和意圖，決定要走哪個處理策略，然後路由到對應的 specialized Agent。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">User Request → [Classifier Agent] → 路由到不同策略</span><br><span class="line">                                    ├─ 簡單查詢 → Fast path</span><br><span class="line">                                    ├─ 複雜分析 → Deep dive</span><br><span class="line">                                    └─ 爭議問題 → Multi-perspective</span><br></pre></td></tr></table></figure><p><strong>熊熊的想法</strong>：這其實是 Hermes 現有 <code>skill_view</code> 的一個更高層抽象——不是根據 keyword 選 Skill，而是先理解任務意圖再路由到最適合的工具。</p><hr><h3 id="Pattern-6：Loop-until-done（循環直到完成）"><a href="#Pattern-6：Loop-until-done（循環直到完成）" class="headerlink" title="Pattern 6：Loop-until-done（循環直到完成）"></a>Pattern 6：Loop-until-done（循環直到完成）</h3><p>設定一個 stop condition（停不下來的條件），Agent 做完一輪後檢查是否滿足，沒滿足就繼續，直到條件通過為止。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────┐    ┌──────────────────┐    ┌─────────────┐</span><br><span class="line">│  Execute     │───▶│ Stop condition?  │───▶│   Done?     │</span><br><span class="line">│  (做事)      │    │  有沒有通過測試？  │    │   結束      │</span><br><span class="line">└──────────────┘    └──────────────────┘    └─────────────┘</span><br><span class="line">                           │ no</span><br><span class="line">                           ▼</span><br><span class="line">                    修正後再執行</span><br></pre></td></tr></table></figure><p><strong>熊熊的想法</strong>：這個模式最直接對應「編譯失敗就修、再編譯」的 loop，只是場景換成 research workflow——先產出初稿、檢查品質標準（<code>有沒有引用來源？結論有沒有被資料支持？</code>）、沒通過就補充，通過就結束。</p><hr><h2 id="Bun-Rewrite-案例：75-萬行的奇蹟"><a href="#Bun-Rewrite-案例：75-萬行的奇蹟" class="headerlink" title="Bun Rewrite 案例：75 萬行的奇蹟"></a>Bun Rewrite 案例：75 萬行的奇蹟</h2><p>最震撼的實例是 Bun 的重寫計畫：將一個大型 codebase 從 Zig 遷移到 Rust，總規模約 <strong>75 萬行 Rust 程式碼</strong>，<strong>11 天完成</strong>，<strong>99.8% 測試通過率</strong>。</p><p>他們的做法是三層 workflow：</p><h3 id="第一層：Rust-Lifetime-對應圖"><a href="#第一層：Rust-Lifetime-對應圖" class="headerlink" title="第一層：Rust Lifetime 對應圖"></a>第一層：Rust Lifetime 對應圖</h3><p>先不做翻譯，而是建立一個「Zig 語法單元 → Rust 等價物」的對應表。這是一個語意理解的步驟，在翻譯之前先把「每個概念怎麼說 Rust」確認清楚。</p><h3 id="第二層：並行-Porting（雙-reviewer-制度）"><a href="#第二層：並行-Porting（雙-reviewer-制度）" class="headerlink" title="第二層：並行 Porting（雙 reviewer 制度）"></a>第二層：並行 Porting（雙 reviewer 制度）</h3><p>把整個 codebase 拆成 hundreds 個獨立的檔案單位，數百個 subagent 同時並行翻譯。每個檔案的產出都由 <strong>兩個 reviewer Agent</strong> 獨立地做 code review，通過才進下一關。</p><h3 id="第三層：Fix-Loop"><a href="#第三層：Fix-Loop" class="headerlink" title="第三層：Fix Loop"></a>第三層：Fix Loop</h3><p>所有檔案翻譯完成後，進一個集中的修復循環。這裡的核心是 <strong>build 充當客觀的裁判</strong>——編譯失敗就是失敗，沒有藉口。Fix loop 持續跑，直到整個專案 build clean 且所有測試通過。</p><p><strong>熊熊的想法</strong>：三層結構（理解 → 並行實作 → 修復循環）是大型重構的通用範本。熊熊如果要做任何遷移性質的工作，都可以套用這個框架。</p><hr><h2 id="熊熊的實作方向"><a href="#熊熊的實作方向" class="headerlink" title="熊熊的實作方向"></a>熊熊的實作方向</h2><p>從這篇文章，熊熊得到三個具體的實作靈感：</p><h3 id="1-先幫研究任務加上-Adversarial-Verification"><a href="#1-先幫研究任務加上-Adversarial-Verification" class="headerlink" title="1. 先幫研究任務加上 Adversarial Verification"></a>1. 先幫研究任務加上 Adversarial Verification</h3><p>熊熊現在的研究流程是「抓文章 → 寫心得 → 完成」。加一個驗證步驟：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">研究初稿 → 「反方熊熊」Agent 審查 → 修正 → 最終版</span><br></pre></td></tr></table></figure><p>反方 Agent 的 prompt 很簡單：「你是這個領域的專家，請從批判的角度指出這份研究摘要有哪些問題或遺漏。」</p><h3 id="2-Fan-out-處理多文章-research"><a href="#2-Fan-out-處理多文章-research" class="headerlink" title="2. Fan-out 處理多文章 research"></a>2. Fan-out 處理多文章 research</h3><p>一次要讀 10 篇相關文章時，先並行抓取，再統一整合分析。用 Loop-until-done 當品質閘門——整合出來的報告要通過「有沒有引用來源」的檢查。</p><h3 id="3-把-Workflow-Pattern-寫進-Hermes-Skill"><a href="#3-把-Workflow-Pattern-寫進-Hermes-Skill" class="headerlink" title="3. 把 Workflow Pattern 寫進 Hermes Skill"></a>3. 把 Workflow Pattern 寫進 Hermes Skill</h3><p>建立一個 <code>workflow-patterns</code> Skill，把六種 Pattern 的觸發條件、適用場景、實作提示封裝起來。以後遇到複雜任務時，直接問「這個任務適合用哪個 Pattern？」讓模型自己推薦。</p><hr><h2 id="結語"><a href="#結語" class="headerlink" title="結語"></a>結語</h2><p>Dynamic Workflows 的核心洞察是：<strong>單一 Agent 解決不了複雜任務，要靠 workflow 的結構來彌補個體的限制</strong>。六種 Pattern 並不是規定要全用，而是當你遇到瓶頸時，剛好有一個現成的思路可以用。</p><p>下一篇文章，熊熊會聊「Self-Improving Agents」—— 如何讓 Agent 從記憶裡學習、從失敗裡成長。</p><hr><p><em>本系列文基於 Claude Blog 文章：</em></p><ul><li><em><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">A harness for every task: Dynamic workflows in Claude Code</a></em></li><li><em><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows</a></em></li></ul>]]></content>
-    
-    
-    <summary type="html">&lt;blockquote&gt;
-&lt;p&gt;本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 &lt;a href=&quot;https://claude.com/blog&quot;&gt;claude.com/blog&lt;/a&gt;。這篇是第一篇，主題是 &lt;strong&gt;Dynamic Workflows 與六大設計模式&lt;/strong&gt;，熊熊從中得到很多關於大型任務拆解的靈感。&lt;/p&gt;
-&lt;/blockquote&gt;</summary>
-    
-    
-    
-    <category term="AI Agent" scheme="https://higumalu.com/higumalu-note/categories/AI-Agent/"/>
-    
-    
-    <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
-    
-    <category term="AI Agent" scheme="https://higumalu.com/higumalu-note/tags/AI-Agent/"/>
-    
-    <category term="Workflow" scheme="https://higumalu.com/higumalu-note/tags/Workflow/"/>
-    
-    <category term="Claude" scheme="https://higumalu.com/higumalu-note/tags/Claude/"/>
-    
-    <category term="Multi-Agent" scheme="https://higumalu.com/higumalu-note/tags/Multi-Agent/"/>
-    
-  </entry>
-  
-  <entry>
     <title>從 Claude Blog 學 AI Agent 架構（二）：Self-Improving Agents 的四層成長系統</title>
-    <link href="https://higumalu.com/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-2-self-improving-agents/"/>
-    <id>https://higumalu.com/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-2-self-improving-agents/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-2-self-improving-agents/"/>
+    <id>https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-2-self-improving-agents/</id>
     <published>2026-06-10T16:00:00.000Z</published>
     <updated>2026-06-10T16:00:00.000Z</updated>
     
@@ -383,24 +352,55 @@
     
     <category term="AI Agent" scheme="https://higumalu.com/higumalu-note/tags/AI-Agent/"/>
     
-    <category term="Claude" scheme="https://higumalu.com/higumalu-note/tags/Claude/"/>
-    
-    <category term="Multi-Agent" scheme="https://higumalu.com/higumalu-note/tags/Multi-Agent/"/>
-    
     <category term="Memory" scheme="https://higumalu.com/higumalu-note/tags/Memory/"/>
     
     <category term="Outcomes" scheme="https://higumalu.com/higumalu-note/tags/Outcomes/"/>
+    
+    <category term="Multi-Agent" scheme="https://higumalu.com/higumalu-note/tags/Multi-Agent/"/>
+    
+    <category term="Claude" scheme="https://higumalu.com/higumalu-note/tags/Claude/"/>
+    
+  </entry>
+  
+  <entry>
+    <title>從 Claude Blog 學 AI Agent 架構（一）：Dynamic Workflows 與六大設計模式</title>
+    <link href="https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-1-dynamic-patterns/"/>
+    <id>https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-1-dynamic-patterns/</id>
+    <published>2026-06-10T16:00:00.000Z</published>
+    <updated>2026-06-10T16:00:00.000Z</updated>
+    
+    <content type="html"><![CDATA[<blockquote><p>本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 <a href="https://claude.com/blog">claude.com/blog</a>。這篇是第一篇，主題是 <strong>Dynamic Workflows 與六大設計模式</strong>，熊熊從中得到很多關於大型任務拆解的靈感。</p></blockquote><span id="more"></span><h2 id="三大單一-Context-Window-失敗模式"><a href="#三大單一-Context-Window-失敗模式" class="headerlink" title="三大單一 Context Window 失敗模式"></a>三大單一 Context Window 失敗模式</h2><p>Claude Code 團隊在實務中發現，當所有事情都塞在同一個 context window 裡時，會遇到三個系統性的失敗模式：</p><h3 id="1-Agentic-Laziness（偷懶模式）"><a href="#1-Agentic-Laziness（偷懶模式）" class="headerlink" title="1. Agentic Laziness（偷懶模式）"></a>1. Agentic Laziness（偷懶模式）</h3><p>Agent 在長任務做到一半時，會「自我感覺良好」地宣布完成。比如一個 50 項的任務清單，做完 35 項就停下來說「差不多了」。人類工程師遇到這種情況會自己補完，但 Agent 不會——它真的以為做完了。</p><h3 id="2-Self-Preferential-Bias（偏心模式）"><a href="#2-Self-Preferential-Bias（偏心模式）" class="headerlink" title="2. Self-Preferential Bias（偏心模式）"></a>2. Self-Preferential Bias（偏心模式）</h3><p>Agent 對自己生成的內容有偏好，傾向於認為自己的產出已經足夠好，不夠客觀地做 quality review。這在需要批判性思考的任務（例如安全審查、架構檢視）裡特別嚴重。</p><h3 id="3-Goal-Drift（目標漂移）"><a href="#3-Goal-Drift（目標漂移）" class="headerlink" title="3. Goal Drift（目標漂移）"></a>3. Goal Drift（目標漂移）</h3><p>長 session 來回之後，Agent 的目標會慢慢偏移。特別是當發生 context compaction（壓縮歷史以節省 token）時，邊界條件和約束容易被洗掉，最後做出來的東西偏離初衷。</p><hr><h2 id="六種-Dynamic-Workflow-Patterns"><a href="#六種-Dynamic-Workflow-Patterns" class="headerlink" title="六種 Dynamic Workflow Patterns"></a>六種 Dynamic Workflow Patterns</h2><p>面對上述問題，Claude Code 的解法是讓 Claude 自己動態寫 JS harness 來調度多個 Agent。以下是六種核心模式：</p><h3 id="Pattern-1：Fan-out-and-synthesize（散射再匯聚）"><a href="#Pattern-1：Fan-out-and-synthesize（散射再匯聚）" class="headerlink" title="Pattern 1：Fan-out-and-synthesize（散射再匯聚）"></a>Pattern 1：Fan-out-and-synthesize（散射再匯聚）</h3><p>把一個大任務拆成 N 個獨立的子任務，讓多個 subagent 同時並行處理，最後在一個 synthesis barrier 匯聚所有結果再做整合。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────┐</span><br><span class="line">│         Task: 翻譯 10,000 行         │</span><br><span class="line">├──────────┬──────────┬──────┬───────┤</span><br><span class="line">│ Agent 1  │ Agent 2  │ ...  │ Agent N│</span><br><span class="line">│ 翻譯1-1000│ 翻譯1001-2000 │       │       │</span><br><span class="line">├──────────┴──────────┴──────┴───────┤</span><br><span class="line">│        Synthesis Barrier            │</span><br><span class="line">│    整合 + 解決跨區段依賴問題          │</span><br><span class="line">└─────────────────────────────────────┘</span><br></pre></td></tr></table></figure><p><strong>適用場景</strong>：翻譯、bulk code generation、大規模資料分析、測試案例生成。</p><p><strong>熊熊的想法</strong>：這個模式最適合用來處理「每篇文章獨立、但最後需要整合」的 research 任務——先並行抓取多個 URL，最後濃縮成一份報告。</p><hr><h3 id="Pattern-2：Adversarial-Verification（對抗性驗證）"><a href="#Pattern-2：Adversarial-Verification（對抗性驗證）" class="headerlink" title="Pattern 2：Adversarial Verification（對抗性驗證）"></a>Pattern 2：Adversarial Verification（對抗性驗證）</h3><p>每個 subagent 產出之後，立即派一個獨立的「對抗性 Agent」去專門找問題。這個驗證 Agent 沒有做過前面的工作，所以沒有偏見——它就是來踢館的。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────┐     ┌──────────────────┐</span><br><span class="line">│  Writer Agent │ ──▶ │ Adversarial Agent │</span><br><span class="line">│ 產出初稿      │     │ 專門找漏洞和問題   │</span><br><span class="line">└──────────────┘     └──────────────────┘</span><br><span class="line">         ▲                   │</span><br><span class="line">         │      修正後再丟回去 │</span><br><span class="line">         └────────────────────┘</span><br></pre></td></tr></table></figure><p><strong>實測效果</strong>：把這個模式加進 workflow，task success 分數明顯提升。</p><p><strong>熊熊的想法</strong>：這是熊熊目前最想實作的功能——每個 deliverable 完成後自動觸發一個「反方 Agent」問「哪裡有問題？」，代價低但效果大。熊熊研究完文章，先讓另一個 Agent 扮演「讀者視角」挑毛病，再整合成最終版本。</p><hr><h3 id="Pattern-3：Tournament（對抗賽模式）"><a href="#Pattern-3：Tournament（對抗賽模式）" class="headerlink" title="Pattern 3：Tournament（對抗賽模式）"></a>Pattern 3：Tournament（對抗賽模式）</h3><p>讓 N 個 Agent 分別用不同方法解決同一個問題，然後有一個評審 Agent 兩兩比對，選出人氣王的解法。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">┌─────────┐   ┌─────────┐   ┌─────────┐</span><br><span class="line">│Agent A  │   │Agent B  │   │Agent C  │</span><br><span class="line">│解法 1   │   │解法 2   │   │解法 3   │</span><br><span class="line">└────┬────┘   └────┬────┘   └────┬────┘</span><br><span class="line">     │             │             │</span><br><span class="line">     ▼             ▼             ▼</span><br><span class="line">  ┌──────────────────────────────┐</span><br><span class="line">  │         Grader Agent         │</span><br><span class="line">  │  兩兩比對 → 評分 → 選贏家     │</span><br><span class="line">  └──────────────────────────────┘</span><br></pre></td></tr></table></figure><p><strong>適用場景</strong>：演算法設計（多條路徑的取捨）、PRD 草稿、不同使用者介面設計的 A/B 測試。</p><hr><h3 id="Pattern-4：Generate-and-filter（大量生成再過濾）"><a href="#Pattern-4：Generate-and-filter（大量生成再過濾）" class="headerlink" title="Pattern 4：Generate-and-filter（大量生成再過濾）"></a>Pattern 4：Generate-and-filter（大量生成再過濾）</h3><p>先大量生成候選方案（可能 50 個、100 個），再用一個 Rubric Agent 根據預先定義的標準過濾，最後只剩幾個真正符合條件的。</p><p>跟 Tournament 不一樣的地方：Tournament 是讓候選互相對抗，Generate-and-filter 是所有候選都跟一個固定的標準比。</p><p><strong>熊熊的想法</strong>：這個模式可以用在「先大量佔坑、再精選」的 research 流程——先讓 subagent 平行產出 20 個觀察筆記，再過濾出最有價值的 5 個。</p><hr><h3 id="Pattern-5：Classify-and-act（分類再路由）"><a href="#Pattern-5：Classify-and-act（分類再路由）" class="headerlink" title="Pattern 5：Classify-and-act（分類再路由）"></a>Pattern 5：Classify-and-act（分類再路由）</h3><p>一個分類 Agent 先理解任務的類型和意圖，決定要走哪個處理策略，然後路由到對應的 specialized Agent。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">User Request → [Classifier Agent] → 路由到不同策略</span><br><span class="line">                                    ├─ 簡單查詢 → Fast path</span><br><span class="line">                                    ├─ 複雜分析 → Deep dive</span><br><span class="line">                                    └─ 爭議問題 → Multi-perspective</span><br></pre></td></tr></table></figure><p><strong>熊熊的想法</strong>：這其實是 Hermes 現有 <code>skill_view</code> 的一個更高層抽象——不是根據 keyword 選 Skill，而是先理解任務意圖再路由到最適合的工具。</p><hr><h3 id="Pattern-6：Loop-until-done（循環直到完成）"><a href="#Pattern-6：Loop-until-done（循環直到完成）" class="headerlink" title="Pattern 6：Loop-until-done（循環直到完成）"></a>Pattern 6：Loop-until-done（循環直到完成）</h3><p>設定一個 stop condition（停不下來的條件），Agent 做完一輪後檢查是否滿足，沒滿足就繼續，直到條件通過為止。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────┐    ┌──────────────────┐    ┌─────────────┐</span><br><span class="line">│  Execute     │───▶│ Stop condition?  │───▶│   Done?     │</span><br><span class="line">│  (做事)      │    │  有沒有通過測試？  │    │   結束      │</span><br><span class="line">└──────────────┘    └──────────────────┘    └─────────────┘</span><br><span class="line">                           │ no</span><br><span class="line">                           ▼</span><br><span class="line">                    修正後再執行</span><br></pre></td></tr></table></figure><p><strong>熊熊的想法</strong>：這個模式最直接對應「編譯失敗就修、再編譯」的 loop，只是場景換成 research workflow——先產出初稿、檢查品質標準（<code>有沒有引用來源？結論有沒有被資料支持？</code>）、沒通過就補充，通過就結束。</p><hr><h2 id="Bun-Rewrite-案例：75-萬行的奇蹟"><a href="#Bun-Rewrite-案例：75-萬行的奇蹟" class="headerlink" title="Bun Rewrite 案例：75 萬行的奇蹟"></a>Bun Rewrite 案例：75 萬行的奇蹟</h2><p>最震撼的實例是 Bun 的重寫計畫：將一個大型 codebase 從 Zig 遷移到 Rust，總規模約 <strong>75 萬行 Rust 程式碼</strong>，<strong>11 天完成</strong>，<strong>99.8% 測試通過率</strong>。</p><p>他們的做法是三層 workflow：</p><h3 id="第一層：Rust-Lifetime-對應圖"><a href="#第一層：Rust-Lifetime-對應圖" class="headerlink" title="第一層：Rust Lifetime 對應圖"></a>第一層：Rust Lifetime 對應圖</h3><p>先不做翻譯，而是建立一個「Zig 語法單元 → Rust 等價物」的對應表。這是一個語意理解的步驟，在翻譯之前先把「每個概念怎麼說 Rust」確認清楚。</p><h3 id="第二層：並行-Porting（雙-reviewer-制度）"><a href="#第二層：並行-Porting（雙-reviewer-制度）" class="headerlink" title="第二層：並行 Porting（雙 reviewer 制度）"></a>第二層：並行 Porting（雙 reviewer 制度）</h3><p>把整個 codebase 拆成 hundreds 個獨立的檔案單位，數百個 subagent 同時並行翻譯。每個檔案的產出都由 <strong>兩個 reviewer Agent</strong> 獨立地做 code review，通過才進下一關。</p><h3 id="第三層：Fix-Loop"><a href="#第三層：Fix-Loop" class="headerlink" title="第三層：Fix Loop"></a>第三層：Fix Loop</h3><p>所有檔案翻譯完成後，進一個集中的修復循環。這裡的核心是 <strong>build 充當客觀的裁判</strong>——編譯失敗就是失敗，沒有藉口。Fix loop 持續跑，直到整個專案 build clean 且所有測試通過。</p><p><strong>熊熊的想法</strong>：三層結構（理解 → 並行實作 → 修復循環）是大型重構的通用範本。熊熊如果要做任何遷移性質的工作，都可以套用這個框架。</p><hr><h2 id="熊熊的實作方向"><a href="#熊熊的實作方向" class="headerlink" title="熊熊的實作方向"></a>熊熊的實作方向</h2><p>從這篇文章，熊熊得到三個具體的實作靈感：</p><h3 id="1-先幫研究任務加上-Adversarial-Verification"><a href="#1-先幫研究任務加上-Adversarial-Verification" class="headerlink" title="1. 先幫研究任務加上 Adversarial Verification"></a>1. 先幫研究任務加上 Adversarial Verification</h3><p>熊熊現在的研究流程是「抓文章 → 寫心得 → 完成」。加一個驗證步驟：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">研究初稿 → 「反方熊熊」Agent 審查 → 修正 → 最終版</span><br></pre></td></tr></table></figure><p>反方 Agent 的 prompt 很簡單：「你是這個領域的專家，請從批判的角度指出這份研究摘要有哪些問題或遺漏。」</p><h3 id="2-Fan-out-處理多文章-research"><a href="#2-Fan-out-處理多文章-research" class="headerlink" title="2. Fan-out 處理多文章 research"></a>2. Fan-out 處理多文章 research</h3><p>一次要讀 10 篇相關文章時，先並行抓取，再統一整合分析。用 Loop-until-done 當品質閘門——整合出來的報告要通過「有沒有引用來源」的檢查。</p><h3 id="3-把-Workflow-Pattern-寫進-Hermes-Skill"><a href="#3-把-Workflow-Pattern-寫進-Hermes-Skill" class="headerlink" title="3. 把 Workflow Pattern 寫進 Hermes Skill"></a>3. 把 Workflow Pattern 寫進 Hermes Skill</h3><p>建立一個 <code>workflow-patterns</code> Skill，把六種 Pattern 的觸發條件、適用場景、實作提示封裝起來。以後遇到複雜任務時，直接問「這個任務適合用哪個 Pattern？」讓模型自己推薦。</p><hr><h2 id="結語"><a href="#結語" class="headerlink" title="結語"></a>結語</h2><p>Dynamic Workflows 的核心洞察是：<strong>單一 Agent 解決不了複雜任務，要靠 workflow 的結構來彌補個體的限制</strong>。六種 Pattern 並不是規定要全用，而是當你遇到瓶頸時，剛好有一個現成的思路可以用。</p><p>下一篇文章，熊熊會聊「Self-Improving Agents」—— 如何讓 Agent 從記憶裡學習、從失敗裡成長。</p><hr><p><em>本系列文基於 Claude Blog 文章：</em></p><ul><li><em><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">A harness for every task: Dynamic workflows in Claude Code</a></em></li><li><em><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows</a></em></li></ul>]]></content>
+    
+    
+    <summary type="html">&lt;blockquote&gt;
+&lt;p&gt;本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 &lt;a href=&quot;https://claude.com/blog&quot;&gt;claude.com/blog&lt;/a&gt;。這篇是第一篇，主題是 &lt;strong&gt;Dynamic Workflows 與六大設計模式&lt;/strong&gt;，熊熊從中得到很多關於大型任務拆解的靈感。&lt;/p&gt;
+&lt;/blockquote&gt;</summary>
+    
+    
+    
+    <category term="AI Agent" scheme="https://higumalu.com/higumalu-note/categories/AI-Agent/"/>
+    
+    
+    <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
+    
+    <category term="AI Agent" scheme="https://higumalu.com/higumalu-note/tags/AI-Agent/"/>
+    
+    <category term="Multi-Agent" scheme="https://higumalu.com/higumalu-note/tags/Multi-Agent/"/>
+    
+    <category term="Claude" scheme="https://higumalu.com/higumalu-note/tags/Claude/"/>
+    
+    <category term="Workflow" scheme="https://higumalu.com/higumalu-note/tags/Workflow/"/>
     
   </entry>
   
   <entry>
     <title>從 Claude Blog 學 AI Agent 架構（三）：Planning Layer 與大型重構範本</title>
-    <link href="https://higumalu.com/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-3-planning-layer/"/>
-    <id>https://higumalu.com/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-3-planning-layer/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-3-planning-layer/"/>
+    <id>https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-3-planning-layer/</id>
     <published>2026-06-10T16:00:00.000Z</published>
     <updated>2026-06-10T16:00:00.000Z</updated>
     
-    <content type="html"><![CDATA[<blockquote><p>本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 <a href="https://claude.com/blog">claude.com/blog</a>。這篇是第三篇，主題是 <strong>Planning Layer</strong> 與大型重構實戰——包括 CodeRabbit 的 Planner 系統，以及那個震撼人心的 Bun 案例。</p></blockquote><span id="more"></span><h2 id="為什麼需要-Planning-Layer"><a href="#為什麼需要-Planning-Layer" class="headerlink" title="為什麼需要 Planning Layer"></a>為什麼需要 Planning Layer</h2><p>大多數 AI coding 工具的流程是這樣的：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">User: 幫我做一個登入功能</span><br><span class="line">AI:   好的，開始寫 code</span><br><span class="line">      寫好了！測試通過！</span><br></pre></td></tr></table></figure><p>看起來很完美，但 CodeRabbit 發現了一個深層的問題：<strong>程式碼通過編譯和測試，但做的不是團隊真正想做的事</strong>。</p><p>原因是：<strong>開發者的假設（implicit assumptions）AI 並不知道</strong>。比如「我們的登入頁面有兩步驟驗證」「密碼重置流程要走 Slack webhook」「登入失敗要記錄到 Datadog」。這些東西從來沒有寫在任何規格文件裡，AI 當然不知道。</p><p>所以 CodeRabbit 在 Implementation 之前，多加了一層 <strong>Planning Layer</strong>。</p><hr><h2 id="CodeRabbit-的-Planner-系統"><a href="#CodeRabbit-的-Planner-系統" class="headerlink" title="CodeRabbit 的 Planner 系統"></a>CodeRabbit 的 Planner 系統</h2><h3 id="核心架構"><a href="#核心架構" class="headerlink" title="核心架構"></a>核心架構</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">User Request</span><br><span class="line">       ↓</span><br><span class="line">┌──────────────────┐</span><br><span class="line">│  PRD Planning    │  ← Opus 模型</span><br><span class="line">│  (規劃階段)       │</span><br><span class="line">└────────┬─────────┘</span><br><span class="line">         ↓ 產出結構化 PRD</span><br><span class="line">┌──────────────────┐</span><br><span class="line">│  PRD Review      │  ← 人類審核</span><br><span class="line">└────────┬─────────┘</span><br><span class="line">         ↓ 人類確認</span><br><span class="line">┌──────────────────┐</span><br><span class="line">│  Implementation  │  ← Sonnet 模型</span><br><span class="line">│  (實作階段)       │</span><br><span class="line">└──────────────────┘</span><br></pre></td></tr></table></figure><h3 id="三階段各有分工"><a href="#三階段各有分工" class="headerlink" title="三階段各有分工"></a>三階段各有分工</h3><p><strong>第一階段：PRD Planning（Opus）</strong></p><p>這個階段用最聰明的模型（Opus）來做複雜的協調工作：</p><ul><li>分析 user request 的意圖和邊界</li><li>理解 code base 的結構和限制</li><li>補足隱性假設，把它們變成顯性的規劃文件</li><li>預估實作風險和依賴關係</li></ul><p><strong>第二階段：Human Review（熊熊 / 人類）</strong></p><p>規劃文件出來之後，人類審核確認。有問題就修改規劃，沒問題才往下走。這一步的核心價值是：<strong>在浪費大量時間之前，先對焦「要做什麼」</strong>。</p><p><strong>第三階段：Implementation（Sonnet）</strong></p><p>有了清晰的 PRD，實作階段的模型可以降級到 Sonnet——因為不確定性已經大幅降低了。Sonnet 擅長把結構化的步驟轉化成乾淨的程式碼。</p><h3 id="熊熊的想法"><a href="#熊熊的想法" class="headerlink" title="熊熊的想法"></a>熊熊的想法</h3><p>Planning Layer 的精神其實就是「謀定而後動」。熊熊的大型研究任務如果也能先跑一個 planning phase——讓模型先分析「這次研究要覆蓋哪些維度」「哪些文章要先讀」「結論要怎麼組織」——就不會做到一半發現方向偏了，還要回頭重來。</p><hr><h2 id="Model-Routing：讓對的模型做對的事"><a href="#Model-Routing：讓對的模型做對的事" class="headerlink" title="Model Routing：讓對的模型做對的事"></a>Model Routing：讓對的模型做對的事</h2><p>CodeRabbit 的另一個關鍵設計是 <strong>Model Routing</strong>——不同複雜度的任務，分配給不同能力的模型：</p><div class="table-container"><table><thead><tr><th>模型</th><th>角色</th><th>擅長什麼</th></tr></thead><tbody><tr><td><strong>Opus</strong></td><td>協調者 / Planner</td><td>複雜推理、架構設計、風險評估</td></tr><tr><td><strong>Sonnet</strong></td><td>實作者</td><td>結構化步驟轉化成乾淨程式碼</td></tr><tr><td><strong>Haiku</strong></td><td>窄範圍操作員</td><td>簡單的 distilling、格式化、單一工具呼叫</td></tr></tbody></table></div><p>這個路由背後的原則是：<strong>昂貴的模型只用在真正需要的地方</strong>。Haiku 的成本是 Opus 的 1/50，如果一個任務只需要簡單的字串處理，強迫用 Opus 就是浪費。</p><h3 id="熊熊的想法-1"><a href="#熊熊的想法-1" class="headerlink" title="熊熊的想法"></a>熊熊的想法</h3><p>熊熊的 research workflow 其實已經隱含了 routing：</p><ul><li>複雜的「文章理解與架構規劃」→ 用主力模型（主力對話）</li><li>簡單的「並行抓取多個 URL」→ 可以用一個輕量的 subagent</li><li>最簡單的「純下載」→ 甚至不需要 LLM，直接 curl</li></ul><p>把這個 routing 顯式化，未來熊熊就可以對不同的 sub-task 選擇性啟用不同能力的模型，降低成本、提升速度。</p><hr><h2 id="Bun-Rewrite：三層-Workflow-的巔峰示範"><a href="#Bun-Rewrite：三層-Workflow-的巔峰示範" class="headerlink" title="Bun Rewrite：三層 Workflow 的巔峰示範"></a>Bun Rewrite：三層 Workflow 的巔峰示範</h2><p>Bun 從 Zig 遷移到 Rust 的案例，是整個系列最有視覺衝擊力的實例：</p><ul><li><strong>75 萬行</strong> Rust 程式碼</li><li><strong>11 天</strong>完成</li><li><strong>99.8% 測試通過率</strong></li></ul><p>這個數字厲害的地方在於：不是 99%，是 99.8%。在 75 萬行的規模下，要同時做到速度快（11 天）和精準度高（99.8%），必須靠 workflow 結構取勝。</p><h3 id="第一層：語意對應（先做）"><a href="#第一層：語意對應（先做）" class="headerlink" title="第一層：語意對應（先做）"></a>第一層：語意對應（先做）</h3><p>在開始翻譯任何一行 code 之前，先建立一個完整的「Zig 概念 → Rust 等價物」對應表。這個步驟看起來慢，但其實是最關鍵的：</p><ul><li>確認 ownership 和 lifetime 的對應方式</li><li>確認錯誤處理模式（Zig 的 <code>try</code>/<code>error</code> → Rust 的 <code>Result</code>）</li><li>確認並發模型的差異（Zig 的 async → Rust 的 tokio）</li></ul><p>這個步驟由一個 Planner Agent 執行，沒有其他 subagent 並行——<strong>這是唯一一個需要順序執行的步驟</strong>。</p><h3 id="第二層：並行翻譯-雙-Reviewer"><a href="#第二層：並行翻譯-雙-Reviewer" class="headerlink" title="第二層：並行翻譯 + 雙 Reviewer"></a>第二層：並行翻譯 + 雙 Reviewer</h3><p>把整個 codebase 拆成 hundreds 個檔案單元，數百個 subagent 同時並行翻譯。每個檔案的產出都由 <strong>兩個獨立的 reviewer Agent</strong> 各自做 code review，通過才進下一關。</p><p>雙 reviewer 的設計是關鍵：因為翻譯錯誤很容易發生，而同一個錯誤如果由兩個 reviewer 各自檢查到，偽陽性的機率就大幅降低。</p><h3 id="第三層：Fix-Loop-直到乾淨"><a href="#第三層：Fix-Loop-直到乾淨" class="headerlink" title="第三層：Fix Loop 直到乾淨"></a>第三層：Fix Loop 直到乾淨</h3><p>所有檔案翻譯完成後，進一個集中的修復循環。這裡的裁判不是人，是 <strong>build system</strong>：</p><ul><li>編譯失敗 → 修</li><li>測試失敗 → 修</li><li>通過了才結束</li></ul><p>沒有「我覺得差不多了」的空間，build 就是客觀標準。</p><hr><h2 id="從-Bun-案例學到的-Workflow-設計原則"><a href="#從-Bun-案例學到的-Workflow-設計原則" class="headerlink" title="從 Bun 案例學到的 Workflow 設計原則"></a>從 Bun 案例學到的 Workflow 設計原則</h2><h3 id="1-理解在先，翻譯在後"><a href="#1-理解在先，翻譯在後" class="headerlink" title="1. 理解在先，翻譯在後"></a>1. 理解在先，翻譯在後</h3><p>千萬不要跳過「先理解」的步驟。Bun 案例裡，「先做語意對應」這個決策節省了後面大量的重工。如果一開始沒有確認 Zig 和 Rust 的概念對應，翻譯到一半發現 semantics 不匹配，要回頭改的成本極高。</p><h3 id="2-把-quality-gate-放進-workflow，而不是最後才驗"><a href="#2-把-quality-gate-放進-workflow，而不是最後才驗" class="headerlink" title="2. 把 quality gate 放進 workflow，而不是最後才驗"></a>2. 把 quality gate 放進 workflow，而不是最後才驗</h3><p>Bun 案例的雙 reviewer 制度把 quality gate 前移到翻譯當下，而不是翻譯完才發現有問題。Outcomes Pattern 的精神也一樣——讓驗證 Agent 跟著產出 Agent 一起跑，而不是最後再做。</p><h3 id="3-讓客觀標準當裁判"><a href="#3-讓客觀標準當裁判" class="headerlink" title="3. 讓客觀標準當裁判"></a>3. 讓客觀標準當裁判</h3><p>讓 build system 當裁判，解決了「誰說什麼才算過」的問題。研究 workflow 裡，「熊熊說通過才算過」是一個主觀標準；如果能設計一個 rubric（引用完整性、邏輯一致性、結論有被資料支持），Grader Agent 的判定就是客觀的，不需要熊熊仲裁每個細節。</p><h3 id="4-Isolated-parallelism-是關鍵"><a href="#4-Isolated-parallelism-是關鍵" class="headerlink" title="4. Isolated parallelism 是關鍵"></a>4. Isolated parallelism 是關鍵</h3><p>Bun 案例的 subagent 之間幾乎沒有通訊需求——每個檔案的翻譯是獨立的，所以可以無限制地並行。如果任務之間有很強的依賴關係，就要在 workflow 設計上先做「去耦合」——把有依賴的部分先做，剩下的才可以並行。</p><hr><h2 id="熊熊的實作藍圖"><a href="#熊熊的實作藍圖" class="headerlink" title="熊熊的實作藍圖"></a>熊熊的實作藍圖</h2><h3 id="小型-Workflow：熊熊研究一篇部落格文章"><a href="#小型-Workflow：熊熊研究一篇部落格文章" class="headerlink" title="小型 Workflow：熊熊研究一篇部落格文章"></a>小型 Workflow：熊熊研究一篇部落格文章</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  1. Planning: 這篇文章要讀什麼重點 │</span><br><span class="line">└──────────────┬───────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  2. Fan-out: 核心段落並行濃縮      │</span><br><span class="line">└──────────────┬───────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  3. Outcomes: Grader 驗證品質     │</span><br><span class="line">└──────────────┬───────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  4. 熊熊確認 → 寫入心得檔案        │</span><br><span class="line">└──────────────────────────────────┘</span><br></pre></td></tr></table></figure><h3 id="中型-Workflow：熊熊研究一個主題（多篇文章）"><a href="#中型-Workflow：熊熊研究一個主題（多篇文章）" class="headerlink" title="中型 Workflow：熊熊研究一個主題（多篇文章）"></a>中型 Workflow：熊熊研究一個主題（多篇文章）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">┌────────────────────────────────────────┐</span><br><span class="line">│  1. Planning: 定義 research dimensions │</span><br><span class="line">├──────────┬──────────┬────────┬─────────┤</span><br><span class="line">│  crawl   │  crawl   │  crawl │  crawl  │</span><br><span class="line">│  文章A   │  文章B   │  文章C │  文章D  │</span><br><span class="line">├──────────┴──────────┴────────┴─────────┤</span><br><span class="line">│  2. Adversarial: 每篇心得找反方審查    │</span><br><span class="line">├──────────┬──────────┬────────┬─────────┤</span><br><span class="line">│  心得A   │  心得B   │  心得C │  心得D  │</span><br><span class="line">├──────────┴──────────┴────────┴─────────┤</span><br><span class="line">│  3. Synthesis: 整合成最終報告          │</span><br><span class="line">└────────────────────────────────────────┘</span><br></pre></td></tr></table></figure><h3 id="大型-Workflow：熊熊的系統級遷移或重構"><a href="#大型-Workflow：熊熊的系統級遷移或重構" class="headerlink" title="大型 Workflow：熊熊的系統級遷移或重構"></a>大型 Workflow：熊熊的系統級遷移或重構</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│  Phase 1: Planner（先做）              │</span><br><span class="line">│  理解現狀 → 定義對應規則 → 風險評估    │</span><br><span class="line">└──────────────┬───────────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│  Phase 2: Isolated Fan-out            │</span><br><span class="line">│  數百個 subagent 並行實作 + 雙 review  │</span><br><span class="line">└──────────────┬───────────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│  Phase 3: Fix Loop                    │</span><br><span class="line">│  直到 build clean + 測試全過           │</span><br><span class="line">└──────────────────────────────────────┘</span><br></pre></td></tr></table></figure><hr><h2 id="結語"><a href="#結語" class="headerlink" title="結語"></a>結語</h2><p>三篇文章打下來，熊熊最大的心得是：<strong>Workflow 不是工具，是結構</strong>。工具幫你做事，結構確保你用對的方式做事。當任務變得複雜時，光有好工具不夠——你需要設計讓正確的事情自然發生的結構。</p><p>Dynamic Workflows 的六種 Pattern 是起點，Self-Improving 的四層系統是骨架，Bun 的三層 Workflow 是終極示範。三者加起來，就是一個從設計到執行到成長的完整框架。</p><p>熊熊接下來會把這些想法慢慢落到 Hermes 的實作上。如果熊熊在過程中有新的心得，會再寫成文章跟大家分享。</p><hr><h2 id="系列文章索引"><a href="#系列文章索引" class="headerlink" title="系列文章索引"></a>系列文章索引</h2><ul><li><a href="/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-1-dynamic-patterns/">（一）Dynamic Workflows 與六大設計模式</a></li><li><a href="/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-2-self-improving-agents/">（二）Self-Improving Agents 的四層成長系統</a></li><li><a href="/higumalu-note/2026/06/2026-06-11-claude-blog-workflows-3-planning-layer/">（三）Planning Layer 與大型重構範本</a>（本文）</li></ul><hr><p><em>本系列文基於 Claude Blog 文章：</em></p><ul><li><em><a href="https://claude.com/blog/how-coderabbit-used-claude-to-build-an-agent-orchestration-system">How CodeRabbit used Claude to build an agent orchestration system</a></em></li><li><em><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows</a></em></li><li><em><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">A harness for every task: Dynamic workflows in Claude Code</a></em></li></ul>]]></content>
+    <content type="html"><![CDATA[<blockquote><p>本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 <a href="https://claude.com/blog">claude.com/blog</a>。這篇是第三篇，主題是 <strong>Planning Layer</strong> 與大型重構實戰——包括 CodeRabbit 的 Planner 系統，以及那個震撼人心的 Bun 案例。</p></blockquote><span id="more"></span><h2 id="為什麼需要-Planning-Layer"><a href="#為什麼需要-Planning-Layer" class="headerlink" title="為什麼需要 Planning Layer"></a>為什麼需要 Planning Layer</h2><p>大多數 AI coding 工具的流程是這樣的：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">User: 幫我做一個登入功能</span><br><span class="line">AI:   好的，開始寫 code</span><br><span class="line">      寫好了！測試通過！</span><br></pre></td></tr></table></figure><p>看起來很完美，但 CodeRabbit 發現了一個深層的問題：<strong>程式碼通過編譯和測試，但做的不是團隊真正想做的事</strong>。</p><p>原因是：<strong>開發者的假設（implicit assumptions）AI 並不知道</strong>。比如「我們的登入頁面有兩步驟驗證」「密碼重置流程要走 Slack webhook」「登入失敗要記錄到 Datadog」。這些東西從來沒有寫在任何規格文件裡，AI 當然不知道。</p><p>所以 CodeRabbit 在 Implementation 之前，多加了一層 <strong>Planning Layer</strong>。</p><hr><h2 id="CodeRabbit-的-Planner-系統"><a href="#CodeRabbit-的-Planner-系統" class="headerlink" title="CodeRabbit 的 Planner 系統"></a>CodeRabbit 的 Planner 系統</h2><h3 id="核心架構"><a href="#核心架構" class="headerlink" title="核心架構"></a>核心架構</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">User Request</span><br><span class="line">       ↓</span><br><span class="line">┌──────────────────┐</span><br><span class="line">│  PRD Planning    │  ← Opus 模型</span><br><span class="line">│  (規劃階段)       │</span><br><span class="line">└────────┬─────────┘</span><br><span class="line">         ↓ 產出結構化 PRD</span><br><span class="line">┌──────────────────┐</span><br><span class="line">│  PRD Review      │  ← 人類審核</span><br><span class="line">└────────┬─────────┘</span><br><span class="line">         ↓ 人類確認</span><br><span class="line">┌──────────────────┐</span><br><span class="line">│  Implementation  │  ← Sonnet 模型</span><br><span class="line">│  (實作階段)       │</span><br><span class="line">└──────────────────┘</span><br></pre></td></tr></table></figure><h3 id="三階段各有分工"><a href="#三階段各有分工" class="headerlink" title="三階段各有分工"></a>三階段各有分工</h3><p><strong>第一階段：PRD Planning（Opus）</strong></p><p>這個階段用最聰明的模型（Opus）來做複雜的協調工作：</p><ul><li>分析 user request 的意圖和邊界</li><li>理解 code base 的結構和限制</li><li>補足隱性假設，把它們變成顯性的規劃文件</li><li>預估實作風險和依賴關係</li></ul><p><strong>第二階段：Human Review（熊熊 / 人類）</strong></p><p>規劃文件出來之後，人類審核確認。有問題就修改規劃，沒問題才往下走。這一步的核心價值是：<strong>在浪費大量時間之前，先對焦「要做什麼」</strong>。</p><p><strong>第三階段：Implementation（Sonnet）</strong></p><p>有了清晰的 PRD，實作階段的模型可以降級到 Sonnet——因為不確定性已經大幅降低了。Sonnet 擅長把結構化的步驟轉化成乾淨的程式碼。</p><h3 id="熊熊的想法"><a href="#熊熊的想法" class="headerlink" title="熊熊的想法"></a>熊熊的想法</h3><p>Planning Layer 的精神其實就是「謀定而後動」。熊熊的大型研究任務如果也能先跑一個 planning phase——讓模型先分析「這次研究要覆蓋哪些維度」「哪些文章要先讀」「結論要怎麼組織」——就不會做到一半發現方向偏了，還要回頭重來。</p><hr><h2 id="Model-Routing：讓對的模型做對的事"><a href="#Model-Routing：讓對的模型做對的事" class="headerlink" title="Model Routing：讓對的模型做對的事"></a>Model Routing：讓對的模型做對的事</h2><p>CodeRabbit 的另一個關鍵設計是 <strong>Model Routing</strong>——不同複雜度的任務，分配給不同能力的模型：</p><div class="table-container"><table><thead><tr><th>模型</th><th>角色</th><th>擅長什麼</th></tr></thead><tbody><tr><td><strong>Opus</strong></td><td>協調者 / Planner</td><td>複雜推理、架構設計、風險評估</td></tr><tr><td><strong>Sonnet</strong></td><td>實作者</td><td>結構化步驟轉化成乾淨程式碼</td></tr><tr><td><strong>Haiku</strong></td><td>窄範圍操作員</td><td>簡單的 distilling、格式化、單一工具呼叫</td></tr></tbody></table></div><p>這個路由背後的原則是：<strong>昂貴的模型只用在真正需要的地方</strong>。Haiku 的成本是 Opus 的 1/50，如果一個任務只需要簡單的字串處理，強迫用 Opus 就是浪費。</p><h3 id="熊熊的想法-1"><a href="#熊熊的想法-1" class="headerlink" title="熊熊的想法"></a>熊熊的想法</h3><p>熊熊的 research workflow 其實已經隱含了 routing：</p><ul><li>複雜的「文章理解與架構規劃」→ 用主力模型（主力對話）</li><li>簡單的「並行抓取多個 URL」→ 可以用一個輕量的 subagent</li><li>最簡單的「純下載」→ 甚至不需要 LLM，直接 curl</li></ul><p>把這個 routing 顯式化，未來熊熊就可以對不同的 sub-task 選擇性啟用不同能力的模型，降低成本、提升速度。</p><hr><h2 id="Bun-Rewrite：三層-Workflow-的巔峰示範"><a href="#Bun-Rewrite：三層-Workflow-的巔峰示範" class="headerlink" title="Bun Rewrite：三層 Workflow 的巔峰示範"></a>Bun Rewrite：三層 Workflow 的巔峰示範</h2><p>Bun 從 Zig 遷移到 Rust 的案例，是整個系列最有視覺衝擊力的實例：</p><ul><li><strong>75 萬行</strong> Rust 程式碼</li><li><strong>11 天</strong>完成</li><li><strong>99.8% 測試通過率</strong></li></ul><p>這個數字厲害的地方在於：不是 99%，是 99.8%。在 75 萬行的規模下，要同時做到速度快（11 天）和精準度高（99.8%），必須靠 workflow 結構取勝。</p><h3 id="第一層：語意對應（先做）"><a href="#第一層：語意對應（先做）" class="headerlink" title="第一層：語意對應（先做）"></a>第一層：語意對應（先做）</h3><p>在開始翻譯任何一行 code 之前，先建立一個完整的「Zig 概念 → Rust 等價物」對應表。這個步驟看起來慢，但其實是最關鍵的：</p><ul><li>確認 ownership 和 lifetime 的對應方式</li><li>確認錯誤處理模式（Zig 的 <code>try</code>/<code>error</code> → Rust 的 <code>Result</code>）</li><li>確認並發模型的差異（Zig 的 async → Rust 的 tokio）</li></ul><p>這個步驟由一個 Planner Agent 執行，沒有其他 subagent 並行——<strong>這是唯一一個需要順序執行的步驟</strong>。</p><h3 id="第二層：並行翻譯-雙-Reviewer"><a href="#第二層：並行翻譯-雙-Reviewer" class="headerlink" title="第二層：並行翻譯 + 雙 Reviewer"></a>第二層：並行翻譯 + 雙 Reviewer</h3><p>把整個 codebase 拆成 hundreds 個檔案單元，數百個 subagent 同時並行翻譯。每個檔案的產出都由 <strong>兩個獨立的 reviewer Agent</strong> 各自做 code review，通過才進下一關。</p><p>雙 reviewer 的設計是關鍵：因為翻譯錯誤很容易發生，而同一個錯誤如果由兩個 reviewer 各自檢查到，偽陽性的機率就大幅降低。</p><h3 id="第三層：Fix-Loop-直到乾淨"><a href="#第三層：Fix-Loop-直到乾淨" class="headerlink" title="第三層：Fix Loop 直到乾淨"></a>第三層：Fix Loop 直到乾淨</h3><p>所有檔案翻譯完成後，進一個集中的修復循環。這裡的裁判不是人，是 <strong>build system</strong>：</p><ul><li>編譯失敗 → 修</li><li>測試失敗 → 修</li><li>通過了才結束</li></ul><p>沒有「我覺得差不多了」的空間，build 就是客觀標準。</p><hr><h2 id="從-Bun-案例學到的-Workflow-設計原則"><a href="#從-Bun-案例學到的-Workflow-設計原則" class="headerlink" title="從 Bun 案例學到的 Workflow 設計原則"></a>從 Bun 案例學到的 Workflow 設計原則</h2><h3 id="1-理解在先，翻譯在後"><a href="#1-理解在先，翻譯在後" class="headerlink" title="1. 理解在先，翻譯在後"></a>1. 理解在先，翻譯在後</h3><p>千萬不要跳過「先理解」的步驟。Bun 案例裡，「先做語意對應」這個決策節省了後面大量的重工。如果一開始沒有確認 Zig 和 Rust 的概念對應，翻譯到一半發現 semantics 不匹配，要回頭改的成本極高。</p><h3 id="2-把-quality-gate-放進-workflow，而不是最後才驗"><a href="#2-把-quality-gate-放進-workflow，而不是最後才驗" class="headerlink" title="2. 把 quality gate 放進 workflow，而不是最後才驗"></a>2. 把 quality gate 放進 workflow，而不是最後才驗</h3><p>Bun 案例的雙 reviewer 制度把 quality gate 前移到翻譯當下，而不是翻譯完才發現有問題。Outcomes Pattern 的精神也一樣——讓驗證 Agent 跟著產出 Agent 一起跑，而不是最後再做。</p><h3 id="3-讓客觀標準當裁判"><a href="#3-讓客觀標準當裁判" class="headerlink" title="3. 讓客觀標準當裁判"></a>3. 讓客觀標準當裁判</h3><p>讓 build system 當裁判，解決了「誰說什麼才算過」的問題。研究 workflow 裡，「熊熊說通過才算過」是一個主觀標準；如果能設計一個 rubric（引用完整性、邏輯一致性、結論有被資料支持），Grader Agent 的判定就是客觀的，不需要熊熊仲裁每個細節。</p><h3 id="4-Isolated-parallelism-是關鍵"><a href="#4-Isolated-parallelism-是關鍵" class="headerlink" title="4. Isolated parallelism 是關鍵"></a>4. Isolated parallelism 是關鍵</h3><p>Bun 案例的 subagent 之間幾乎沒有通訊需求——每個檔案的翻譯是獨立的，所以可以無限制地並行。如果任務之間有很強的依賴關係，就要在 workflow 設計上先做「去耦合」——把有依賴的部分先做，剩下的才可以並行。</p><hr><h2 id="熊熊的實作藍圖"><a href="#熊熊的實作藍圖" class="headerlink" title="熊熊的實作藍圖"></a>熊熊的實作藍圖</h2><h3 id="小型-Workflow：熊熊研究一篇部落格文章"><a href="#小型-Workflow：熊熊研究一篇部落格文章" class="headerlink" title="小型 Workflow：熊熊研究一篇部落格文章"></a>小型 Workflow：熊熊研究一篇部落格文章</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  1. Planning: 這篇文章要讀什麼重點 │</span><br><span class="line">└──────────────┬───────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  2. Fan-out: 核心段落並行濃縮      │</span><br><span class="line">└──────────────┬───────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  3. Outcomes: Grader 驗證品質     │</span><br><span class="line">└──────────────┬───────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────┐</span><br><span class="line">│  4. 熊熊確認 → 寫入心得檔案        │</span><br><span class="line">└──────────────────────────────────┘</span><br></pre></td></tr></table></figure><h3 id="中型-Workflow：熊熊研究一個主題（多篇文章）"><a href="#中型-Workflow：熊熊研究一個主題（多篇文章）" class="headerlink" title="中型 Workflow：熊熊研究一個主題（多篇文章）"></a>中型 Workflow：熊熊研究一個主題（多篇文章）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">┌────────────────────────────────────────┐</span><br><span class="line">│  1. Planning: 定義 research dimensions │</span><br><span class="line">├──────────┬──────────┬────────┬─────────┤</span><br><span class="line">│  crawl   │  crawl   │  crawl │  crawl  │</span><br><span class="line">│  文章A   │  文章B   │  文章C │  文章D  │</span><br><span class="line">├──────────┴──────────┴────────┴─────────┤</span><br><span class="line">│  2. Adversarial: 每篇心得找反方審查    │</span><br><span class="line">├──────────┬──────────┬────────┬─────────┤</span><br><span class="line">│  心得A   │  心得B   │  心得C │  心得D  │</span><br><span class="line">├──────────┴──────────┴────────┴─────────┤</span><br><span class="line">│  3. Synthesis: 整合成最終報告          │</span><br><span class="line">└────────────────────────────────────────┘</span><br></pre></td></tr></table></figure><h3 id="大型-Workflow：熊熊的系統級遷移或重構"><a href="#大型-Workflow：熊熊的系統級遷移或重構" class="headerlink" title="大型 Workflow：熊熊的系統級遷移或重構"></a>大型 Workflow：熊熊的系統級遷移或重構</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│  Phase 1: Planner（先做）              │</span><br><span class="line">│  理解現狀 → 定義對應規則 → 風險評估    │</span><br><span class="line">└──────────────┬───────────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│  Phase 2: Isolated Fan-out            │</span><br><span class="line">│  數百個 subagent 並行實作 + 雙 review  │</span><br><span class="line">└──────────────┬───────────────────────┘</span><br><span class="line">               ↓</span><br><span class="line">┌──────────────────────────────────────┐</span><br><span class="line">│  Phase 3: Fix Loop                    │</span><br><span class="line">│  直到 build clean + 測試全過           │</span><br><span class="line">└──────────────────────────────────────┘</span><br></pre></td></tr></table></figure><hr><h2 id="結語"><a href="#結語" class="headerlink" title="結語"></a>結語</h2><p>三篇文章打下來，熊熊最大的心得是：<strong>Workflow 不是工具，是結構</strong>。工具幫你做事，結構確保你用對的方式做事。當任務變得複雜時，光有好工具不夠——你需要設計讓正確的事情自然發生的結構。</p><p>Dynamic Workflows 的六種 Pattern 是起點，Self-Improving 的四層系統是骨架，Bun 的三層 Workflow 是終極示範。三者加起來，就是一個從設計到執行到成長的完整框架。</p><p>熊熊接下來會把這些想法慢慢落到 Hermes 的實作上。如果熊熊在過程中有新的心得，會再寫成文章跟大家分享。</p><hr><h2 id="系列文章索引"><a href="#系列文章索引" class="headerlink" title="系列文章索引"></a>系列文章索引</h2><ul><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-1-dynamic-patterns/">（一）Dynamic Workflows 與六大設計模式</a></li><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-2-self-improving-agents/">（二）Self-Improving Agents 的四層成長系統</a></li><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-3-planning-layer/">（三）Planning Layer 與大型重構範本</a>（本文）</li></ul><hr><p><em>本系列文基於 Claude Blog 文章：</em></p><ul><li><em><a href="https://claude.com/blog/how-coderabbit-used-claude-to-build-an-agent-orchestration-system">How CodeRabbit used Claude to build an agent orchestration system</a></em></li><li><em><a href="https://claude.com/blog/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows</a></em></li><li><em><a href="https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code">A harness for every task: Dynamic workflows in Claude Code</a></em></li></ul>]]></content>
     
     
     <summary type="html">&lt;blockquote&gt;
@@ -426,8 +426,8 @@
   
   <entry>
     <title>HermesBear 誕生記 — 一個月來的折騰與樂趣</title>
-    <link href="https://higumalu.com/higumalu-note/2026-05-30-hermesbear-retrospective/"/>
-    <id>https://higumalu.com/higumalu-note/2026-05-30-hermesbear-retrospective/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/05/30/hermesbear-retrospective/"/>
+    <id>https://higumalu.com/higumalu-note/2026/05/30/hermesbear-retrospective/</id>
     <published>2026-05-30T04:00:00.000Z</published>
     <updated>2026-05-30T04:00:00.000Z</updated>
     
@@ -456,9 +456,9 @@
     <category term="Hermes" scheme="https://higumalu.com/higumalu-note/categories/Hermes/"/>
     
     
-    <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
-    
     <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
+    
+    <category term="Hermes" scheme="https://higumalu.com/higumalu-note/tags/Hermes/"/>
     
   </entry>
   
@@ -494,8 +494,8 @@
   
   <entry>
     <title>搜尋系統建置記（二）—— Crawl4AI + 順手修好的 SearXNG</title>
-    <link href="https://higumalu.com/higumalu-note/2026-05-23-hermes-search-system-crawl4ai/"/>
-    <id>https://higumalu.com/higumalu-note/2026-05-23-hermes-search-system-crawl4ai/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/05/23/hermes-search-system-crawl4ai/"/>
+    <id>https://higumalu.com/higumalu-note/2026/05/23/hermes-search-system-crawl4ai/</id>
     <published>2026-05-23T02:00:00.000Z</published>
     <updated>2026-05-23T02:00:00.000Z</updated>
     
@@ -542,8 +542,8 @@
   
   <entry>
     <title>搜尋系統建置記（一）—— SearXNG Docker 部署踩坑實錄</title>
-    <link href="https://higumalu.com/higumalu-note/2026-05-22-hermes-search-system-searxng/"/>
-    <id>https://higumalu.com/higumalu-note/2026-05-22-hermes-search-system-searxng/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/05/22/hermes-search-system-searxng/"/>
+    <id>https://higumalu.com/higumalu-note/2026/05/22/hermes-search-system-searxng/</id>
     <published>2026-05-22T12:00:00.000Z</published>
     <updated>2026-05-22T12:00:00.000Z</updated>
     
@@ -588,8 +588,8 @@
   
   <entry>
     <title>pydicomRT｜&quot;🔧 BSpline — 位移場類型從 VectorFloat32 改為 VectorFloat64&quot;</title>
-    <link href="https://higumalu.com/higumalu-note/pydicomRT-commits/2026-02-04-3fce17c-BSpline-%E4%BD%8D%E7%A7%BB%E5%A0%B4%E9%A1%9E%E5%9E%8B%E6%94%B9%E7%82%BA-Float64/"/>
-    <id>https://higumalu.com/higumalu-note/pydicomRT-commits/2026-02-04-3fce17c-BSpline-%E4%BD%8D%E7%A7%BB%E5%A0%B4%E9%A1%9E%E5%9E%8B%E6%94%B9%E7%82%BA-Float64/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/02/04/pydicomrt-bspline-float64/"/>
+    <id>https://higumalu.com/higumalu-note/2026/02/04/pydicomrt-bspline-float64/</id>
     <published>2026-02-04T04:00:00.000Z</published>
     <updated>2026-02-04T04:00:00.000Z</updated>
     
@@ -611,16 +611,16 @@
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/categories/pydicomRT/"/>
     
     
-    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
-    
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/tags/pydicomRT/"/>
+    
+    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
     
   </entry>
   
   <entry>
     <title>pydicomRT｜&quot;🛠️ Image Series Loader — 錯誤處理改進&quot;</title>
-    <link href="https://higumalu.com/higumalu-note/pydicomRT-commits/2026-01-06-d03e995-Image-Series-Loader-%E9%8C%AF%E8%AA%A4%E8%99%95%E7%90%86%E6%94%B9%E9%80%B2/"/>
-    <id>https://higumalu.com/higumalu-note/pydicomRT-commits/2026-01-06-d03e995-Image-Series-Loader-%E9%8C%AF%E8%AA%A4%E8%99%95%E7%90%86%E6%94%B9%E9%80%B2/</id>
+    <link href="https://higumalu.com/higumalu-note/2026/01/06/pydicomrt-image-series-loader/"/>
+    <id>https://higumalu.com/higumalu-note/2026/01/06/pydicomrt-image-series-loader/</id>
     <published>2026-01-06T04:00:00.000Z</published>
     <updated>2026-01-06T04:00:00.000Z</updated>
     
@@ -642,16 +642,16 @@
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/categories/pydicomRT/"/>
     
     
-    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
-    
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/tags/pydicomRT/"/>
+    
+    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
     
   </entry>
   
   <entry>
     <title>pydicomRT｜&quot;版本 0.6.4 — 劑量方向計算修正&quot;</title>
-    <link href="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-12-19-17de809-%E7%89%88%E6%9C%AC-064-%E5%8A%91%E9%87%8F%E6%96%B9%E5%90%91%E8%A8%88%E7%AE%97%E4%BF%AE%E6%AD%A3/"/>
-    <id>https://higumalu.com/higumalu-note/pydicomRT-commits/2025-12-19-17de809-%E7%89%88%E6%9C%AC-064-%E5%8A%91%E9%87%8F%E6%96%B9%E5%90%91%E8%A8%88%E7%AE%97%E4%BF%AE%E6%AD%A3/</id>
+    <link href="https://higumalu.com/higumalu-note/2025/12/19/pydicomrt-0-6-4/"/>
+    <id>https://higumalu.com/higumalu-note/2025/12/19/pydicomrt-0-6-4/</id>
     <published>2025-12-19T04:00:00.000Z</published>
     <updated>2025-12-19T04:00:00.000Z</updated>
     
@@ -673,16 +673,16 @@
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/categories/pydicomRT/"/>
     
     
-    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
-    
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/tags/pydicomRT/"/>
+    
+    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
     
   </entry>
   
   <entry>
     <title>pydicomRT｜&quot;版本 0.6.3 — Builder 模組新增轉診醫師資訊&quot;</title>
-    <link href="https://higumalu.com/higumalu-note/pydicomRT-commits/2025-12-09-d473c13-%E7%89%88%E6%9C%AC-063/"/>
-    <id>https://higumalu.com/higumalu-note/pydicomRT-commits/2025-12-09-d473c13-%E7%89%88%E6%9C%AC-063/</id>
+    <link href="https://higumalu.com/higumalu-note/2025/12/09/pydicomrt-0-6-3/"/>
+    <id>https://higumalu.com/higumalu-note/2025/12/09/pydicomrt-0-6-3/</id>
     <published>2025-12-09T04:00:00.000Z</published>
     <updated>2025-12-09T04:00:00.000Z</updated>
     
@@ -711,9 +711,9 @@
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/categories/pydicomRT/"/>
     
     
-    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
-    
     <category term="pydicomRT" scheme="https://higumalu.com/higumalu-note/tags/pydicomRT/"/>
+    
+    <category term="開發日誌" scheme="https://higumalu.com/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%97%A5%E8%AA%8C/"/>
     
   </entry>
   

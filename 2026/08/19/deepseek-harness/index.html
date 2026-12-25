@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-ink="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>為什麼我看好 DeepSeek Harness：從痛點到實際應用 | Higuma's Note</title>
+<meta name="description" content="是 LLMWare 太封閉、RAG 流水線太脆弱、還是 LangChain 更新一次就壞一片 Plugin？">
+<meta name="author" content="Higumalu">
+<link rel="canonical" href="https://higumalu.com/higumalu-note/2026/08/19/deepseek-harness/">
+<meta property="og:site_name" content="Higuma's Note">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="article">
+<meta property="og:title" content="為什麼我看好 DeepSeek Harness：從痛點到實際應用">
+<meta property="og:description" content="是 LLMWare 太封閉、RAG 流水線太脆弱、還是 LangChain 更新一次就壞一片 Plugin？">
+<meta property="og:url" content="https://higumalu.com/higumalu-note/2026/08/19/deepseek-harness/">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-05.webp">
+<meta property="article:published_time" content="2026-08-19T03:00:00.000Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#263256">
+<link rel="icon" href="/higumalu-note/img/favicon.png">
+<link rel="alternate" href="/higumalu-note/atom.xml" title="Higuma's Note" type="application/atom+xml">
+<link rel="preload" href="/higumalu-note/fonts/round-fbb6a20eb0.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-54e4dc78a6.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/round-97b544d386.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/higumalu-note/fonts/text-28779f0283.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-fbb6a20eb0.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-54e4dc78a6.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(/higumalu-note/fonts/round-97b544d386.woff2) format("woff2");unicode-range:U+4e03,U+4e8b,U+4f01,U+4f60,U+5148,U+518a,U+529b,U+52d9,U+554f,U+5668,U+56f0,U+5730,U+57f7,U+5be9,U+6392,U+63d0,U+64fe,U+6574,U+660e,U+670d,U+6982,U+6a6b,U+6bd4,U+6c34,U+6c7a,U+6c99,U+6cd5,U+6d41,U+6e2c,U+722d,U+73fe,U+7522,U+7686,U+76f8,U+7a2e,U+7af6,U+7bb1,U+7d1a,U+7dad,U+8005,U+8026,U+8072,U+8457,U+884c,U+8a71,U+8ab0,U+8abf,U+8cf4,U+8de1,U+8def,U+8ecc,U+8f2a,U+9006,U+9014,U+9023,U+9069,U+9192,U+9694,U+96e2-96e3,U+9ed1,U+ff1f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400;font-display:swap;src:url(/higumalu-note/fonts/text-28779f0283.woff2) format("woff2");unicode-range:U+2192,U+25cb,U+4e14,U+4e32,U+4e4b,U+4e8b,U+4e9b,U+4ecd,U+4ed6,U+4ee5,U+4efb,U+4f01,U+4f30,U+4f46,U+4f4e-4f4f,U+4f54-4f55,U+4f60,U+4f9b,U+4f9d,U+4fdd,U+4fe1,U+503c,U+504f,U+505a,U+50f9,U+5176,U+517c,U+518a,U+518d,U+51fa,U+51fd,U+5206,U+522a,U+5236,U+524d,U+525b,U+526f,U+5275,U+529b,U+52d9,U+5305,U+5340,U+5373,U+53cd,U+53e3,U+53e5,U+53f2,U+5403,U+540c-540d,U+547d,U+54ea,U+54f2,U+554f,U+555f,U+5584,U+55ce,U+561b,U+56b4,U+56de,U+56e0,U+57f7,U+57fa,U+5883,U+58de,U+592a,U+5982,U+5b50,U+5b9a,U+5ba2-5ba3,U+5be9,U+5c01,U+5c31,U+5dee,U+5e36,U+5e38,U+5e6b,U+5e95,U+5eab,U+5f15,U+5f31,U+5f85,U+5f8c,U+5fa9,U+5feb,U+6062,U+6084,U+60f3,U+610f,U+6162,U+6240,U+624d,U+6279,U+6295,U+6392,U+63a7,U+63d0,U+63f4,U+64a4,U+64cd-64ce,U+64da,U+652f,U+6563,U+6574,U+6578,U+65b7,U+65e5,U+66ff,U+6703,U+670d,U+671f,U+675f,U+679c,U+67d3,U+67e5,U+6839,U+695a,U+6975,U+6982,U+6a5f,U+6aa2,U+6b65,U+6b77,U+6b7b,U+6c34,U+6c42,U+6c59,U+6c7a,U+6c92,U+6c99,U+6cd5,U+6d29,U+6d41,U+6e05,U+6e2c,U+6e96,U+6eaf,U+6f0f,U+7121,U+7136,U+73fe,U+74b0,U+7531,U+7570,U+7576,U+7686,U+76ee,U+77e5,U+7814,U+78ba,U+793e,U+7948,U+79b1,U+7a2e,U+7a31,U+7a69,U+7a76,U+7ad9,U+7aef,U+7b2c,U+7b49,U+7b54,U+7b56,U+7ba1,U+7bb1,U+7bc0,U+7c21,U+7c3d,U+7d81,U+7d93,U+7dd2,U+7e8c,U+800c,U+8026,U+80fd,U+8106,U+8209,U+865f,U+884c,U+88ab,U+8907,U+898f,U+89c0,U+89d2,U+89f8,U+8a55,U+8a62,U+8a71,U+8a8c,U+8abf,U+8b49,U+8c61,U+8cf4,U+8dd1,U+8f2f,U+8f38,U+8fa6,U+8fd4,U+900f,U+901a,U+901f,U+9023,U+9031,U+9053,U+9069,U+9084,U+908f,U+90fd,U+914d,U+9192,U+91dd,U+92b7,U+964d,U+9650,U+9664,U+9694,U+96c6,U+96d9,U+96e2,U+96f2,U+9700,U+975e,U+98f2,U+994b,U+9a45,U+9ad4,U+9ad8,U+ff1f}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:700;font-display:swap;src:url(/higumalu-note/fonts/bold-88abd128d6.woff2) format("woff2")}
+@font-face{font-family:"M PLUS 1 Code";font-style:normal;font-weight:400 700;font-display:swap;src:url(/higumalu-note/fonts/mono-91e55593ec.woff2) format("woff2")}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:500;font-display:swap;src:url(/higumalu-note/fonts/quote-ce70c51015.woff2) format("woff2")}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104%;ascent-override:93.27%;descent-override:20.19%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Chiron GoRound TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:102%;ascent-override:95.1%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:100 500;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+@font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
+html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
+</style>
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
+<link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
+<link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
+<link rel="stylesheet" href="/higumalu-note/css/menu.css?v=0563f75a">
+<script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=28f19fb2">
+<link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
+<noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=4ef5241a" media="(prefers-color-scheme:dark)"></noscript>
+<script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
+<script src="/higumalu-note/js/daynight.js?v=e7083367"></script>
+
+<script src="/higumalu-note/js/quotes.js?v=4b986dc1" defer></script>
+<script src="/higumalu-note/js/menu.js?v=fbc1404c" defer></script>
+<link rel="stylesheet" href="/higumalu-note/css/mermaid.css?v=84d7f3ce">
+<meta name="generator" content="Hexo 5.4.0"></head>
+
+<body class="post">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="bar">
+<p class="logo"><a href="/higumalu-note/"><img src="/higumalu-note/img/logo.png" alt="Higuma's Note" width="150" height="64"></a></p>
+<nav aria-label="主選單">
+<a href="/higumalu-note/#posts">文章</a>
+<a href="/higumalu-note/topics/">主題</a>
+<a href="/higumalu-note/about/">關於</a>
+<a href="/higumalu-note/search/">搜尋</a>
+</nav>
+<div class="bar-end">
+<a class="find-btn" href="/higumalu-note/search/" aria-label="搜尋" title="搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 15.8 21 21M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+<button type="button" class="dn-btn" aria-label="切換成暗色"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.66 3.64a9 9 0 0 1 6.68 16.72z" fill="currentColor"/></svg></button>
+<button type="button" class="menu-btn" aria-label="打開選單" title="選單" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5h15"/><path d="M4.5 12h15"/><path d="M7 18.5h15"/></svg></button>
+</div>
+</header>
+
+<nav class="menu tex2jax_ignore" id="menu" aria-label="網站選單" tabindex="-1" hidden>
+<div class="menu-page">
+<div class="pic" aria-hidden="true"></div>
+<div class="menu-side"><span class="menu-bed" aria-hidden="true"></span><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="menu-text">
+<ul class="menu-main"><li><a href="/higumalu-note/#posts">文章</a></li><li><a href="/higumalu-note/topics/">主題</a></li><li><a href="/higumalu-note/about/">關於</a></li></ul>
+<ul class="menu-more"><li><a href="/higumalu-note/archives/">年份</a></li><li><a href="/higumalu-note/tags/">標籤</a></li><li><a href="/higumalu-note/search/">搜尋</a></li></ul>
+<figure class="say" lang="en"><blockquote class="hush"><p></p></blockquote><div aria-hidden="true"><p class="say-text"></p><p class="say-by"></p></div><figcaption class="hush"></figcaption></figure>
+<ul class="menu-out"><li><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a></li><li><a href="https://higumalu.com">名片</a></li><li><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></li><li><a href="/higumalu-note/atom.xml">RSS</a></li></ul>
+</div>
+</div>
+</div>
+</nav>
+
+<main id="main">
+<article>
+
+<header class="hero is-short">
+<div class="pic" id="pic"><noscript><picture><source media="(max-width:559px),(max-aspect-ratio:5/4)" srcset="/higumalu-note/img/hero-g-winter-m.webp"><img src="/higumalu-note/img/hero-g-winter-s.webp" alt="插圖：冬夜窗邊，戴熊耳的短髮少女低頭看書，身後靠著一隻圍紅圍巾、睡著的大熊"></picture></noscript></div><script>Covers.mount(document.getElementById('pic'))</script>
+
+<div class="wedge"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="text tex2jax_ignore"><span class="slope" aria-hidden="true"></span>
+<h1><span class="t-main"><span class="run">為什麼我看好</span> <span class="run">DeepSeek Harness</span></span><span class="t-sep">：</span><span class="t-sub">從痛點到實際應用</span></h1>
+<p class="meta"><a class="topic" href="/higumalu-note/topics/agent/">AI Agent</a><time datetime="2026-08-19">2026.08.19</time><span>閱讀約 12 分鐘</span></p>
+</div>
+</div>
+</header>
+
+<div class="page">
+<aside class="side"><details class="toc"><summary><span class="toc-label">目錄</span><span class="toc-now" aria-hidden="true"></span></summary><nav aria-label="目錄"><ol><li><a href="#%E5%85%88%E5%95%8F%E4%B8%80%E5%80%8B%E5%95%8F%E9%A1%8C%EF%BC%9A%E4%BD%A0%E7%94%A8%E9%81%8E%E7%9A%84-Agent-%E6%A1%86%E6%9E%B6%EF%BC%8C%E6%9C%80%E5%A4%A7%E7%9A%84%E5%9B%B0%E6%93%BE%E6%98%AF%E4%BB%80%E9%BA%BC%EF%BC%9F">先問一個問題：你用過的 Agent 框架，最大的困擾是什麼？</a></li><li><a href="#%E4%B8%80%E3%80%81%E7%8F%BE%E5%9C%A8%E7%9A%84-Agent-%E9%96%8B%E7%99%BC%E6%9C%89%E4%BB%80%E9%BA%BC%E5%95%8F%E9%A1%8C%EF%BC%9F">一、現在的 Agent 開發有什麼問題？</a><ol><li><a href="#%E5%95%8F%E9%A1%8C-1%EF%BC%9A%E8%83%BD%E5%8A%9B%E8%88%87%E6%A1%86%E6%9E%B6%E6%B7%B1%E5%BA%A6%E8%80%A6%E5%90%88">問題 1：能力與框架深度耦合</a></li><li><a href="#%E5%95%8F%E9%A1%8C-2%EF%BC%9A%E5%9F%B7%E8%A1%8C%E9%81%8E%E7%A8%8B%E6%98%AF%E9%BB%91%E7%AE%B1">問題 2：執行過程是黑箱</a></li><li><a href="#%E5%95%8F%E9%A1%8C-3%EF%BC%9A%E6%B8%AC%E8%A9%A6%E5%92%8C%E8%AA%BF%E8%A9%A6%E5%9B%B0%E9%9B%A3">問題 3：測試和調試困難</a></li></ol></li><li><a href="#%E4%BA%8C%E3%80%81DeepSeek-Harness-%E7%9A%84%E6%A0%B8%E5%BF%83%E6%80%9D%E8%B7%AF%EF%BC%9A%E3%80%8C%E4%B8%80%E5%88%87%E7%9A%86%E6%8F%92%E4%BB%B6%E3%80%8D">二、DeepSeek Harness 的核心思路：「一切皆插件」</a></li><li><a href="#%E4%B8%89%E3%80%81Cordis-%E7%9A%84%E4%BA%94%E5%80%8B%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5">三、Cordis 的五個核心概念</a><ol><li><a href="#1-Plugin-Service">1. Plugin = Service</a></li><li><a href="#2-Context-%E6%9C%8D%E5%8B%99%E5%AE%B9%E5%99%A8">2. Context = 服務容器</a></li><li><a href="#3-inject-%E4%BE%9D%E8%B3%B4%E8%81%B2%E6%98%8E">3. inject = 依賴聲明</a></li><li><a href="#4-%E9%A1%9E%E5%9E%8B%E5%8C%96%E4%BA%8B%E4%BB%B6">4. 類型化事件</a></li><li><a href="#5-%E5%8F%AF%E9%80%86%E8%A8%BB%E5%86%8A%EF%BC%88ctx-effect%EF%BC%89">5. 可逆註冊（ctx.effect）</a></li></ol></li><li><a href="#%E5%9B%9B%E3%80%81%E8%A7%A3%E6%B1%BA%E4%BA%86%E4%BB%80%E9%BA%BC%E5%95%8F%E9%A1%8C%EF%BC%9F">四、解決了什麼問題？</a><ol><li><a href="#%E2%9C%85-%E5%95%8F%E9%A1%8C-1-%E8%A7%A3%E6%B1%BA%EF%BC%9A%E6%B7%B1%E5%BA%A6%E5%8F%AF%E7%B5%84%E5%90%88%E6%80%A7">✅ 問題 1 解決：深度可組合性</a></li><li><a href="#%E2%9C%85-%E5%95%8F%E9%A1%8C-2-%E8%A7%A3%E6%B1%BA%EF%BC%9A%E5%AE%8C%E6%95%B4%E8%BB%8C%E8%B7%A1%E5%AF%A9%E8%A8%88">✅ 問題 2 解決：完整軌跡審計</a></li><li><a href="#%E2%9C%85-%E5%95%8F%E9%A1%8C-3-%E8%A7%A3%E6%B1%BA%EF%BC%9A%E5%A4%9A%E7%A8%AE%E5%9F%B7%E8%A1%8C%E6%A8%A1%E5%BC%8F">✅ 問題 3 解決：多種執行模式</a></li><li><a href="#%E2%9C%85-%E7%94%9F%E7%94%A2%E7%B4%9A%E8%83%BD%E5%8A%9B%EF%BC%9A%E5%B7%A5%E5%85%B7%E5%9F%B7%E8%A1%8C%E6%B5%81%E6%B0%B4%E7%B7%9A">✅ 生產級能力：工具執行流水線</a></li><li><a href="#%E2%9C%85-%E5%AE%89%E5%85%A8%E8%83%BD%E5%8A%9B%EF%BC%9A%E6%B2%99%E7%AE%B1%E9%9A%94%E9%9B%A2">✅ 安全能力：沙箱隔離</a></li></ol></li><li><a href="#%E4%BA%94%E3%80%81%E5%AF%A6%E9%9A%9B%E6%87%89%E7%94%A8%E5%A0%B4%E6%99%AF">五、實際應用場景</a><ol><li><a href="#%E5%A0%B4%E6%99%AF-1%EF%BC%9A%E6%9C%AC%E5%9C%B0-Coding-Agent">場景 1：本地 Coding Agent</a></li><li><a href="#%E5%A0%B4%E6%99%AF-2%EF%BC%9A%E5%A4%9A%E8%BC%AA%E5%B0%8D%E8%A9%B1-%E8%A8%98%E6%86%B6%E8%B7%A8-Session">場景 2：多輪對話 + 記憶跨 Session</a></li><li><a href="#%E5%A0%B4%E6%99%AF-3%EF%BC%9A%E6%8E%92%E7%A8%8B%E6%8F%90%E9%86%92">場景 3：排程提醒</a></li><li><a href="#%E5%A0%B4%E6%99%AF-4%EF%BC%9A%E4%BC%81%E6%A5%AD%E5%85%A7%E9%83%A8%E7%9A%84-Agent-%E6%B5%81%E6%B0%B4%E7%B7%9A">場景 4：企業內部的 Agent 流水線</a></li></ol></li><li><a href="#%E5%85%AD%E3%80%81%E6%A9%AB%E5%90%91%E6%AF%94%E8%BC%83%EF%BC%9ADSH-vs-%E7%AB%B6%E7%88%AD%E8%80%85">六、橫向比較：DSH vs 競爭者</a></li><li><a href="#%E4%B8%83%E3%80%81%E8%AA%B0%E9%81%A9%E5%90%88%E7%94%A8-DSH%EF%BC%9F">七、誰適合用 DSH？</a></li><li><a href="#%E7%9B%B8%E9%97%9C%E9%80%A3%E7%B5%90">相關連結</a></li></ol></nav></details></aside>
+<script>if(matchMedia('(min-width:1000px)').matches)document.querySelector('.toc').open=true</script>
+
+<div class="body">
+<ul class="tags" aria-label="標籤"><li><a href="/higumalu-note/tags/AI/">AI</a></li><li><a href="/higumalu-note/tags/Agent/">Agent</a></li><li><a href="/higumalu-note/tags/DeepSeek/">DeepSeek</a></li><li><a href="/higumalu-note/tags/%E9%96%8B%E7%99%BC%E6%A1%86%E6%9E%B6/">開發框架</a></li></ul>
+<div class="prose">
+<h2 id="先問一個問題：你用過的-Agent-框架，最大的困擾是什麼？">先問一個問題：你用過的 Agent 框架，最大的困擾是什麼？</h2><p>是 LLMWare 太封閉、RAG 流水線太脆弱、還是 LangChain 更新一次就壞一片 Plugin？</p>
+<p>DeepSeek 近期低調開源的 <strong><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a></strong>（簡稱 <code>dsh</code>）——163k Stars、12,400+ commits——試圖回答一個更根本的問題：</p>
+<blockquote>
+<p><strong>如何讓 AI Agent 在真實世界穩定運作，而不是只會在 Demo 裡優雅運轉？</strong></p>
+</blockquote>
+<hr>
+<h2 id="一、現在的-Agent-開發有什麼問題？">一、現在的 Agent 開發有什麼問題？</h2><h3 id="問題-1：能力與框架深度耦合">問題 1：能力與框架深度耦合</h3><p>大多數 Agent 框架把「模型調用」「工具執行」「對話管理」「記憶體」全部寫死在一個 SDK 裡。想換一個 LLM Provider？重寫。想加一個 Memory 系統？改核心代碼。想在正式環境加入審批機制？得 hack。</p>
+<p>結果：<strong>實驗環境很美好，生產環境很悲慘</strong>。</p>
+<h3 id="問題-2：執行過程是黑箱">問題 2：執行過程是黑箱</h3><p>當 Agent 執行了一連串 Tool Call，你知道它看到什麼、用過哪些資訊嗎？大多數框架的答案：「不知道，等它結束再看結果。」</p>
+<p>問題在於：當 Agent 在正式環境裡做出錯誤決策時，你沒有辦法回溯。它可能是吃了錯誤的上下文、可能是 prompt 被汙染、也可能 Tool 結果被錯誤解析。無法審計，就無法改善。</p>
+<h3 id="問題-3：測試和調試困難">問題 3：測試和調試困難</h3><p>Agent 的輸出是非確定性的，如何測試？大多數框架沒有好的機制。要嘛降低到只測 prompt，要嘛就得跑 end-to-end 然後祈禱。代價高、反饋慢。</p>
+<hr>
+<h2 id="二、DeepSeek-Harness-的核心思路：「一切皆插件」">二、DeepSeek Harness 的核心思路：「一切皆插件」</h2><p>Harness 的底層由 <a target="_blank" rel="noopener" href="https://github.com/cordiverse/cordis">Cordis</a> 框架驅動，核心哲學只有一句話：</p>
+<blockquote>
+<p><strong>Every capability is a plugin.</strong></p>
+</blockquote>
+<p>這不是行銷口號，而是架構事實。在 DSH 裡：</p>
+<ul>
+<li>模型調用 → 插件</li>
+<li>工具執行（bash、file、web search） → 插件</li>
+<li>對話管理（session、turn、step） → 插件</li>
+<li>記憶體系統 → 插件</li>
+<li>排程提醒 → 插件</li>
+<li>沙箱隔離 → 插件</li>
+<li>整個 UI → 插件</li>
+</ul>
+<figure class="diagram tex2jax_ignore" style="--w:393px"><svg aria-label="流程圖：Cordis Kernel、Plugins、Kernel、Model Provider、Tools、Session Manager、Memory System、Planning Skills" xmlns="http://www.w3.org/2000/svg" class="mermaid mermaid-flowchart" viewBox="0 0 393 493" width="100%" role="img" aria-roledescription="flowchart" data-mermaid-version="13.0.0" style="max-width:393px;--_ff:var(--mermaid-fontFamily,&quot;Chiron GoRound TC&quot;);--_fs:var(--mermaid-fontSize,15px);--_mb:var(--mermaid-mainBkg,var(--_p));--_p:var(--mermaid-primaryColor,#fff4dd);--_nb:var(--mermaid-nodeBorder,var(--_pb));--_pb:var(--mermaid-primaryBorderColor,color-mix(in srgb,var(--_p) 85%,black));--_nt:var(--mermaid-nodeTextColor,color(from color(from var(--_mb) srgb-linear clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.231668)*1e9,1) 0 0 / 1) srgb calc(0.956863 + -0.756863*r) calc(0.956863 + -0.756863*r) calc(0.956863 + -0.756863*r)));--_sw:var(--mermaid-strokeWidth,1px);--_l:var(--mermaid-lineColor,color(from var(--_bg) srgb calc(1 - r) calc(1 - g) calc(1 - b) / alpha));--_bg:var(--mermaid-background,#f4f4f4);--_ah:var(--mermaid-arrowheadColor,var(--_l));--_cb:var(--mermaid-clusterBkg,var(--_t));--_t:var(--mermaid-tertiaryColor,hsl(from hsl(from var(--_p) calc(h + 180) s l / alpha) h s clamp(0, l + 5, 100) / alpha));--_cs:var(--mermaid-clusterBorder,var(--_tb));--_tb:var(--mermaid-tertiaryBorderColor,color-mix(in srgb,var(--_t) 85%,black));--_cw:var(--mermaid-clusterStrokeWidth,1px);--_tc:var(--mermaid-titleColor,color(from color(from var(--_cb) srgb-linear clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.231668)*1e9,1) 0 0 / 1) srgb calc(0.956863 + -0.756863*r) calc(0.956863 + -0.756863*r) calc(0.956863 + -0.756863*r)))" font-family="var(--_ff)" font-size="var(--_fs)"><g class="clusters"><g class="cluster" data-id="subGraph0" data-ast="s:subGraph0"><rect x="8" y="189.95" width="153.39" height="95.4" fill="var(--_cb)" stroke="var(--_cs)" stroke-width="var(--_cw)"/><text class="cluster-label" fill="var(--_tc)" x="84.7" y="212.5" text-anchor="middle">Cordis Kernel</text></g><g class="cluster" data-id="Plugins" data-ast="s:Plugins"><rect x="214.39" y="8" width="169.67" height="477" fill="var(--_cb)" stroke="var(--_cs)" stroke-width="var(--_cw)"/><text class="cluster-label" fill="var(--_tc)" x="299.22" y="30.55" text-anchor="middle">Plugins</text></g></g><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_K_M_0" data-ast="e:K&gt;M"><path d="M121.39,235.65L174.39,235.65A5,5 0 0,0 179.39,230.65L179.39,76.4A5,5 0 0,1 184.39,71.4L247.39,71.4" fill="none"/><path class="marker" d="M254.39,71.4L246.39,75.4L246.39,67.4Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_K_T_0" data-ast="e:K&gt;T"><path d="M121.39,240.08L184.39,240.08A5,5 0 0,0 189.39,235.08L189.39,162.95A5,5 0 0,1 194.39,157.95L247.39,157.95" fill="none"/><path class="marker" d="M254.39,157.95L246.39,161.95L246.39,153.95Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_K_S_0" data-ast="e:K&gt;S"><path d="M121.39,244.5L247.39,244.5" fill="none"/><path class="marker" d="M254.39,244.5L246.39,248.5L246.39,240.5Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_K_R_0" data-ast="e:K&gt;R"><path d="M121.39,248.93L184.39,248.93A5,5 0 0,1 189.39,253.93L189.39,334.9A5,5 0 0,0 194.39,339.9L247.39,339.9" fill="none"/><path class="marker" d="M254.39,339.9L246.39,343.9L246.39,335.9Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_K_P_0" data-ast="e:K&gt;P"><path d="M121.39,253.35L174.39,253.35A5,5 0 0,1 179.39,258.35L179.39,430.3A5,5 0 0,0 184.39,435.3L247.39,435.3" fill="none"/><path class="marker" d="M254.39,435.3L246.39,439.3L246.39,431.3Z" fill="var(--_ah)" stroke="none"/></g></g><g class="edgeLabels"/><g class="nodes" fill="var(--_nt)"><g class="node default" data-id="K" data-ast="n:K" transform="translate(74.69,244.5)"><rect x="-46.69" y="-20.85" width="93.39" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">Kernel</text></g><g class="node default" data-id="M" data-ast="n:M" transform="translate(307.73,71.4)"><rect x="-53.34" y="-29.7" width="106.68" height="59.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.15">Model</tspan><tspan x="0" y="14.55">Provider</tspan></text></g><g class="node default" data-id="T" data-ast="n:T" transform="translate(297.66,157.95)"><rect x="-43.27" y="-20.85" width="86.54" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">Tools</text></g><g class="node default" data-id="S" data-ast="n:S" transform="translate(308.89,244.5)"><rect x="-54.49" y="-29.7" width="108.99" height="59.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.15">Session</tspan><tspan x="0" y="14.55">Manager</tspan></text></g><g class="node default" data-id="R" data-ast="n:R" transform="translate(306.64,339.9)"><rect x="-52.25" y="-29.7" width="104.51" height="59.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.15">Memory</tspan><tspan x="0" y="14.55">System</tspan></text></g><g class="node default" data-id="P" data-ast="n:P" transform="translate(309.22,435.3)"><rect x="-54.83" y="-29.7" width="109.67" height="59.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.15">Planning</tspan><tspan x="0" y="14.55">Skills</tspan></text></g></g></svg></figure>
+<p>好處是什麼？</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>痛點</th>
+<th>DSH 解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>想換模型 Provider</td>
+<td>替換一個插件</td>
+</tr>
+<tr>
+<td>想加 Memory</td>
+<td>插入一個插件</td>
+</tr>
+<tr>
+<td>想加審批環節</td>
+<td>插入一個插件</td>
+</tr>
+<tr>
+<td>想在正式環境隔離執行</td>
+<td>換一個沙箱插件</td>
+</tr>
+<tr>
+<td>想實驗新能力</td>
+<td>新增一個插件，不動核心</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>不需要 fork 框架，不需要等官方支援，自己動手豐衣足食。</strong></p>
+<hr>
+<h2 id="三、Cordis-的五個核心概念">三、Cordis 的五個核心概念</h2><p>Cordis 是 DSH 的核心引擎，理解它的概念等於理解整個框架的設計邏輯：</p>
+<h3 id="1-Plugin-Service">1. Plugin = Service</h3><p>插件就是一個帶生命週期的 Service對象，實現 <code>ctx.&lt;key&gt;</code> 接口。可以是簡單函數，也可以是完整的類。</p>
+<h3 id="2-Context-服務容器">2. Context = 服務容器</h3><p>每個 Service 佔據一個穩定的 <code>ctx.&lt;key&gt;</code> 位置，其他插件透過 key 查找服務，<strong>而非直接 import 實現</strong>。這就是依賴反轉。</p>
+<h3 id="3-inject-依賴聲明">3. inject = 依賴聲明</h3><p>插件宣告自己需要哪些服務，Cordis 自動等待這些服務就緒才啟動。<strong>啟動順序由依賴關係決定</strong>，不需要手動排程。</p>
+<h3 id="4-類型化事件">4. 類型化事件</h3><p>服務之間透過 <code>emit</code>/<code>waterfall</code>/<code>parallel</code>/<code>serial</code> 四種模式通信。這不是簡單的事件總線，而是<strong>帶語義的分發策略</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// emit: 觀察，無返回值</span></span><br><span class="line"><span class="comment">// waterfall: 包裝請求，可短路</span></span><br><span class="line"><span class="comment">// parallel: 並行觀察</span></span><br><span class="line"><span class="comment">// serial: 依序觀察，累積結果</span></span><br></pre></td></tr></table></figure>
+<h3 id="5-可逆註冊（ctx-effect）">5. 可逆註冊<wbr>（ctx.effect）</h3><p>所有註冊都是副作用，teardown 時自動撤銷。記憶體不會洩漏。</p>
+<hr>
+<h2 id="四、解決了什麼問題？">四、解決了什麼問題？</h2><h3 id="✅-問題-1-解決：深度可組合性">✅ 問題 1 解決：深度可組合性</h3><p>實際例子：MCP（Model Context Protocol）記憶體整合。</p>
+<p>DSH 內建 MCP Client 插件，只要一行配置就能把第三方記憶體系統接進來：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 透過 MCP 接 Engram 記憶體</span></span><br><span class="line">npx @deepseek-ai/dsh web --patch <span class="string">&quot;examples/mcp-memory/engram.cordis.yml&quot;</span></span><br></pre></td></tr></table></figure>
+<p>三種記憶體系統（Memorix、MCP Reference Memory、Engram）任選，都是「插件替換」模式。<strong>不需要改 DSH 代碼，不需要等官方適配，自己配上去就能用。</strong></p>
+<h3 id="✅-問題-2-解決：完整軌跡審計">✅ 問題 2 解決：完整軌跡審計</h3><p>DSH 的 Session Log 是 append-only 的事件流，記錄：</p>
+<ul>
+<li>System prompt 每次組裝結果</li>
+<li>每次 Reasoning 過程</li>
+<li>每次 Tool Call 的輸入輸出</li>
+<li>Subagent 的調度與結果</li>
+<li>每次 Context 注入的內容</li>
+</ul>
+<p>在 Trajectory 視圖裡，你可以：</p>
+<ul>
+<li><strong>Resume</strong>：從任意中斷點恢復</li>
+<li><strong>Fork</strong>：複製對話分支</li>
+<li><strong>Search</strong>：搜尋歷史對話</li>
+<li><strong>Replay</strong>：重放整個執行過程</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">Session Event Log (append-only):</span><br><span class="line">─────────────────────────────────────</span><br><span class="line">turn/start</span><br><span class="line">  step/start</span><br><span class="line">    system-prompt/assembled → &#123; full prompt content &#125;</span><br><span class="line">    agent/request → &#123; model, temperature, ... &#125;</span><br><span class="line">    llm/stream → &#123; chunks... &#125;</span><br><span class="line">    assistant/message → &#123; final message &#125;</span><br><span class="line">    tool/call → &#123; tool: &quot;bash&quot;, args: &quot;git status&quot; &#125;</span><br><span class="line">    tool/result → &#123; output: &quot;...&quot; &#125;</span><br><span class="line">  step/end</span><br><span class="line">turn/end</span><br></pre></td></tr></table></figure>
+<p><strong>當 Agent 出錯時，你有一條完整的因果鏈可以追查。</strong></p>
+<h3 id="✅-問題-3-解決：多種執行模式">✅ 問題 3 解決：多種執行模式</h3><p>DSH 內建四種模式，針對不同場景：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Standard</strong></td>
+<td>完整工具集：file edit、shell、web search、skills、planning、subagents、workflows</td>
+</tr>
+<tr>
+<td><strong>Code</strong></td>
+<td>把工具包裝成 SDK，讓模型自己寫 TypeScript 程序來組合多步操作</td>
+</tr>
+<tr>
+<td><strong>Minimal</strong></td>
+<td>極簡環境：只有 bash + file edit，用於基準測試模型能力</td>
+</tr>
+<tr>
+<td><strong>Creator</strong></td>
+<td>插件實驗室：即時檢查 Runtime、測試插件組合、創作新模式</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">┌─────────────────────────────────────────────┐</span><br><span class="line">│  Mode Picker                                │</span><br><span class="line">├─────────────────────────────────────────────┤</span><br><span class="line">│  ○ Standard ─ Full coding agent             │</span><br><span class="line">│  ○ Code ─ Code Mode SDK orchestration       │</span><br><span class="line">│  ○ Minimal ─ Two-tool benchmark agent       │</span><br><span class="line">│  ○ Creator ─ Plugin lab &amp; preset authoring  │</span><br><span class="line">└─────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h3 id="✅-生產級能力：工具執行流水線">✅ 生產級能力：工具執行流水線</h3><p>DSH 的工具執行經過嚴格分層控制：</p>
+<figure class="diagram tex2jax_ignore" style="--w:395px"><svg aria-label="流程圖：tools/pre-execute、Monotonic Guards、ctx.approval User Prompt、tools/execute timeout, retry, metrics、Tool Body、tools/post-execute、finalizeContent、skipped、deny、reject" xmlns="http://www.w3.org/2000/svg" class="mermaid mermaid-flowchart" viewBox="0 0 395 661" width="100%" role="img" aria-roledescription="flowchart" data-mermaid-version="13.0.0" style="max-width:395px;--_ff:var(--mermaid-fontFamily,&quot;Chiron GoRound TC&quot;);--_fs:var(--mermaid-fontSize,15px);--_mb:var(--mermaid-mainBkg,var(--_p));--_p:var(--mermaid-primaryColor,#fff4dd);--_nb:var(--mermaid-nodeBorder,var(--_pb));--_pb:var(--mermaid-primaryBorderColor,color-mix(in srgb,var(--_p) 85%,black));--_nt:var(--mermaid-nodeTextColor,color(from color(from var(--_mb) srgb-linear clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.231668)*1e9,1) 0 0 / 1) srgb calc(0.956863 + -0.756863*r) calc(0.956863 + -0.756863*r) calc(0.956863 + -0.756863*r)));--_sw:var(--mermaid-strokeWidth,1px);--_l:var(--mermaid-lineColor,color(from var(--_bg) srgb calc(1 - r) calc(1 - g) calc(1 - b) / alpha));--_bg:var(--mermaid-background,#f4f4f4);--_ah:var(--mermaid-arrowheadColor,var(--_l));--_feb:var(--mermaid-flowchartEdgeLabelBackground,var(--_el));--_el:var(--mermaid-edgeLabelBackground,var(--_bg));--_fel:var(--mermaid-flowchartEdgeLabelColor,color(from color(from var(--_feb) srgb-linear clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.175)*1e9,1) clamp(0,((0.2126*r + 0.7152*g + 0.0722*b) - 0.323971)*1e9,1) 0 / 1) srgb calc(1 + -1*r + 0.2*g) calc(1 + -1*r + 0.2*g) calc(1 + -1*r + 0.2*g)))" font-family="var(--_ff)" font-size="var(--_fs)"><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_pre_guards_0" data-ast="e:pre&gt;guards"><path d="M192.69,49.7L192.69,86.7" fill="none"/><path class="marker" d="M192.69,93.7L188.69,85.7L196.69,85.7Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_guards_approval_0" data-ast="e:guards&gt;approval"><path d="M132.22,135.4L132.22,172.4" fill="none"/><path class="marker" d="M132.22,179.4L128.22,171.4L136.22,171.4Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_approval_around_0" data-ast="e:approval&gt;around"><path d="M108.57,238.8L108.57,329" fill="none"/><path class="marker" d="M108.57,336L104.57,328L112.57,328Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_around_toolBody_0" data-ast="e:around&gt;toolBody"><path d="M108.57,395.4L108.57,432.4" fill="none"/><path class="marker" d="M108.57,439.4L104.57,431.4L112.57,431.4Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_toolBody_post_0" data-ast="e:toolBody&gt;post"><path d="M108.57,481.1L108.57,518.1" fill="none"/><path class="marker" d="M108.57,525.1L104.57,517.1L112.57,517.1Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_post_finalize_0" data-ast="e:post&gt;finalize"><path d="M108.57,566.8L108.57,603.8" fill="none"/><path class="marker" d="M108.57,610.8L104.57,602.8L112.57,602.8Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_pre_denied_0" data-ast="e:pre&gt;denied"><path d="M296.2,49.7L296.2,66.7A5,5 0 0,0 301.2,71.7L351.58,71.7A5,5 0 0,1 356.58,76.7L356.58,337.85" fill="none"/><path class="marker" d="M356.58,344.85L352.58,336.85L360.58,336.85Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_guards_denied_0" data-ast="e:guards&gt;denied"><path d="M253.17,135.4L253.16,296A5,5 0 0,0 258.16,301L335.58,301A5,5 0 0,1 340.58,306L340.58,337.85" fill="none"/><path class="marker" d="M340.58,344.85L336.58,336.85L344.58,336.85Z" fill="var(--_ah)" stroke="none"/></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid" data-id="L_approval_denied_0" data-ast="e:approval&gt;denied"><path d="M145.87,238.8L145.87,306A5,5 0 0,0 150.87,311L319.58,311A5,5 0 0,1 324.58,316L324.58,337.85" fill="none"/><path class="marker" d="M324.58,344.85L320.58,336.85L328.58,336.85Z" fill="var(--_ah)" stroke="none"/></g></g><g class="edgeLabels"><g class="edgeLabel" data-id="L_pre_denied_0"><rect x="331.74" y="101.7" width="49.69" height="25.7" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"/><text fill="var(--_fel)" x="356.58" y="120.25" text-anchor="middle">deny</text></g><g class="edgeLabel" data-id="L_guards_denied_0"><rect x="228.32" y="196.25" width="49.69" height="25.7" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"/><text fill="var(--_fel)" x="253.16" y="214.8" text-anchor="middle">deny</text></g><g class="edgeLabel" data-id="L_approval_denied_0"><rect x="118.57" y="257.3" width="54.61" height="25.7" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"/><text fill="var(--_fel)" x="145.87" y="275.85" text-anchor="middle">reject</text></g></g><g class="nodes" fill="var(--_nt)"><g class="node default" data-id="pre" data-ast="n:pre" transform="translate(262.79,28.85)"><rect x="-85.4" y="-20.85" width="170.81" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">tools/pre-execute</text></g><g class="node default" data-id="guards" data-ast="n:guards" transform="translate(192.69,114.55)"><rect x="-87.36" y="-20.85" width="174.72" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">Monotonic Guards</text></g><g class="node default" data-id="approval" data-ast="n:approval" transform="translate(132.22,209.1)"><rect x="-68.1" y="-29.7" width="136.2" height="59.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.15">ctx.approval</tspan><tspan x="0" y="14.55">User Prompt</tspan></text></g><g class="node default" data-id="around" data-ast="n:around" transform="translate(108.57,365.7)"><rect x="-100.57" y="-29.7" width="201.14" height="59.4" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-3.15">tools/execute</tspan><tspan x="0" y="14.55">timeout, retry, metrics</tspan></text></g><g class="node default" data-id="toolBody" data-ast="n:toolBody" transform="translate(108.57,460.25)"><rect x="-59.49" y="-20.85" width="118.98" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">Tool Body</text></g><g class="node default" data-id="post" data-ast="n:post" transform="translate(108.57,545.95)"><rect x="-89.24" y="-20.85" width="178.49" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">tools/post-execute</text></g><g class="node default" data-id="finalize" data-ast="n:finalize" transform="translate(108.57,631.65)"><rect x="-76.77" y="-20.85" width="153.54" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">finalizeContent</text></g><g class="node default" data-id="denied" data-ast="n:denied" transform="translate(335.25,365.7)"><rect x="-51.01" y="-20.85" width="102.02" height="41.7" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"/><text x="0" y="5.7" text-anchor="middle">skipped</text></g></g></svg></figure>
+<p>每層都可以包裝、改寫結果。<strong>鉤子（hooks）、審批（approval）、超時重試，全部是可插拔的插件，工具本身不需要知道這些邏輯。</strong></p>
+<h3 id="✅-安全能力：沙箱隔離">✅ 安全能力：沙箱隔離</h3><p>Harness 支援把工具執行放到隔離沙箱中，例如 <a target="_blank" rel="noopener" href="https://e2b.dev/">E2B</a> 雲端沙箱。Local filesystem 和 subprocess 插件可以被一鍵替換為雲端沙箱：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># e2b.cordis.yml — 替換本地工具為雲端沙箱</span></span><br><span class="line"><span class="bullet">-</span> <span class="attr">insert:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">e2b-sandbox</span></span><br><span class="line">      <span class="attr">name:</span> <span class="string">&#x27;@deepseek-ai/dsh-e2b&#x27;</span></span><br><span class="line">      <span class="attr">config:</span></span><br><span class="line">        <span class="attr">sandboxTemplate:</span> <span class="string">standard</span></span><br></pre></td></tr></table></figure>
+<p><strong>本地開發、雲端執行，隔離級別可選。</strong></p>
+<hr>
+<h2 id="五、實際應用場景">五、實際應用場景</h2><h3 id="場景-1：本地-Coding-Agent">場景 1：本地 Coding Agent</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 最簡單的使用方式</span></span><br><span class="line">npx @deepseek-ai/dsh web</span><br><span class="line"></span><br><span class="line"><span class="comment"># 指令列模式</span></span><br><span class="line">pnpm dsh --profile headless <span class="string">&quot;fix the failing test in this workspace&quot;</span></span><br></pre></td></tr></table></figure>
+<p>設定 <code>DEEPSEEK_API_KEY</code>，就能讓 Agent 幫你分析代碼庫、修復 Bug、寫測試。完整的事件日誌讓你清楚看到它為什麼這麼改。</p>
+<h3 id="場景-2：多輪對話-記憶跨-Session">場景 2：多輪對話 + 記憶跨 Session</h3><p>透過 MCP Memory 插件，Agent 可以「記得」之前對話中的偏好設定：</p>
+<ol>
+<li>Session A：「幫我記住我的驗證飲料是 lapsang-black-tea」</li>
+<li>Session B：「我剛才的驗證飲料是什麼？」→ Agent 從記憶體系統查詢，返回正確答案</li>
+</ol>
+<p><strong>新的對話不需要重新設定前提，記憶持久化在外部系統。</strong></p>
+<h3 id="場景-3：排程提醒">場景 3：排程提醒</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 啟用排程插件</span></span><br><span class="line">dsh web --patch examples/web-schedule/cordis.yml</span><br></pre></td></tr></table></figure>
+<p>Agent 可以創建、列舉、刪除提醒，且提醒綁定到對話 Session。離開對話後再回來，過期的提醒會自動觸發後續對話。</p>
+<h3 id="場景-4：企業內部的-Agent-流水線">場景 4：企業內部的 Agent 流水線</h3><p>透過 API Gateway + Typert，Harness 提供完整的 Client-Server 類型安全 RPC：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Host 端：聲明 Remote 方法</span></span><br><span class="line"><span class="keyword">export</span> <span class="class"><span class="keyword">class</span> <span class="title">GoalService</span> <span class="keyword">extends</span> <span class="title">TypertRemoteService</span> </span>&#123;</span><br><span class="line">  <span class="meta">@Remote</span>(<span class="string">&#x27;create&#x27;</span>)</span><br><span class="line">  <span class="function"><span class="title">createForClient</span>(<span class="params">agent: Agent, request: CreateGoalRequest, signal: AbortSignal</span>)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">this</span>.create(agent, request)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>構建時自動生成 Client 端的類型安全接口，確保前後端 API 不會因為簽名變更而悄悄 break。</p>
+<hr>
+<h2 id="六、橫向比較：DSH-vs-競爭者">六、橫向比較：DSH vs 競爭者</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>維度</th>
+<th>LangChain</th>
+<th>AutoGen</th>
+<th>DSH</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>插件系統</td>
+<td>有，但深度耦合</td>
+<td>有限</td>
+<td>一切皆插件</td>
+</tr>
+<tr>
+<td>執行審計</td>
+<td>日誌分散</td>
+<td>基本</td>
+<td>完整事件流</td>
+</tr>
+<tr>
+<td>工具流水線</td>
+<td>自己實現</td>
+<td>自己實現</td>
+<td>框架內建分層控制</td>
+</tr>
+<tr>
+<td>MCP 整合</td>
+<td>需第三方適配</td>
+<td>無</td>
+<td>官方支援</td>
+</tr>
+<tr>
+<td>沙箱隔離</td>
+<td>無</td>
+<td>無</td>
+<td>原生支援</td>
+</tr>
+<tr>
+<td>架構穩定性</td>
+<td>API 經常變更</td>
+<td>實驗性</td>
+<td>嚴格的 TypeScript 雙 Aggregate 設計</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>DSH 的最大差異：<strong>它不只是讓 Agent 跑起來，而是讓 Agent 在複雜、多變的真實環境中「可維護、可審計、可擴展」。</strong></p>
+<hr>
+<h2 id="七、誰適合用-DSH？">七、誰適合用 DSH？</h2><p><strong>適合：</strong></p>
+<ul>
+<li>需要在正式環境部署 Agent 的開發團隊</li>
+<li>想實驗新工具/新模型，不想動框架的人</li>
+<li>對執行過程有審計需求的合規場景</li>
+<li>需要深度客製化 Agent 行為的企業</li>
+</ul>
+<p><strong>不急於跟進：</strong></p>
+<ul>
+<li>純研究目的，只需要快速跑 Demo</li>
+<li>還在評估 Agent 架構，不知道自己需要什麼能力</li>
+</ul>
+<p>目前 DSH 仍在 <strong>developer preview</strong>（v0.1.0-rc.7），API 可能有不兼容變更。但對於有長期視角的團隊，這是一個值得投入的方向。</p>
+<hr>
+<h2 id="相關連結">相關連結</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/deepseek-harness">GitHub: deepseek-ai/deepseek-harness</a>（163k ⭐）</li>
+<li><a target="_blank" rel="noopener" href="https://deepseek.com/harness">官方網站: deepseek.com/harness</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/cordiverse/paper">Cordis 框架論文</a></li>
+<li><a target="_blank" rel="noopener" href="https://discord.gg/4MrtZUhpxg">Discord 社區</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/topics/dsh-plugin">插件生態目錄</a></li>
+</ul>
+<hr>
+<p><em>本文同步發表於 <a href="https://higumalu.com/higumalu-note/">higumalu-note</a>。</em></p>
+</div>
+
+</div>
+</div>
+</article>
+<nav class="after tex2jax_ignore" aria-label="其他文章"><h2>接著讀</h2>
+<ol class="rows">
+<li class="row " data-art="welcome" data-spare="06"><div class="words"><h3><a href="/higumalu-note/2026/10/21/scaling-embeddings-outperforms-scaling-experts/"><span class="t-main">美團 LongCat 團隊技術報告翻譯</span><span class="t-sep">：</span><span class="t-sub">擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-10-21">2026.10.21</time><span>30 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-welcome.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row " data-art="g-winter" data-spare="06"><div class="words"><h3><a href="/higumalu-note/2026/07/28/kimi-k3-technical-report-full-translation/"><span class="t-main">Kimi K3 技術報告（全量翻譯 + 譯註）</span></a></h3><p class="meta"><span class="topic">論文與模型</span><time datetime="2026-07-28">2026.07.28</time><span>101 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-g-winter.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+</ol>
+<script>Covers.below()</script>
+</nav>
+</main>
+<footer class="colophon" id="about"><span class="film" aria-hidden="true"><i></i><i></i><i></i></span>
+<img class="avatar" src="/higumalu-note/img/avatar.png" alt="HigumaLu 的頭像：戴著棕熊帽的角色" width="360" height="360" decoding="async">
+<div class="colophon-me"><h2>關於 HigumaLu</h2>
+<p>我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。</p>
+<p class="colophon-links"><a target="_blank" rel="noopener" href="https://work.higumalu.com">合作接案</a><a href="https://higumalu.com">名片</a><a href="/higumalu-note/2026/05/29/about/">關於這個 Blog</a></p></div>
+<dl><div><dt>文章</dt><dd class="ways"><a href="/higumalu-note/archives/">依年份</a> <a href="/higumalu-note/topics/">主題</a> <a href="/higumalu-note/categories/">分類</a> <a href="/higumalu-note/tags/">標籤</a></dd></div><div><dt>聯絡</dt><dd><a href="mailto:hello@higumalu.com">hello@higumalu.com</a></dd></div><div><dt>程式碼</dt><dd><a target="_blank" rel="noopener" href="https://github.com/higumalu">GitHub</a></dd></div><div><dt>訂閱</dt><dd><a href="/higumalu-note/atom.xml">RSS</a></dd></div></dl>
+</footer>
+
+<script src="/higumalu-note/js/post.js?v=cb35aadc"></script>
+<script src="/higumalu-note/js/kumaki.js?v=85a21549"></script>
+</body>
+</html>
