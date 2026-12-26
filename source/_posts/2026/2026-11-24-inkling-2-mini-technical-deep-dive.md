@@ -2,7 +2,7 @@
 title: Inkling 2 Mini 架構與工程實作解析：Looped MoE、Block Attention Residuals 與原生 NVFP4 訓練
 date: 2026-11-24 14:15:00
 updated: 2026-11-24 15:28:00
-categories: [AI, 論文與開源精讀]
+categories: 論文與模型
 tags: [Inkling-2-Mini, Thinking Machines Lab, Looped Transformer, MoE, Attention Residuals, NVFP4, Four Over Six, DSpark, vLLM, SGLang]
 description: 綜合 Hugging Face config.json、safetensors 權重形狀、NVIDIA NeMo AutoModel 文件與 Goodfire 可解釋性報告，完整拆解 Inkling 2 Mini 的中間 12 層 3 輪迴圈架構、Rank-64 跨輪閘門、Block Attention Residuals、1M 上下文注意力與 KV Cache VRAM 估算、384→128 專家剪枝與 1T 蒸餾修復、端到端 NVFP4/Four Over Six 訓練，以及 DSpark 推測解碼與多框架部署實測。
 mathjax: true

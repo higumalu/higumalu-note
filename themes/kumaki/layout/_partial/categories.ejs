@@ -1,5 +1,6 @@
 <%
-const cats = site.categories.toArray().filter(c => c.length).sort((a, b) => b.length - a.length || a.name.localeCompare(b.name, 'zh-Hant-TW'));
+const order = kuma().groups.map(g => g.name), at = c => (order.indexOf(c.name) + 1) || 99; // the topics in the order of /topics/
+const cats = site.categories.toArray().filter(c => c.length).sort((a, b) => at(a) - at(b) || b.length - a.length || a.name.localeCompare(b.name, 'zh-Hant-TW'));
 const under = id => cats.filter(c => (c.parent || '') === (id || '')), views = kuma().views;
 const latest = c => views.filter(v => c.posts.toArray().some(p => p.path === v.path)).slice(0, 3);
 -%>

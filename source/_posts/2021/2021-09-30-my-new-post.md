@@ -3,8 +3,7 @@ title: My New Post
 date: 2021-09-30 22:05:28
 tags:
 - other
-categories:
-- daily
+categories: 學生時期筆記
 ---
 
 # title_01

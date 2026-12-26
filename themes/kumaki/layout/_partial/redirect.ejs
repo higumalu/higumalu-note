@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><%= config.title %></title>
 <link rel="canonical" href="<%- full %>">
-<% if (locals.post) { /* a link to a place inside the article keeps it */ -%>
+<% if (locals.post) { /* a post or a category with a new address; a link to a place inside the article keeps it */ -%>
 <script>location.replace(<%- JSON.stringify(to) %>+location.search+location.hash)</script>
 <noscript><meta http-equiv="refresh" content="0; url=<%- to %>"></noscript>
 <% } else { -%>
@@ -16,6 +16,6 @@
 <style>body{margin:0;min-height:100svh;display:grid;place-content:center;font:500 17px/1.7 "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#1d2030}a{color:#8a4a12}html[data-theme=dark]{color-scheme:dark;background:#191c2b}html[data-theme=dark] body{color:#e6e7ee}html[data-theme=dark] a{color:#f0b777}</style>
 </head>
 <body>
-<p><% if (locals.post) { %>這篇文章換了網址。<a href="<%- to %>">前往文章</a><% } else { %>這一頁已經併進文章列表。<a href="<%- to %>">前往列表</a><% } %></p>
+<p><% if (locals.post === 'category') { %>文章的分類重新整理過了。<a href="<%- to %>">前往新的分類</a><% } else if (locals.post) { %>這篇文章換了網址。<a href="<%- to %>">前往文章</a><% } else { %>這一頁已經併進文章列表。<a href="<%- to %>">前往列表</a><% } %></p>
 </body>
 </html>

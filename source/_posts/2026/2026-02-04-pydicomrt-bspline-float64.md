@@ -4,7 +4,7 @@ title: pydicomRT｜"🔧 BSpline — 位移場類型從 VectorFloat32 改為 Vec
 date: 2026-02-04 12:00:00
 updated: 2026-02-04 12:00:00
 tags: [pydicomRT, 開發日誌]
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 ---
 
 ## 🔧 BSpline — 位移場類型從 VectorFloat32 改為 VectorFloat64

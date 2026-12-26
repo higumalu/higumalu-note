@@ -2,7 +2,7 @@
 title: "從 Claude Blog 學 AI Agent 架構（三）：Planning Layer 與大型重構範本"
 date: 2026-06-11
 tags: [AI Agent, Planning, CodeRabbit, Multi-Agent, Hermes]
-category: [AI Agent]
+categories: AI Agent
 ---
 
 > 本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 [claude.com/blog](https://claude.com/blog)。這篇是第三篇，主題是 **Planning Layer** 與大型重構實戰——包括 CodeRabbit 的 Planner 系統，以及那個震撼人心的 Bun 案例。

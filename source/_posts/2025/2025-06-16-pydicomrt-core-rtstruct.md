@@ -2,7 +2,7 @@
 
 title: pydicomRT｜"建立核心套件 — RTSTRUCT 處理 v0.3.1"
 date: 2025-06-16 12:00:00
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 tags: [pydicomRT, 開發日誌]
 ---
 

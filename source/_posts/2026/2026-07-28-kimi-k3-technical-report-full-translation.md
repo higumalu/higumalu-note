@@ -2,7 +2,7 @@
 title: Kimi K3 技術報告（全量翻譯 + 譯註）
 date: 2026-07-28 16:00:00
 updated: 2026-07-28 16:00:00
-categories: [AI, 模型分析]
+categories: 論文與模型
 tags: [Kimi, MoE, LLM, KDA, 技術報告, 翻譯]
 description: Kimi K3 官方技術報告全文翻譯，圖文並茂，配有譯註說明核心概念。
 mathjax: true

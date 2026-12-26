@@ -2,7 +2,7 @@
 title: Kimi K3 技術報告：架構、訓練與效能深度解析
 date: 2026-07-28 15:00:00
 updated: 2026-07-28 15:00:00
-categories: [AI, 模型分析]
+categories: 論文與模型
 tags: [Kimi, MoE, LLM, KDA, 技術報告]
 description: 深度解析 Kimi K3 技術報告的核心架構創新：KDA 下限有界衰減、Stable LatentMoE、Attention Residuals，以及 2.5× 擴展效率提升的背後原理。
 ---

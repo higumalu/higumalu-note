@@ -2,6 +2,7 @@
 title: 熊熊實驗室 × IndexTTS2：把語音合成接進 Hermes Agent
 date: 2026-07-24
 tags: [Hermes, TTS, IndexTTS, AI, 熊熊實驗室]
+categories: 熊熊實驗室
 ---
 
 ## 前言

@@ -2,7 +2,7 @@
 title: "從 Claude Blog 學 AI Agent 架構（二）：Self-Improving Agents 的四層成長系統"
 date: 2026-06-11
 tags: [AI Agent, Memory, Outcomes, Multi-Agent, Claude, Hermes]
-category: [AI Agent]
+categories: AI Agent
 ---
 
 > 本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 [claude.com/blog](https://claude.com/blog)。這篇是第二篇，主題是 **Self-Improving Agents**——如何讓 AI Agent 具備「從經驗中學習」的能力，這是熊熊最有感的一個方向。

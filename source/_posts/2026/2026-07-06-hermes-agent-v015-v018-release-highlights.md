@@ -3,6 +3,7 @@ title: Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析
 date: 2026-07-06
 tags: [Hermes Agent, AI Agent, Nous Research, 技術分析]
 description: 深入解析 Hermes Agent 近兩個月（v0.15.0 ~ v0.18.0）的重要功能更新，包括 Mixture-of-Agents、Desktop App、Self-Improvement、Verification 系統等核心進化。
+categories: AI Agent
 ---
 
 # Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析

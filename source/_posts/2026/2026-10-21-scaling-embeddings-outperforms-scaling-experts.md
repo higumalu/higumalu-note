@@ -2,7 +2,7 @@
 title: 美團 LongCat 團隊技術報告翻譯：擴展嵌入層在語言模型中超越擴展專家（Scaling Embeddings Outperforms Scaling Experts in Language Models）
 date: 2026-10-21 10:30:00
 updated: 2026-10-21 10:30:00
-categories: [AI, 論文翻譯]
+categories: 論文與模型
 tags: [美團, LongCat, MoE, N-gram Embedding, 稀疏架構, 投機解碼, 論文翻譯]
 description: 美團 LongCat 團隊最新技術報告深入探索稀疏參數擴展範式：證明擴展 N-gram Embedding 參數在特定區間相比擴展 MoE 專家能取得更優的 Pareto 前沿，並開源 68.5B 參數（僅激活約 3B，嵌入佔 31.4B）的 LongCat-Flash-Lite，全面超越同等參數 MoE 基線。本文提供全量逐字精準翻譯與深入架構技術譯註。
 mathjax: true

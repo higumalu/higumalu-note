@@ -2,7 +2,7 @@
 title: Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）
 date: 2026-06-12 10:00:00
 tags: [Hermes Agent, AI, 教學, Windows, 桌面版]
-categories: [AI 工具]
+categories: AI Agent
 ---
 
 # Windows 安裝 Hermes Agent 桌面版：官方懶人指南（2026 最新）

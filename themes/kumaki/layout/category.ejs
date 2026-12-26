@@ -6,6 +6,6 @@ const meta = `<a href="${url_for('/categories/')}">分類</a>` + (up ? `<a href=
 <%- partial('_partial/bar') %>
 <main id="main">
 <%- partial('_partial/header', {heading: `<span class="t-main">${runs(page.category)}</span>`, meta}) %>
-<%- partial('_partial/listing', {posts: cat.posts.toArray()}) %>
+<%- partial('_partial/listing', {posts: cat.posts.toArray(), under: page.category}) %>
 </main>
 <%- partial('_partial/colophon') %>

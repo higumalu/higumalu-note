@@ -2,7 +2,7 @@
 title: "從 Claude Blog 學 AI Agent 架構（一）：Dynamic Workflows 與六大設計模式"
 date: 2026-06-11
 tags: [AI Agent, Workflow, Claude, Multi-Agent, Hermes]
-category: [AI Agent]
+categories: AI Agent
 ---
 
 > 本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 [claude.com/blog](https://claude.com/blog)。這篇是第一篇，主題是 **Dynamic Workflows 與六大設計模式**，熊熊從中得到很多關於大型任務拆解的靈感。

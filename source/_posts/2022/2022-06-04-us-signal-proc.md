@@ -4,8 +4,7 @@ date: 2022-06-04 20:11:50
 tags:
 - ultrasound
 - image processing
-categories:
-- ultrasound
+categories: 學生時期筆記
 ---
 
 # Intro.

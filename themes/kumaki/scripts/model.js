@@ -30,9 +30,9 @@ function split(title) {
   return m ? [m[1], m[2]] : [title, ''];
 }
 
+const names = c => c.toArray().map(x => x.name.toLowerCase());
 function matches(rule, post) {
   if (!rule) return false;
-  const names = c => c.toArray().map(x => x.name.toLowerCase());
   const any = (want, have) => list(want).some(w => have.includes(w.toLowerCase()));
   return any(rule.category, names(post.categories)) || any(rule.tag, names(post.tags)) ||
     list(rule.folder).some(f => post.source.startsWith('_posts/' + f.replace(/^\/|\/$/g, '') + '/')) ||
@@ -48,7 +48,7 @@ function build(ctx) {
   const arrived = fs.existsSync(ARRIVED) ? JSON.parse(fs.readFileSync(ARRIVED, 'utf8')) : {};
   const until = day => { const known = thumbs.filter(t => !arrived[t] || arrived[t] < day); return known.length ? known : thumbs; };
   const fallback = Object.assign({}, FALLBACK, rules.fallback);
-  const groups = (rules.groups || []).concat(fallback).map((g, i) => Object.assign({show: 'list', order: 10 + i, short: g.name}, g, {posts: []}));
+  const groups = (rules.groups || []).concat(fallback).map((g, i) => Object.assign({show: 'list', order: 10 + i, short: g.name}, g, {name: String(g.name == null ? g.id : g.name), posts: []}));
   const shells = (rules.titles || []).map(t => [new RegExp(t.from), t.to || '']);
   const pins = rules.pictures || {};
 
@@ -61,7 +61,7 @@ function build(ctx) {
     for (const [from, to] of shells) title = title.replace(from, to);
     title = title.replace(LEADING_EMOJI, '').trim() || '未命名';
     const [main, sub] = split(title);
-    const group = groups.find(g => post.topic === g.id) || groups.find(g => matches(g.match, post)) || groups[groups.length - 1];
+    const group = groups.find(g => post.topic === g.id) || groups.find(g => g.show !== 'none' && names(post.categories).some(c => c === g.name.toLowerCase() || c === g.id)) || groups.find(g => matches(g.match, post)) || groups[groups.length - 1];
     const chars = plain(post.content).length;
     const at = ctx.config.timezone && post.date.clone().tz ? post.date.clone().tz(ctx.config.timezone) : post.date; // the day in Taiwan, wherever the build runs
     const view = {

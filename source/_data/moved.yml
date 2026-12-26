@@ -1,6 +1,6 @@
-# 換過網址的文章：左邊是舊網址，右邊是新網址，都從 /higumalu-note/ 後面開始寫。
+# 換過網址的文章和分類：左邊是舊網址，右邊是新網址，都從 /higumalu-note/ 後面開始寫。
 # 舊網址會留一個小頁面，自動轉到新的，所以已經分享出去的連結不會壞。以後再換網址，就在最下面加一行。
-# 右邊的文章不存在，或左邊的舊網址又有新文章時，網站不會發布，並說明是哪一行（themes/kumaki/scripts/addresses.js）。
+# 右邊的文章不存在，或左邊的舊網址又有新文章時，網站不會發布，並說明是哪一行（themes/kumaki/scripts/addresses.js）。分類的問題只會提醒，不影響發布。
 2021/09/30/My-New-Post/: 2021/09/30/my-new-post/
 2022/03/25/US_defan/: 2022/03/25/us-defan/
 2022/06/04/US-signal-proc/: 2022/06/04/us-signal-proc/
@@ -34,3 +34,20 @@ pydicomRT-commits/2025-12-09-d473c13-版本-063/: 2025/12/09/pydicomrt-0-6-3/
 pydicomRT-commits/2025-12-19-17de809-版本-064-劑量方向計算修正/: 2025/12/19/pydicomrt-0-6-4/
 pydicomRT-commits/2026-01-06-d03e995-Image-Series-Loader-錯誤處理改進/: 2026/01/06/pydicomrt-image-series-loader/
 pydicomRT-commits/2026-02-04-3fce17c-BSpline-位移場類型改為-Float64/: 2026/02/04/pydicomrt-bspline-float64/
+# 2026-12-26：11 個分類併成和主題一樣的五個
+categories/AI/: categories/papers/
+categories/AI/模型分析/: categories/papers/
+categories/AI/論文翻譯/: categories/papers/
+categories/AI/論文與開源精讀/: categories/papers/
+categories/AI研究/: categories/papers/
+categories/AI-Agent/: categories/agent/
+categories/AI-工具/: categories/agent/
+categories/技術專題/: categories/agent/
+categories/Hermes/: categories/lab/
+categories/Hermes/開發日誌/: categories/lab/
+categories/pydicomRT/: categories/pydicomrt/
+categories/pydicomRT/page/2/: categories/pydicomrt/
+categories/colab/: categories/student/
+categories/daily/: categories/student/
+categories/ultrasound/: categories/student/
+categories/關於/: categories/

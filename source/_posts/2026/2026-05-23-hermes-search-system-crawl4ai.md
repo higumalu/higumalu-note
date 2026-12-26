@@ -1,7 +1,7 @@
 ---
 title: 搜尋系統建置記（二）—— Crawl4AI + 順手修好的 SearXNG
 date: 2026-05-23 10:00:00
-categories: [Hermes, 開發日誌]
+categories: 熊熊實驗室
 tags: [Crawl4AI, Docker, Hermes, 爬蟲, 搜尋系統, self-host]
 ---
 

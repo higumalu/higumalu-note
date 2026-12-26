@@ -57,8 +57,17 @@ hexo.extend.helper.register('clauses', function(t) {
   return parts.length > 1 ? parts.map(x => `<span class="run">${this.esc(x)}</span>`).join('') : this.esc(t);
 });
 
+// Every post has one category, the name of its topic. Another name does not stop the build: the post goes to the topic its tags point to, and this says which line to write.
+function odd() {
+  const all = hexo.extend.helper.get('kuma')().groups.filter(g => g.show !== 'none'), own = ((hexo.locals.get('data') || {}).topics || {}).groups || [], five = own.filter(g => g.show !== 'none').map(g => String(g.name));
+  const posts = all.flatMap(g => g.posts.map(v => [v.post, g.name, v.post.categories.toArray().map(c => c.name)]));
+  const lines = posts.filter(([, name, own]) => own.join() !== name).map(([p, name, own]) => `  source/${p.source}\n    現在${own.length ? '是「' + own.join('、') + '」' : '沒有分類'}，文章開頭要寫 categories: ${five.includes(name) ? name : five.join(' 或 ')}`);
+  if (lines.length) hexo.log.warn(`有 ${lines.length} 篇文章的分類和主題不一樣。文章照樣會發布，但是分類頁會不整齊：\n\n${lines.join('\n')}\n`);
+}
+
 hexo.extend.generator.register('kumaki-topics', () => {
   const all = topics();
+  odd();
   if (!all.length) return [];
   const page = (address, layout, data) => ({path: address + 'index.html', layout: [layout], data});
   // page.topics marks the two kinds of page: 'all' on /topics/, the topic's id on /topics/<id>/. cover: the painting this page is about (head.ejs)

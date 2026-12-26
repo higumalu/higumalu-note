@@ -2,7 +2,7 @@
 
 title: pydicomRT｜"架構文件建立"
 date: 2025-09-15 12:00:00
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 tags: [pydicomRT, 開發日誌]
 ---
 

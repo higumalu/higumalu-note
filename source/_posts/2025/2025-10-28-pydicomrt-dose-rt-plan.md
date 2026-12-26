@@ -4,7 +4,7 @@ title: pydicomRT｜"Dose 模組增強 — 更新製造商資訊與 RT Plan 序�
 date: 2025-10-28 12:00:00
 updated: 2025-10-28 12:00:00
 tags: [pydicomRT, 開發日誌]
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 ---
 
 ## ✨ Dose 模組增強 — 更新製造商資訊與 RT Plan 序列處理

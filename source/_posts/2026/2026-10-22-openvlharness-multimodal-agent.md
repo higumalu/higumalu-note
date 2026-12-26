@@ -2,7 +2,7 @@
 title: UCLA 開源 OpenVLHarness 深度解析：多模態記憶＋視覺空間代碼化推理，讓 MLLM 跨越「純內部思考」瓶頸
 date: 2026-10-22 15:30:00
 updated: 2026-10-22 15:30:00
-categories: [AI, 論文與開源精讀]
+categories: 論文與模型
 tags: [OpenVLHarness, UCLA, 多模態, MLLM, Agent, 視覺推理, 具身智能, 論文解讀]
 description: UCLA NLP 與合作團隊最新開源的 OpenVLHarness（arXiv:2610.26860）證明了一項關鍵事實：面對複雜視覺任務，盲目增加 MLLM 的思考預算（Reasoning Tokens）邊際效益極低。該研究提出「能力層＋持久化多模態記憶＋視覺空間代碼代理」架構，免微調即可使各主流模型在 22 項基準測試平均飆升 9.7~12.6 分，並以 37% 的 Token 成本擊潰最高思考預算的基線模型。
 mathjax: true

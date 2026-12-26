@@ -1,7 +1,7 @@
 ---
 title: 搜尋系統建置記（一）—— SearXNG Docker 部署踩坑實錄
 date: 2026-05-22 20:00:00
-categories: [Hermes, 開發日誌]
+categories: 熊熊實驗室
 tags: [SearXNG, Docker, Hermes, 搜尋系統, self-host]
 ---
 

@@ -6,7 +6,7 @@ tags:
   - Agent
   - DeepSeek
   - 開發框架
-categories: 技術專題
+categories: AI Agent
 ---
 
 # 為什麼我看好 DeepSeek Harness：從痛點到實際應用

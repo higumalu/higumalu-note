@@ -4,7 +4,7 @@ title: pydicomRT｜"📝 README 更新 — RTSTRUCT 轉換範例加入 Affine �
 date: 2025-11-21 12:00:00
 updated: 2025-11-21 12:00:00
 tags: [pydicomRT, 開發日誌]
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 ---
 
 ## 📝 README 更新 — RTSTRUCT 轉換範例加入 Affine 映射

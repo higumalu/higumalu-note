@@ -3,7 +3,7 @@ title: "HermesBear 誕生記 — 一個月來的折騰與樂趣"
 date: 2026-05-30 12:00:00
 updated: 2026-05-30 12:00:00
 tags: [Hermes, 開發日誌]
-categories: [Hermes]
+categories: 熊熊實驗室
 ---
 
 ## 🐻 HermesBear 誕生記 — 一個月來的折騰與樂趣

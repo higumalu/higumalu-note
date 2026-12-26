@@ -2,7 +2,7 @@
 
 title: pydicomRT｜"BSpline Registration — 網格變形對位"
 date: 2025-09-11 12:00:00
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 tags: [pydicomRT, 開發日誌]
 ---
 

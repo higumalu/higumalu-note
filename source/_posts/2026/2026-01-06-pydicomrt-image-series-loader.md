@@ -4,7 +4,7 @@ title: pydicomRT｜"🛠️ Image Series Loader — 錯誤處理改進"
 date: 2026-01-06 12:00:00
 updated: 2026-01-06 12:00:00
 tags: [pydicomRT, 開發日誌]
-categories: [pydicomRT]
+categories: pydicomRT 開發日誌
 ---
 
 ## 🛠️ Image Series Loader — 錯誤處理改進

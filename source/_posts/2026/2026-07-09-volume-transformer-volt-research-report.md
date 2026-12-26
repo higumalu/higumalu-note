@@ -2,7 +2,7 @@
 title: Volume Transformer：把 Vanilla Transformer 直接用於 3D 場景理解的論文解析
 date: 2026-07-09 12:00:00
 tags: [論文解析, 3D視覺, Transformer, Computer Vision, ECCV2026]
-categories: [AI研究]
+categories: 論文與模型
 ---
 
 > **論文**：[Volume Transformer: Revisiting Vanilla Transformers for 3D Scene Understanding](https://arxiv.org/abs/2604.19609)（ECCV 2026）
