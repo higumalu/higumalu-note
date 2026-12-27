@@ -13,7 +13,7 @@
 <meta property="og:title" content="從 Claude Blog 學 AI Agent 架構（二）：Self-Improving Agents 的四層成長系統">
 <meta property="og:description" content="本系列是熊熊閱讀 Claude 官方 Blog 的心得整理，原文皆來自 claude.com/blog。">
 <meta property="og:url" content="https://higumalu.com/higumalu-note/2026/06/11/claude-blog-workflows-2-self-improving-agents/">
-<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-b-winter.webp">
+<meta property="og:image" content="https://higumalu.com/higumalu-note/img/thumb-g-team.webp">
 <meta property="article:published_time" content="2026-06-10T16:00:00.000Z">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#263256">
@@ -37,15 +37,15 @@
 @font-face{font-family:"Noto Sans TC standin";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:101.5%;ascent-override:114.29%;descent-override:28.37%;line-gap-override:0%;unicode-range:U+20-24f}
 html:root{--round:"Chiron GoRound TC","Chiron GoRound TC standin","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;--text:"Noto Sans TC","Noto Sans TC standin","PingFang TC","Microsoft JhengHei",sans-serif}
 </style>
-<link rel="stylesheet" href="/higumalu-note/css/style.css?v=081cee6d">
+<link rel="stylesheet" href="/higumalu-note/css/style.css?v=849b7c21">
 <link rel="stylesheet" href="/higumalu-note/css/pages.css?v=0954619b">
 <link rel="stylesheet" href="/higumalu-note/css/stream.css?v=6fbd0045">
 <link rel="stylesheet" href="/higumalu-note/css/menu.css?v=5d5f402a">
-<script src="/higumalu-note/js/covers.js?v=88968e4d" data-root="/higumalu-note/" data-keep></script>
-<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=28f19fb2">
+<script src="/higumalu-note/js/covers.js?v=0debf1ff" data-root="/higumalu-note/" data-keep></script>
+<link rel="stylesheet" href="/higumalu-note/css/theme-dark.css?v=52efdeb3">
 <link rel="stylesheet" href="/higumalu-note/css/daynight.css?v=afd68e83">
 <noscript><link rel="stylesheet" href="/higumalu-note/css/theme-dark-nojs.css?v=4ef5241a" media="(prefers-color-scheme:dark)"></noscript>
-<script src="/higumalu-note/js/covers-dark.js?v=0faf0763"></script>
+<script src="/higumalu-note/js/covers-dark.js?v=644d4e09"></script>
 <script src="/higumalu-note/js/daynight.js?v=e7083367"></script>
 <script>(function(r,m,s){
 try{m=JSON.parse(sessionStorage.getItem('kumaki-menu'));sessionStorage.removeItem('kumaki-menu')}catch(e){}
@@ -240,7 +240,7 @@ document.head.appendChild(s);addEventListener('click',hold,true);window.MenuLeft
 </article>
 <nav class="after tex2jax_ignore" aria-label="其他文章"><h2>接著讀</h2>
 <ol class="rows">
-<li class="row series " data-art="b-winter" data-spare="06"><div class="words"><h3>從 Claude Blog 學 AI Agent 架構</h3><ol><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-1-dynamic-patterns/"><span class="vol">（一）</span><span>Dynamic Workflows 與六大設計模式 <span class="min">9 分鐘</span></span></a></li><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-2-self-improving-agents/" aria-current="page"><span class="vol">（二）</span><span>Self-Improving Agents 的四層成長系統 <span class="min">8 分鐘</span></span></a></li><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-3-planning-layer/"><span class="vol">（三）</span><span>Planning Layer 與大型重構範本 <span class="min">11 分鐘</span></span></a></li></ol><p class="meta"><span class="topic">AI Agent</span><span><time datetime="2026-06-11">2026.06.11</time></span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-b-winter.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
+<li class="row series " data-art="g-team" data-spare="06"><div class="words"><h3>從 Claude Blog 學 AI Agent 架構</h3><ol><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-1-dynamic-patterns/"><span class="vol">（一）</span><span>Dynamic Workflows 與六大設計模式 <span class="min">9 分鐘</span></span></a></li><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-2-self-improving-agents/" aria-current="page"><span class="vol">（二）</span><span>Self-Improving Agents 的四層成長系統 <span class="min">8 分鐘</span></span></a></li><li><a href="/higumalu-note/2026/06/11/claude-blog-workflows-3-planning-layer/"><span class="vol">（三）</span><span>Planning Layer 與大型重構範本 <span class="min">11 分鐘</span></span></a></li></ol><p class="meta"><span class="topic">AI Agent</span><span><time datetime="2026-06-11">2026.06.11</time></span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-g-team.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
 <li class="row " data-art="07" data-spare="06"><div class="words"><h3><a href="/higumalu-note/2026/06/12/hermes-desktop-windows-install/"><span class="t-main">Windows 安裝 Hermes Agent 桌面版</span><span class="t-sep">：</span><span class="t-sub">官方懶人指南（2026 最新）</span></a></h3><p class="meta"><span class="topic">AI Agent</span><time datetime="2026-06-12">2026.06.12</time><span>10 分鐘</span></p></div><span class="shot"><img src="/higumalu-note/img/thumb-07.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span></li>
 </ol>
 <script>Covers.below()</script>

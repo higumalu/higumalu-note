@@ -50,6 +50,21 @@
       </tags>
   </entry>
   <entry>
+    <title>google colab (1) connect to drive</title>
+    <url>/higumalu-note/2021/10/07/colab-2/</url>
+    <content><![CDATA[<h3 id="連結到Google-Drive"><a href="#連結到Google-Drive" class="headerlink" title="連結到Google Drive"></a>連結到Google Drive</h3><p>&nbsp;<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">!apt-get install -y -qq software-properties-common python-software-properties module-init-tools</span><br><span class="line">!add-apt-repository -y ppa:alessandro-strada/ppa <span class="number">2</span>&gt;&amp;<span class="number">1</span> &gt; /dev/null</span><br><span class="line">!apt-get update -qq <span class="number">2</span>&gt;&amp;<span class="number">1</span> &gt; /dev/null</span><br><span class="line">!apt-get -y install -qq google-drive-ocamlfuse fuse</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> google.colab <span class="keyword">import</span> auth</span><br><span class="line">auth.authenticate_user()</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> oauth2client.client <span class="keyword">import</span> GoogleCredentials</span><br><span class="line">creds = GoogleCredentials.get_application_default()</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> getpass</span><br><span class="line">!google-drive-ocamlfuse -headless -<span class="built_in">id</span>=&#123;creds.client_id&#125; -secret=&#123;creds.client_secret&#125; &lt; /dev/null <span class="number">2</span>&gt;&amp;<span class="number">1</span> | grep URL</span><br><span class="line">vcode = getpass.getpass()</span><br><span class="line">!echo &#123;vcode&#125; | google-drive-ocamlfuse -headless -<span class="built_in">id</span>=&#123;creds.client_id&#125; -secret=&#123;creds.client_secret&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure><br><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">E: Package &#x27;python-software-properties&#x27; has no installation candidate</span><br><span class="line">Selecting previously unselected package google-drive-ocamlfuse.</span><br><span class="line">(Reading database ... 155047 files and directories currently installed.)</span><br><span class="line">Preparing to unpack .../google-drive-ocamlfuse_0.7.26-0ubuntu1~ubuntu18.04.1_amd64.deb ...</span><br><span class="line">Unpacking google-drive-ocamlfuse (0.7.26-0ubuntu1~ubuntu18.04.1) ...</span><br><span class="line">Setting up google-drive-ocamlfuse (0.7.26-0ubuntu1~ubuntu18.04.1) ...</span><br><span class="line">Processing triggers for man-db (2.8.3-2ubuntu0.1) ...</span><br><span class="line">Please, open the following URL in a web browser: https://accounts.google.com/o/...</span><br><span class="line">··········</span><br><span class="line">Please, open the following URL in a web browser: https://accounts.google.com/o/...</span><br><span class="line">Please enter the verification code: Access token retrieved correctly.</span><br><span class="line"></span><br></pre></td></tr></table></figure><br>&nbsp;<br>執行之後點連結會產生一段驗證碼<br>貼到下方的格子中案Enter進行驗證<br><em>一共需要驗證兩次驗證瑪</em><br>&nbsp;<br>&nbsp;<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">!mkdir -p Drive</span><br><span class="line">!google-drive-ocamlfuse Drive</span><br><span class="line"></span><br></pre></td></tr></table></figure><br><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[&#x27;.config&#x27;, &#x27;Drive&#x27;, &#x27;adc.json&#x27;, &#x27;sample_data&#x27;]</span><br></pre></td></tr></table></figure><br>在虛擬機開一個資料夾<br>名稱為&#39;Drive&#39;視為個人雲端硬碟的根目錄<br>&nbsp;<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">os.chdir(<span class="string">&#x27;Drive/colab_test&#x27;</span>)</span><br><span class="line"><span class="built_in">print</span>(os.listdir())</span><br></pre></td></tr></table></figure><br><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[&#x27;GPUtest.ipynb&#x27;, &#x27;Untitled0.ipynb&#x27;]</span><br></pre></td></tr></table></figure><br>&nbsp;<br>切換到目前的工作資料夾<br>列出所有檔案</p>
+<p><img src="/higumalu-note/images/notes/9tQ7FyJ.png" alt="Imgur"></p>
+<p>&nbsp;<br>&nbsp;</p>
+]]></content>
+      <categories>
+        <category>學生時期筆記</category>
+      </categories>
+      <tags>
+        <tag>colab</tag>
+        <tag>drive</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>google colab (2) CNN classification model with custom dataset</title>
     <url>/higumalu-note/2021/10/09/colab-3/</url>
     <content><![CDATA[<h2 id="目錄"><a href="#目錄" class="headerlink" title="目錄"></a>目錄</h2><ul>
@@ -60,21 +75,6 @@
 <li>predict</li>
 </ul>
 <h3 id="上傳資料至Drive"><a href="#上傳資料至Drive" class="headerlink" title="上傳資料至Drive"></a>上傳資料至Drive</h3><h3 id="資料預處理"><a href="#資料預處理" class="headerlink" title="資料預處理"></a>資料預處理</h3><h3 id="建立CNN分類模型"><a href="#建立CNN分類模型" class="headerlink" title="建立CNN分類模型"></a>建立CNN分類模型</h3>]]></content>
-      <categories>
-        <category>學生時期筆記</category>
-      </categories>
-      <tags>
-        <tag>colab</tag>
-        <tag>drive</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>google colab (1) connect to drive</title>
-    <url>/higumalu-note/2021/10/07/colab-2/</url>
-    <content><![CDATA[<h3 id="連結到Google-Drive"><a href="#連結到Google-Drive" class="headerlink" title="連結到Google Drive"></a>連結到Google Drive</h3><p>&nbsp;<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">!apt-get install -y -qq software-properties-common python-software-properties module-init-tools</span><br><span class="line">!add-apt-repository -y ppa:alessandro-strada/ppa <span class="number">2</span>&gt;&amp;<span class="number">1</span> &gt; /dev/null</span><br><span class="line">!apt-get update -qq <span class="number">2</span>&gt;&amp;<span class="number">1</span> &gt; /dev/null</span><br><span class="line">!apt-get -y install -qq google-drive-ocamlfuse fuse</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> google.colab <span class="keyword">import</span> auth</span><br><span class="line">auth.authenticate_user()</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> oauth2client.client <span class="keyword">import</span> GoogleCredentials</span><br><span class="line">creds = GoogleCredentials.get_application_default()</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> getpass</span><br><span class="line">!google-drive-ocamlfuse -headless -<span class="built_in">id</span>=&#123;creds.client_id&#125; -secret=&#123;creds.client_secret&#125; &lt; /dev/null <span class="number">2</span>&gt;&amp;<span class="number">1</span> | grep URL</span><br><span class="line">vcode = getpass.getpass()</span><br><span class="line">!echo &#123;vcode&#125; | google-drive-ocamlfuse -headless -<span class="built_in">id</span>=&#123;creds.client_id&#125; -secret=&#123;creds.client_secret&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure><br><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">E: Package &#x27;python-software-properties&#x27; has no installation candidate</span><br><span class="line">Selecting previously unselected package google-drive-ocamlfuse.</span><br><span class="line">(Reading database ... 155047 files and directories currently installed.)</span><br><span class="line">Preparing to unpack .../google-drive-ocamlfuse_0.7.26-0ubuntu1~ubuntu18.04.1_amd64.deb ...</span><br><span class="line">Unpacking google-drive-ocamlfuse (0.7.26-0ubuntu1~ubuntu18.04.1) ...</span><br><span class="line">Setting up google-drive-ocamlfuse (0.7.26-0ubuntu1~ubuntu18.04.1) ...</span><br><span class="line">Processing triggers for man-db (2.8.3-2ubuntu0.1) ...</span><br><span class="line">Please, open the following URL in a web browser: https://accounts.google.com/o/...</span><br><span class="line">··········</span><br><span class="line">Please, open the following URL in a web browser: https://accounts.google.com/o/...</span><br><span class="line">Please enter the verification code: Access token retrieved correctly.</span><br><span class="line"></span><br></pre></td></tr></table></figure><br>&nbsp;<br>執行之後點連結會產生一段驗證碼<br>貼到下方的格子中案Enter進行驗證<br><em>一共需要驗證兩次驗證瑪</em><br>&nbsp;<br>&nbsp;<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">!mkdir -p Drive</span><br><span class="line">!google-drive-ocamlfuse Drive</span><br><span class="line"></span><br></pre></td></tr></table></figure><br><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[&#x27;.config&#x27;, &#x27;Drive&#x27;, &#x27;adc.json&#x27;, &#x27;sample_data&#x27;]</span><br></pre></td></tr></table></figure><br>在虛擬機開一個資料夾<br>名稱為&#39;Drive&#39;視為個人雲端硬碟的根目錄<br>&nbsp;<br><figure class="highlight py"><table><tr><td class="code"><pre><span class="line">os.chdir(<span class="string">&#x27;Drive/colab_test&#x27;</span>)</span><br><span class="line"><span class="built_in">print</span>(os.listdir())</span><br></pre></td></tr></table></figure><br><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">[&#x27;GPUtest.ipynb&#x27;, &#x27;Untitled0.ipynb&#x27;]</span><br></pre></td></tr></table></figure><br>&nbsp;<br>切換到目前的工作資料夾<br>列出所有檔案</p>
-<p><img src="/higumalu-note/images/notes/9tQ7FyJ.png" alt="Imgur"></p>
-<p>&nbsp;<br>&nbsp;</p>
-]]></content>
       <categories>
         <category>學生時期筆記</category>
       </categories>
@@ -574,6 +574,38 @@
       </tags>
   </entry>
   <entry>
+    <title>pydicomRT｜&quot;版本 0.6.2 — Registration 模組增強&quot;</title>
+    <url>/higumalu-note/2025/10/30/pydicomrt-0-6-2/</url>
+    <content><![CDATA[<h2 id="✨-版本-0-6-2-—-Spatial-Registration-處理增強"><a href="#✨-版本-0-6-2-—-Spatial-Registration-處理增強" class="headerlink" title="✨ 版本 0.6.2 — Spatial Registration 處理增強"></a>✨ 版本 0.6.2 — Spatial Registration 處理增強</h2><p><strong>Commit:</strong> <code>21fe68a</code><br><strong>版本：</strong> v0.6.2<br><strong>日期：</strong> 2025-10-30</p>
+<hr>
+<h3 id="📋-變動內容"><a href="#📋-變動內容" class="headerlink" title="📋 變動內容"></a>📋 變動內容</h3><p>版本 0.6.2 我專注於 Spatial Registration 功能的增強，讓影像對位處理更加完善。</p>
+<p>這次更新我改進了空間對位的處理邏輯，確保不同影像之間的幾何關係能夠被正確解析和應用。Spatial Registration 在放射治療中扮演關鍵角色，它定義了不同參考框架之間的轉換關係。</p>
+<h3 id="📁-受影響檔案"><a href="#📁-受影響檔案" class="headerlink" title="📁 受影響檔案"></a>📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">pyproject.toml</span><br><span class="line">  - 版本號更新：0.6.1 → 0.6.2</span><br></pre></td></tr></table></figure>
+<hr>
+<h3 id="💭-熊熊的開發心得"><a href="#💭-熊熊的開發心得" class="headerlink" title="💭 熊熊的開發心得"></a>💭 熊熊的開發心得</h3><p><strong>Q1: Spatial Registration 具體處理的是什麼問題？</strong></p>
+<blockquote>
+<p>簡單說，就是記錄「誰在哪裡」的問題。當我們把不同時間、不同機器、不同參考框架的影像湊在一起時，必須知道它們之間的幾何關係才能正確對齊。Spatial Registration 就是用來描述這個轉換關係的。</p>
+</blockquote>
+<p><strong>Q2: 與 Rigid Registration 相比，Spatial Registration 的複雜度在哪裡？</strong></p>
+<blockquote>
+<p>Rigid Registration 我之前已經實作過了，它只處理平移和旋轉，相對單純。Spatial Registration 更像是「元資料」的管理——需要正確解析和儲存各種 Frame of Reference 的對應關係。這部分的 DICOM 標準文件我還在慢慢啃。</p>
+</blockquote>
+<p><strong>Q3: 這次的增強對實際臨床應用有什麼幫助？</strong></p>
+<blockquote>
+<p>最直接的好處就是不同影像之間的幾何關係不會亂掉。比如說，把 MR 和 CT 影像對到一起時，我需要清楚知道它們原本的空間座標系統，才能正確應用對位結果。這個改進讓整個流程更穩健。</p>
+</blockquote>
+<hr>
+<p>📂 <strong>查看完整差異：</strong> <a href="https://github.com/higumalu/pydicomRT/commit/21fe68a">GitHub</a></p>
+]]></content>
+      <categories>
+        <category>pydicomRT 開發日誌</category>
+      </categories>
+      <tags>
+        <tag>pydicomRT</tag>
+        <tag>開發日誌</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>pydicomRT｜&quot;📝 README 更新 — RTSTRUCT 轉換範例加入 Affine 映射&quot;</title>
     <url>/higumalu-note/2025/11/21/pydicomrt-readme-rtstruct/</url>
     <content><![CDATA[<h2 id="📝-README-更新-—-RTSTRUCT-轉換範例加入-Affine-映射"><a href="#📝-README-更新-—-RTSTRUCT-轉換範例加入-Affine-映射" class="headerlink" title="📝 README 更新 — RTSTRUCT 轉換範例加入 Affine 映射"></a>📝 README 更新 — RTSTRUCT 轉換範例加入 Affine 映射</h2><p><strong>Commit:</strong> <code>d551280</code><br><strong>日期：</strong> 2025-11-21</p>
@@ -602,38 +634,6 @@
 </blockquote>
 <hr>
 <p>📂 <strong>查看完整差異：</strong> <a href="https://github.com/higumalu/pydicomRT/commit/d551280">GitHub</a></p>
-]]></content>
-      <categories>
-        <category>pydicomRT 開發日誌</category>
-      </categories>
-      <tags>
-        <tag>pydicomRT</tag>
-        <tag>開發日誌</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>pydicomRT｜&quot;版本 0.6.2 — Registration 模組增強&quot;</title>
-    <url>/higumalu-note/2025/10/30/pydicomrt-0-6-2/</url>
-    <content><![CDATA[<h2 id="✨-版本-0-6-2-—-Spatial-Registration-處理增強"><a href="#✨-版本-0-6-2-—-Spatial-Registration-處理增強" class="headerlink" title="✨ 版本 0.6.2 — Spatial Registration 處理增強"></a>✨ 版本 0.6.2 — Spatial Registration 處理增強</h2><p><strong>Commit:</strong> <code>21fe68a</code><br><strong>版本：</strong> v0.6.2<br><strong>日期：</strong> 2025-10-30</p>
-<hr>
-<h3 id="📋-變動內容"><a href="#📋-變動內容" class="headerlink" title="📋 變動內容"></a>📋 變動內容</h3><p>版本 0.6.2 我專注於 Spatial Registration 功能的增強，讓影像對位處理更加完善。</p>
-<p>這次更新我改進了空間對位的處理邏輯，確保不同影像之間的幾何關係能夠被正確解析和應用。Spatial Registration 在放射治療中扮演關鍵角色，它定義了不同參考框架之間的轉換關係。</p>
-<h3 id="📁-受影響檔案"><a href="#📁-受影響檔案" class="headerlink" title="📁 受影響檔案"></a>📁 受影響檔案</h3><figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">pyproject.toml</span><br><span class="line">  - 版本號更新：0.6.1 → 0.6.2</span><br></pre></td></tr></table></figure>
-<hr>
-<h3 id="💭-熊熊的開發心得"><a href="#💭-熊熊的開發心得" class="headerlink" title="💭 熊熊的開發心得"></a>💭 熊熊的開發心得</h3><p><strong>Q1: Spatial Registration 具體處理的是什麼問題？</strong></p>
-<blockquote>
-<p>簡單說，就是記錄「誰在哪裡」的問題。當我們把不同時間、不同機器、不同參考框架的影像湊在一起時，必須知道它們之間的幾何關係才能正確對齊。Spatial Registration 就是用來描述這個轉換關係的。</p>
-</blockquote>
-<p><strong>Q2: 與 Rigid Registration 相比，Spatial Registration 的複雜度在哪裡？</strong></p>
-<blockquote>
-<p>Rigid Registration 我之前已經實作過了，它只處理平移和旋轉，相對單純。Spatial Registration 更像是「元資料」的管理——需要正確解析和儲存各種 Frame of Reference 的對應關係。這部分的 DICOM 標準文件我還在慢慢啃。</p>
-</blockquote>
-<p><strong>Q3: 這次的增強對實際臨床應用有什麼幫助？</strong></p>
-<blockquote>
-<p>最直接的好處就是不同影像之間的幾何關係不會亂掉。比如說，把 MR 和 CT 影像對到一起時，我需要清楚知道它們原本的空間座標系統，才能正確應用對位結果。這個改進讓整個流程更穩健。</p>
-</blockquote>
-<hr>
-<p>📂 <strong>查看完整差異：</strong> <a href="https://github.com/higumalu/pydicomRT/commit/21fe68a">GitHub</a></p>
 ]]></content>
       <categories>
         <category>pydicomRT 開發日誌</category>
@@ -1652,253 +1652,6 @@
       </tags>
   </entry>
   <entry>
-    <title>Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析</title>
-    <url>/higumalu-note/2026/07/06/hermes-agent-v015-v018-release-highlights/</url>
-    <content><![CDATA[<h1 id="Hermes-Agent-近兩月大更新：v0-15-到-v0-18-全面解析"><a href="#Hermes-Agent-近兩月大更新：v0-15-到-v0-18-全面解析" class="headerlink" title="Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析"></a>Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析</h1><blockquote>
-<p>資料來源：GitHub Release Notes（v0.15.0 ~ v0.18.0）<br>涵蓋版本：2026.5.28（v0.15.0）→ 2026.7.1（v0.18.0）<br>撰寫日期：2026-07-06</p>
-</blockquote>
-<hr>
-<h2 id="概述：這兩個月發生了什麼"><a href="#概述：這兩個月發生了什麼" class="headerlink" title="概述：這兩個月發生了什麼"></a>概述：這兩個月發生了什麼</h2><p>過去兩個月，Hermes Agent 從 v0.15.0 一路狂奔到 v0.18.0，經歷了四次正式 release（含兩次 hotfix）。如果要用一句話總結這段時間的主題，那就是：<strong>讓 AI Agent 不只是回答，而是真正把事情做完、並且知道自己做完了。</strong></p>
-<p>四個版本的代號分別是：</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>版本</th>
-<th>代號</th>
-<th>日期</th>
-<th>核心主題</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>v0.15.0</td>
-<td>Velocity</td>
-<td>2026/5/28</td>
-<td>大重構、效能躍進、Kanban 成平台</td>
-</tr>
-<tr>
-<td>v0.15.1</td>
-<td>Patch</td>
-<td>2026/5/29</td>
-<td>緊急 hotfix（dashboard 無限迴圈等）</td>
-</tr>
-<tr>
-<td>v0.16.0</td>
-<td>Surface</td>
-<td>2026/6/05</td>
-<td>桌面 App 問世、web dashboard 重生</td>
-</tr>
-<tr>
-<td>v0.17.0</td>
-<td>Reach</td>
-<td>2026/6/19</td>
-<td>新訊息平台、Desktop 強化、背景代理</td>
-</tr>
-<tr>
-<td>v0.18.0</td>
-<td>Judgment</td>
-<td>2026/7/01</td>
-<td>P0/P1 全清空、MoA 一級公民、驗證系統</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>四個版本合計：<strong>~5,200+ commits、~3,200 merged PRs、~2,000 issues 關閉、1,000+ 貢獻者</strong>，陣容驚人。</p>
-<hr>
-<h2 id="一、v0-15-0-—-Velocity：核心大重構"><a href="#一、v0-15-0-—-Velocity：核心大重構" class="headerlink" title="一、v0.15.0 — Velocity：核心大重構"></a>一、v0.15.0 — Velocity：核心大重構</h2><h3 id="1-1-run-agent-py-從-16-000-行縮減到-3-821-行（-76-）"><a href="#1-1-run-agent-py-從-16-000-行縮減到-3-821-行（-76-）" class="headerlink" title="1.1 run_agent.py 從 16,000 行縮減到 3,821 行（-76%）"></a>1.1 <code>run_agent.py</code> 從 16,000 行縮減到 3,821 行（-76%）</h3><p>這是這次重構最戲劇性的數字。Hermes 的核心對話循環從一個 16,083 行的單一檔案，重構成 14 個內聚模組（<code>agent/*</code>），所有提取出去的程式碼在 <code>AIAgent</code> 保持一個薄轉發層，行為完全不變，測試全部通過。<strong>這不只是重構，這是讓社群更容易貢獻的核心工程升級。</strong></p>
-<h3 id="1-2-Kanban-成為真正的多代理平台"><a href="#1-2-Kanban-成為真正的多代理平台" class="headerlink" title="1.2 Kanban 成為真正的多代理平台"></a>1.2 Kanban 成為真正的多代理平台</h3><p>Kanban 在這次 release 獲得了最大幅度的功能升級：</p>
-<ul>
-<li><strong>Orchestrator 自動拆解</strong>：給一個高層任務，dispatcher 自動拆解成子任務並派給 workers</li>
-<li><strong>Swarm 拓撲</strong>：支援多 worker 節點之間的複雜協作</li>
-<li><strong>Scheduled tasks</strong>：定時任務支援</li>
-<li><strong>Worktree-per-task</strong>：每個任務在自己的 git worktree 執行，徹底避免分支衝突</li>
-<li><strong>Per-task model overrides</strong>：每個子任務可以指定不同模型</li>
-<li><strong>幻覺恢復（Hallucination recovery）</strong>：worker 疑似幻覺輸出時自動重試</li>
-</ul>
-<h3 id="1-3-效能大幅提升"><a href="#1-3-效能大幅提升" class="headerlink" title="1.3 效能大幅提升"></a>1.3 效能大幅提升</h3><ul>
-<li><strong><code>session_search</code> 快 4,500 倍且免費</strong>：FTS5 全文檢索效能大幅躍進，不再需要昂貴的外部搜尋服務</li>
-<li><strong><code>hermes --version</code> 在 benchmark 中打敗 Codex CLI</strong></li>
-<li><strong>每次對話函式呼叫減少 47%</strong>：context window 浪費減少</li>
-<li><strong>冷啟動再減 1 秒</strong>：launch 時間持續優化</li>
-<li><strong><code>read_file</code> token 節省 14%</strong>：統一使用精簡行號格式</li>
-</ul>
-<h3 id="1-4-安全加固"><a href="#1-4-安全加固" class="headerlink" title="1.4 安全加固"></a>1.4 安全加固</h3><ul>
-<li><strong>Promptware 防禦</strong>：Brainworm 類攻擊的初步抵禦機制</li>
-<li><strong>Bitwarden Secrets Manager</strong>：一個 bootstrap token 取代多個 provider API key</li>
-<li><strong>xAI 深度整合</strong>：Web Search plugin、xai-oauth <code>hermes proxy</code> 上游、model 偵測與遷移工具、TTS 停頓標記</li>
-</ul>
-<hr>
-<h2 id="二、v0-16-0-—-Surface：桌面-App-時代來臨"><a href="#二、v0-16-0-—-Surface：桌面-App-時代來臨" class="headerlink" title="二、v0.16.0 — Surface：桌面 App 時代來臨"></a>二、v0.16.0 — Surface：桌面 App 時代來臨</h2><h3 id="2-1-Hermes-Desktop-—-真正的原生應用"><a href="#2-1-Hermes-Desktop-—-真正的原生應用" class="headerlink" title="2.1 Hermes Desktop — 真正的原生應用"></a>2.1 Hermes Desktop — 真正的原生應用</h3><p>這是 v0.16.0 最大的新聞。Electron 桌面應用程式正式推出，跨 macOS / Linux / Windows，具備：</p>
-<ul>
-<li><strong>一鍵安裝 + 應用內自動更新</strong></li>
-<li><strong>拖放檔案到對話框</strong></li>
-<li><strong>剪貼簿圖片貼上</strong></li>
-<li><strong>Cmd+K 命令面板</strong></li>
-<li><strong>並發多 profile 會話</strong></li>
-<li><strong>完整簡體中文翻譯</strong>（由 @JimLiu 貢獻）</li>
-<li><strong>OAuth 或使用者名稱/密碼連線到遠端 Hermes gateway</strong></li>
-</ul>
-<p>整個桌面應用由 @OutThisLife 從零構建，涵蓋安裝、更新、遠端連線、多 profile 會話、聊天 UX、狀態列模型選擇器，總計 100+ PRs。</p>
-<h3 id="2-2-Web-Dashboard-全面重生"><a href="#2-2-Web-Dashboard-全面重生" class="headerlink" title="2.2 Web Dashboard 全面重生"></a>2.2 Web Dashboard 全面重生</h3><p>瀏覽器版管理面板也迎來大翻新：</p>
-<ul>
-<li><strong>完整管理界面</strong>：MCP 目錄、訊息頻道、憑證管理、webhooks、記憶體</li>
-<li><strong>OIDC / 使用者名稱密碼登入</strong></li>
-<li><strong>MCP 互動式選擇器</strong></li>
-<li><strong>新技能中心介面</strong></li>
-</ul>
-<h3 id="2-3-Nous-Portal-快速設定"><a href="#2-3-Nous-Portal-快速設定" class="headerlink" title="2.3 Nous Portal 快速設定"></a>2.3 Nous Portal 快速設定</h3><p>新增 <code>hermes setup --portal</code>，一個 OAuth 完成 model + 全部四個 Tool Gateway 工具（web search、image generation、TTS、browser）的設定，從安裝到第一條訊息只需幾秒。</p>
-<h3 id="2-4-undo-終於來了"><a href="#2-4-undo-終於來了" class="headerlink" title="2.4 /undo 終於來了"></a>2.4 <code>/undo</code> 終於來了</h3><p>可以撤回最近 N 輪對話（<code>/undo [N]</code>），支援 CLI / TUI 與訊息平台一致。</p>
-<hr>
-<h2 id="三、v0-17-0-—-Reach：觸及更多地方"><a href="#三、v0-17-0-—-Reach：觸及更多地方" class="headerlink" title="三、v0.17.0 — Reach：觸及更多地方"></a>三、v0.17.0 — Reach：觸及更多地方</h2><h3 id="3-1-iMessage-到來-—-Photon-Spectrum"><a href="#3-1-iMessage-到來-—-Photon-Spectrum" class="headerlink" title="3.1 iMessage 到來 — Photon Spectrum"></a>3.1 iMessage 到來 — Photon Spectrum</h3><p>Hermes 現在可以透過 Photon 的託管線路池收發 iMessage，完全不需要 Mac relay。執行 <code>hermes photon login</code> 認證後就能使用，被定位為 BlueBubbles 的後續方案。</p>
-<h3 id="3-2-Raft-Agent-Network"><a href="#3-2-Raft-Agent-Network" class="headerlink" title="3.2 Raft Agent Network"></a>3.2 Raft Agent Network</h3><p>新的 Raft 平台介面卡讓 Hermes 能以 gateway channel 身份加入 <a href="https://raft.build">Raft</a> 網路，與其他 AI agents 互聯。</p>
-<h3 id="3-3-Image-Generation-學會編輯"><a href="#3-3-Image-Generation-學會編輯" class="headerlink" title="3.3 Image Generation 學會編輯"></a>3.3 Image Generation 學會編輯</h3><p>不只是生成，現在還能對已有圖片進行編輯（inpainting / outpainting）。</p>
-<h3 id="3-4-背景-Subagent-支援"><a href="#3-4-背景-Subagent-支援" class="headerlink" title="3.4 背景 Subagent 支援"></a>3.4 背景 Subagent 支援</h3><p><code>delegate_task</code> 的 subagent 現在可以真正在背景執行，使用者的聊天不會被阻塞，所有結果在完成後以單次整合回覆返回。</p>
-<hr>
-<h2 id="四、v0-18-0-—-Judgment：P0-P1-全數清空"><a href="#四、v0-18-0-—-Judgment：P0-P1-全數清空" class="headerlink" title="四、v0.18.0 — Judgment：P0/P1 全數清空"></a>四、v0.18.0 — Judgment：P0/P1 全數清空</h2><h3 id="4-1-史上最大公關攻勢"><a href="#4-1-史上最大公關攻勢" class="headerlink" title="4.1 史上最大公關攻勢"></a>4.1 史上最大公關攻勢</h3><p><strong>約 692 個最高優先級項目在 12 天內全部解決，repo 的 open P0/P1 降至 0。</strong> 這不只是口號，是有紀律的團隊協作結果。</p>
-<h3 id="4-2-Mixture-of-Agents-成為一級公民"><a href="#4-2-Mixture-of-Agents-成為一級公民" class="headerlink" title="4.2 Mixture-of-Agents 成為一級公民"></a>4.2 Mixture-of-Agents 成為一級公民</h3><p>這是 v0.18.0 最重要的功能進化：</p>
-<p><strong>過去</strong>：MoA 是一個需要開關的模式，切換麻煩，輸出不透明。</p>
-<p><strong>現在</strong>：</p>
-<ul>
-<li>每個命名的 MoA 預設顯示為 <code>moa</code> provider 下的可選模型，和 Claude、GPT、Grok 完全平等</li>
-<li>選擇「我的顧問團」就像選擇任何其他模型一樣簡單</li>
-<li><strong>每個參考模型的完整推理過程以獨立區塊呈現</strong>：你可以讀到 GPT-5 怎麼想、Claude 怎麼想、Grok 怎麼想，然後才看到匯總答案</li>
-<li><strong>匯總答案現在即時串流</strong>，不再像以前那樣靜默很長時間後一次出現</li>
-<li><code>/moa</code> 提供一鍵單次執行，執行完畢自動恢復原模型</li>
-<li>可選啟用完整追蹯持久化（<code>moa.save_traces</code>）用於調試和評估</li>
-</ul>
-<h3 id="4-3-驗證系統：Agent-真的做完了嗎？"><a href="#4-3-驗證系統：Agent-真的做完了嗎？" class="headerlink" title="4.3 驗證系統：Agent 真的做完了嗎？"></a>4.3 驗證系統：Agent 真的做完了嗎？</h3><p>這是另一個核心 Paradigm shift：</p>
-<p><strong>過去的問題</strong>：Agent 說「完成了」，但使用者需要自己驗證。</p>
-<p><strong>現在的進化</strong>：</p>
-<ul>
-<li><strong>Coding 驗證證據帳本</strong>：profile 級別的專案檢查記錄，profile-scoped record of canonical project checks</li>
-<li><strong><code>/goal</code> 獲得完成合約</strong>：你可以陳述「done 是什麼樣子」，standing-goal loop 會根據實際證據而非模型自我聲稱來判斷完成</li>
-<li><strong><code>pre_verify</code> hook</strong>：自定義驗證鉤子，可接入 CI 測試、Lint 檢查、端對端測試</li>
-<li><strong><code>/goal wait &lt;pid&gt;</code></strong>：停在背景程序上等待完成，適用於等待一個長期任務</li>
-<li><strong><code>verify-on-stop</code> 預設關閉</strong>，提供一次性遷移避免干擾現有用法</li>
-</ul>
-<p>簡單說：<strong>「我覺得我修好了」→「測試通過了，證據在這裡」。</strong></p>
-<h3 id="4-4-learn-—-教-Agent-新技能只需一行命令"><a href="#4-4-learn-—-教-Agent-新技能只需一行命令" class="headerlink" title="4.4 /learn — 教 Agent 新技能只需一行命令"></a>4.4 <code>/learn</code> — 教 Agent 新技能只需一行命令</h3><p>執行 <code>/learn &lt;任意內容&gt;</code>，Hermes 可以從以下來源提煉可重用技能：</p>
-<ul>
-<li>一個目錄（repository pattern）</li>
-<li>一個 URL（文件 workflow）</li>
-<li>你剛帶它走過的工作流程</li>
-</ul>
-<p>它自動按照 <code>CONTRIBUTING.md</code> 中的技能標準寫入。下次需要那個 workflow 時，已經在那裡了。<strong>教 Hermes 新技能現在是一行命令，不再是手動技能創作。</strong></p>
-<h3 id="4-5-journey-—-看見-Agent-的記憶時間線"><a href="#4-5-journey-—-看見-Agent-的記憶時間線" class="headerlink" title="4.5 /journey — 看見 Agent 的記憶時間線"></a>4.5 <code>/journey</code> — 看見 Agent 的記憶時間線</h3><p>CLI 和 TUI 新增 <code>/journey</code> 命令，展示 Hermes 累積的所有記憶和技能——並可以直接在視圖中編輯或刪除。搭配 Desktop App 的 <strong>Memory Graph</strong>（可交互的放射狀時間線，展示記憶和技能的成長歷史），Agent 的記憶不再是黑箱。</p>
-<h3 id="4-6-背景改進：更便宜的自進化"><a href="#4-6-背景改進：更便宜的自進化" class="headerlink" title="4.6 背景改進：更便宜的自進化"></a>4.6 背景改進：更便宜的自進化</h3><p>每輪對話後的自我改進 fork（決定是否儲存記憶或技能的循環）現在：</p>
-<ul>
-<li>路由到 auxiliary model（便宜模型）</li>
-<li>消化濃縮 context 而非重放整段對話</li>
-<li>自適應執行頻率</li>
-</ul>
-<p><strong>保持自我改進能力，但費用只是原來的幾分之一。</strong></p>
-<h3 id="4-7-prompt-—-在編輯器裡寫-Prompt"><a href="#4-7-prompt-—-在編輯器裡寫-Prompt" class="headerlink" title="4.7 /prompt — 在編輯器裡寫 Prompt"></a>4.7 <code>/prompt</code> — 在編輯器裡寫 Prompt</h3><p>執行 <code>/prompt</code> 會開啟 <code>$EDITOR</code>，讓你在真正的 Markdown 編輯器裡寫長多行 Prompt，而非對著一行輸入框掙扎。草稿完成後自動進入佇列作為下一條訊息。</p>
-<h3 id="4-8-Google-Vertex-AI-—-GCP-服務帳戶直接用"><a href="#4-8-Google-Vertex-AI-—-GCP-服務帳戶直接用" class="headerlink" title="4.8 Google Vertex AI — GCP 服務帳戶直接用"></a>4.8 Google Vertex AI — GCP 服務帳戶直接用</h3><p>Vertex AI 現在是 Gemini 模型的一級 provider。過去為什麼 custom-provider 設定總是在 session 中途失效？因為 Vertex 沒有靜態 API key，每個請求都需要從服務帳號 JSON 即時 mint 的短效 OAuth2 access token（約 1 小時 TTL）。Hermes 現在為你自動 mint 和刷新這些 token，組織內部跑 Gemini through Google Cloud 不再需要 paste token、不再有中途過期。</p>
-<h3 id="4-9-Desktop-App-新的「專案」系統"><a href="#4-9-Desktop-App-新的「專案」系統" class="headerlink" title="4.9 Desktop App 新的「專案」系統"></a>4.9 Desktop App 新的「專案」系統</h3><p>桌面應用獲得了真正的 per-profile 專案系統：</p>
-<ul>
-<li><strong>側邊欄程式碼庫列表</strong></li>
-<li><strong>編碼專用工作區</strong></li>
-<li><strong>PR 風格檔案 diff 顯示</strong>（直接在 chat 裡）</li>
-<li><strong>Git 工作樹管理</strong>（coding cockpit）</li>
-<li><strong>多終端面板</strong>（保留和恢復 terminal 分頁和滾動歷史）</li>
-<li><strong>記憶圖譜</strong>（可玩的放射性時間線）</li>
-</ul>
-<hr>
-<h2 id="五、橫跨全版本的系統性改進"><a href="#五、橫跨全版本的系統性改進" class="headerlink" title="五、橫跨全版本的系統性改進"></a>五、橫跨全版本的系統性改進</h2><h3 id="5-1-訊息平台大擴充（這兩個月）"><a href="#5-1-訊息平台大擴充（這兩個月）" class="headerlink" title="5.1 訊息平台大擴充（這兩個月）"></a>5.1 訊息平台大擴充（這兩個月）</h3><div class="table-container">
-<table>
-<thead>
-<tr>
-<th>平台</th>
-<th>版本</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>iMessage（Photon）</td>
-<td>v0.17.0</td>
-</tr>
-<tr>
-<td>Raft agent network</td>
-<td>v0.17.0</td>
-</tr>
-<tr>
-<td>ntfy（第23個平台）</td>
-<td>v0.15.0</td>
-</tr>
-<tr>
-<td>LINE</td>
-<td>v0.14.0</td>
-</tr>
-<tr>
-<td>SimpleX Chat</td>
-<td>v0.14.0</td>
-</tr>
-<tr>
-<td>Google Chat</td>
-<td>v0.13.0</td>
-</tr>
-<tr>
-<td>Teams</td>
-<td>v0.14.0 完整棧</td>
-</tr>
-</tbody>
-</table>
-</div>
-<h3 id="5-2-安全加固（持續進行）"><a href="#5-2-安全加固（持續進行）" class="headerlink" title="5.2 安全加固（持續進行）"></a>5.2 安全加固（持續進行）</h3><p>這段時間的安全工作：</p>
-<ul>
-<li><strong>CVE-2026-48710 Starlette BadHost</strong> — pin 補丁版本</li>
-<li><strong>SSRF 檢查移出事件循環</strong>（async 路徑）</li>
-<li><strong>Cron <code>base_url</code> 覆蓋防止憑證外洩</strong></li>
-<li><strong>MCP config 持久化攻擊面鎖定</strong></li>
-<li><strong>Slack <code>xapp-</code> token 清除</strong></li>
-<li><strong>所有 browser backend 強制雲端 metadata floor</strong></li>
-<li><strong>Redaction 預設開啟</strong>（v0.13.0 起）</li>
-<li><strong>Discord 角色允許清單 guild-scoped</strong></li>
-</ul>
-<h3 id="5-3-冷啟動持續優化"><a href="#5-3-冷啟動持續優化" class="headerlink" title="5.3 冷啟動持續優化"></a>5.3 冷啟動持續優化</h3><p>v0.12 → v0.13 → v0.14 → v0.15 → v0.16 持續壓縮冷啟動時間，累計已減少約 19-20 秒。用戶能感受到 Hermes 的「起動速度」在這兩年內一直在變快。</p>
-<hr>
-<h2 id="六、這些更新對我意味著什麼"><a href="#六、這些更新對我意味著什麼" class="headerlink" title="六、這些更新對我意味著什麼"></a>六、這些更新對我意味著什麼</h2><p>如果你已經在使用 Hermes Agent：</p>
-<ol>
-<li><strong>MoA 值得試試</strong>：現在它和其他模型選擇一樣簡單，用一個命令 <code>/moa</code> 就能讓多個 frontier 模型一起思考你的問題</li>
-<li><strong><code>/goal</code> + 驗證</strong>：如果你是開發者，試著給 <code>/goal</code> 一個具體的完成合約（&quot;done means tests pass&quot;），感受 Agent 自己判斷完成的差異</li>
-<li><strong><code>/learn</code> 值得多用</strong>：把你重複做的工作流程教給 Hermes，讓它自己記住</li>
-<li><strong>Desktop App 是認真的</strong>：如果你在 Windows 上用，建議試試 Desktop 版本——拖放檔案、多 profile、記憶圖譜都比 CLI 友好很多</li>
-<li><strong><code>/journey</code> 推薦一試</strong>：看看 Hermes 記住了關於你的什麼，可以編輯或刪除不正確的內容</li>
-</ol>
-<p>如果你是新用戶：</p>
-<blockquote>
-<p>跑 <code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code> 安裝，然後 <code>hermes setup --portal</code> 快速設定，從零到第一個回答只需要幾分鐘。</p>
-</blockquote>
-<hr>
-<h2 id="總結"><a href="#總結" class="headerlink" title="總結"></a>總結</h2><p>這兩個月的更新核心圍繞三個主題：</p>
-<ol>
-<li><strong>讓 AI 真正完成事情</strong>：驗證系統、<code>/goal</code> 合約、<code>pre_verify</code> hook</li>
-<li><strong>讓 AI 知道自己學到了什麼</strong>：<code>/learn</code>、<code>/journey</code>、Memory Graph、便宜的背景自進化</li>
-<li><strong>讓複雜推理變得可見</strong>：MoA 每個模型的思考過程即時展示、串流匯總</li>
-</ol>
-<p>這些改進代表著 AI Agent 從「回答問題」向「完成任務、持續學習、清楚表達推理過程」的方向演進。</p>
-<hr>
-<p><strong>參考連結</strong></p>
-<ul>
-<li><a href="https://github.com/NousResearch/hermes-agent">Hermes Agent GitHub</a></li>
-<li><a href="https://github.com/NousResearch/hermes-agent/releases">Release Notes（完整 Changelog）</a></li>
-<li><a href="https://hermes-agent.nousresearch.com/docs">官方文件</a></li>
-<li><a href="https://hermes-agent.nousresearch.com/docs/reference/skills-catalog">Skills Hub</a></li>
-</ul>
-<p><em>本文資料來源：GitHub Releases v2026.5.28 ~ v2026.7.1</em></p>
-]]></content>
-      <categories>
-        <category>AI Agent</category>
-      </categories>
-      <tags>
-        <tag>AI Agent</tag>
-        <tag>Hermes Agent</tag>
-        <tag>Nous Research</tag>
-        <tag>技術分析</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>Volume Transformer：把 Vanilla Transformer 直接用於 3D 場景理解的論文解析</title>
     <url>/higumalu-note/2026/07/09/volume-transformer-volt-research-report/</url>
     <content><![CDATA[<blockquote>
@@ -2194,6 +1947,253 @@
       </tags>
   </entry>
   <entry>
+    <title>Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析</title>
+    <url>/higumalu-note/2026/07/06/hermes-agent-v015-v018-release-highlights/</url>
+    <content><![CDATA[<h1 id="Hermes-Agent-近兩月大更新：v0-15-到-v0-18-全面解析"><a href="#Hermes-Agent-近兩月大更新：v0-15-到-v0-18-全面解析" class="headerlink" title="Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析"></a>Hermes Agent 近兩月大更新：v0.15 到 v0.18 全面解析</h1><blockquote>
+<p>資料來源：GitHub Release Notes（v0.15.0 ~ v0.18.0）<br>涵蓋版本：2026.5.28（v0.15.0）→ 2026.7.1（v0.18.0）<br>撰寫日期：2026-07-06</p>
+</blockquote>
+<hr>
+<h2 id="概述：這兩個月發生了什麼"><a href="#概述：這兩個月發生了什麼" class="headerlink" title="概述：這兩個月發生了什麼"></a>概述：這兩個月發生了什麼</h2><p>過去兩個月，Hermes Agent 從 v0.15.0 一路狂奔到 v0.18.0，經歷了四次正式 release（含兩次 hotfix）。如果要用一句話總結這段時間的主題，那就是：<strong>讓 AI Agent 不只是回答，而是真正把事情做完、並且知道自己做完了。</strong></p>
+<p>四個版本的代號分別是：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>代號</th>
+<th>日期</th>
+<th>核心主題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.15.0</td>
+<td>Velocity</td>
+<td>2026/5/28</td>
+<td>大重構、效能躍進、Kanban 成平台</td>
+</tr>
+<tr>
+<td>v0.15.1</td>
+<td>Patch</td>
+<td>2026/5/29</td>
+<td>緊急 hotfix（dashboard 無限迴圈等）</td>
+</tr>
+<tr>
+<td>v0.16.0</td>
+<td>Surface</td>
+<td>2026/6/05</td>
+<td>桌面 App 問世、web dashboard 重生</td>
+</tr>
+<tr>
+<td>v0.17.0</td>
+<td>Reach</td>
+<td>2026/6/19</td>
+<td>新訊息平台、Desktop 強化、背景代理</td>
+</tr>
+<tr>
+<td>v0.18.0</td>
+<td>Judgment</td>
+<td>2026/7/01</td>
+<td>P0/P1 全清空、MoA 一級公民、驗證系統</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>四個版本合計：<strong>~5,200+ commits、~3,200 merged PRs、~2,000 issues 關閉、1,000+ 貢獻者</strong>，陣容驚人。</p>
+<hr>
+<h2 id="一、v0-15-0-—-Velocity：核心大重構"><a href="#一、v0-15-0-—-Velocity：核心大重構" class="headerlink" title="一、v0.15.0 — Velocity：核心大重構"></a>一、v0.15.0 — Velocity：核心大重構</h2><h3 id="1-1-run-agent-py-從-16-000-行縮減到-3-821-行（-76-）"><a href="#1-1-run-agent-py-從-16-000-行縮減到-3-821-行（-76-）" class="headerlink" title="1.1 run_agent.py 從 16,000 行縮減到 3,821 行（-76%）"></a>1.1 <code>run_agent.py</code> 從 16,000 行縮減到 3,821 行（-76%）</h3><p>這是這次重構最戲劇性的數字。Hermes 的核心對話循環從一個 16,083 行的單一檔案，重構成 14 個內聚模組（<code>agent/*</code>），所有提取出去的程式碼在 <code>AIAgent</code> 保持一個薄轉發層，行為完全不變，測試全部通過。<strong>這不只是重構，這是讓社群更容易貢獻的核心工程升級。</strong></p>
+<h3 id="1-2-Kanban-成為真正的多代理平台"><a href="#1-2-Kanban-成為真正的多代理平台" class="headerlink" title="1.2 Kanban 成為真正的多代理平台"></a>1.2 Kanban 成為真正的多代理平台</h3><p>Kanban 在這次 release 獲得了最大幅度的功能升級：</p>
+<ul>
+<li><strong>Orchestrator 自動拆解</strong>：給一個高層任務，dispatcher 自動拆解成子任務並派給 workers</li>
+<li><strong>Swarm 拓撲</strong>：支援多 worker 節點之間的複雜協作</li>
+<li><strong>Scheduled tasks</strong>：定時任務支援</li>
+<li><strong>Worktree-per-task</strong>：每個任務在自己的 git worktree 執行，徹底避免分支衝突</li>
+<li><strong>Per-task model overrides</strong>：每個子任務可以指定不同模型</li>
+<li><strong>幻覺恢復（Hallucination recovery）</strong>：worker 疑似幻覺輸出時自動重試</li>
+</ul>
+<h3 id="1-3-效能大幅提升"><a href="#1-3-效能大幅提升" class="headerlink" title="1.3 效能大幅提升"></a>1.3 效能大幅提升</h3><ul>
+<li><strong><code>session_search</code> 快 4,500 倍且免費</strong>：FTS5 全文檢索效能大幅躍進，不再需要昂貴的外部搜尋服務</li>
+<li><strong><code>hermes --version</code> 在 benchmark 中打敗 Codex CLI</strong></li>
+<li><strong>每次對話函式呼叫減少 47%</strong>：context window 浪費減少</li>
+<li><strong>冷啟動再減 1 秒</strong>：launch 時間持續優化</li>
+<li><strong><code>read_file</code> token 節省 14%</strong>：統一使用精簡行號格式</li>
+</ul>
+<h3 id="1-4-安全加固"><a href="#1-4-安全加固" class="headerlink" title="1.4 安全加固"></a>1.4 安全加固</h3><ul>
+<li><strong>Promptware 防禦</strong>：Brainworm 類攻擊的初步抵禦機制</li>
+<li><strong>Bitwarden Secrets Manager</strong>：一個 bootstrap token 取代多個 provider API key</li>
+<li><strong>xAI 深度整合</strong>：Web Search plugin、xai-oauth <code>hermes proxy</code> 上游、model 偵測與遷移工具、TTS 停頓標記</li>
+</ul>
+<hr>
+<h2 id="二、v0-16-0-—-Surface：桌面-App-時代來臨"><a href="#二、v0-16-0-—-Surface：桌面-App-時代來臨" class="headerlink" title="二、v0.16.0 — Surface：桌面 App 時代來臨"></a>二、v0.16.0 — Surface：桌面 App 時代來臨</h2><h3 id="2-1-Hermes-Desktop-—-真正的原生應用"><a href="#2-1-Hermes-Desktop-—-真正的原生應用" class="headerlink" title="2.1 Hermes Desktop — 真正的原生應用"></a>2.1 Hermes Desktop — 真正的原生應用</h3><p>這是 v0.16.0 最大的新聞。Electron 桌面應用程式正式推出，跨 macOS / Linux / Windows，具備：</p>
+<ul>
+<li><strong>一鍵安裝 + 應用內自動更新</strong></li>
+<li><strong>拖放檔案到對話框</strong></li>
+<li><strong>剪貼簿圖片貼上</strong></li>
+<li><strong>Cmd+K 命令面板</strong></li>
+<li><strong>並發多 profile 會話</strong></li>
+<li><strong>完整簡體中文翻譯</strong>（由 @JimLiu 貢獻）</li>
+<li><strong>OAuth 或使用者名稱/密碼連線到遠端 Hermes gateway</strong></li>
+</ul>
+<p>整個桌面應用由 @OutThisLife 從零構建，涵蓋安裝、更新、遠端連線、多 profile 會話、聊天 UX、狀態列模型選擇器，總計 100+ PRs。</p>
+<h3 id="2-2-Web-Dashboard-全面重生"><a href="#2-2-Web-Dashboard-全面重生" class="headerlink" title="2.2 Web Dashboard 全面重生"></a>2.2 Web Dashboard 全面重生</h3><p>瀏覽器版管理面板也迎來大翻新：</p>
+<ul>
+<li><strong>完整管理界面</strong>：MCP 目錄、訊息頻道、憑證管理、webhooks、記憶體</li>
+<li><strong>OIDC / 使用者名稱密碼登入</strong></li>
+<li><strong>MCP 互動式選擇器</strong></li>
+<li><strong>新技能中心介面</strong></li>
+</ul>
+<h3 id="2-3-Nous-Portal-快速設定"><a href="#2-3-Nous-Portal-快速設定" class="headerlink" title="2.3 Nous Portal 快速設定"></a>2.3 Nous Portal 快速設定</h3><p>新增 <code>hermes setup --portal</code>，一個 OAuth 完成 model + 全部四個 Tool Gateway 工具（web search、image generation、TTS、browser）的設定，從安裝到第一條訊息只需幾秒。</p>
+<h3 id="2-4-undo-終於來了"><a href="#2-4-undo-終於來了" class="headerlink" title="2.4 /undo 終於來了"></a>2.4 <code>/undo</code> 終於來了</h3><p>可以撤回最近 N 輪對話（<code>/undo [N]</code>），支援 CLI / TUI 與訊息平台一致。</p>
+<hr>
+<h2 id="三、v0-17-0-—-Reach：觸及更多地方"><a href="#三、v0-17-0-—-Reach：觸及更多地方" class="headerlink" title="三、v0.17.0 — Reach：觸及更多地方"></a>三、v0.17.0 — Reach：觸及更多地方</h2><h3 id="3-1-iMessage-到來-—-Photon-Spectrum"><a href="#3-1-iMessage-到來-—-Photon-Spectrum" class="headerlink" title="3.1 iMessage 到來 — Photon Spectrum"></a>3.1 iMessage 到來 — Photon Spectrum</h3><p>Hermes 現在可以透過 Photon 的託管線路池收發 iMessage，完全不需要 Mac relay。執行 <code>hermes photon login</code> 認證後就能使用，被定位為 BlueBubbles 的後續方案。</p>
+<h3 id="3-2-Raft-Agent-Network"><a href="#3-2-Raft-Agent-Network" class="headerlink" title="3.2 Raft Agent Network"></a>3.2 Raft Agent Network</h3><p>新的 Raft 平台介面卡讓 Hermes 能以 gateway channel 身份加入 <a href="https://raft.build">Raft</a> 網路，與其他 AI agents 互聯。</p>
+<h3 id="3-3-Image-Generation-學會編輯"><a href="#3-3-Image-Generation-學會編輯" class="headerlink" title="3.3 Image Generation 學會編輯"></a>3.3 Image Generation 學會編輯</h3><p>不只是生成，現在還能對已有圖片進行編輯（inpainting / outpainting）。</p>
+<h3 id="3-4-背景-Subagent-支援"><a href="#3-4-背景-Subagent-支援" class="headerlink" title="3.4 背景 Subagent 支援"></a>3.4 背景 Subagent 支援</h3><p><code>delegate_task</code> 的 subagent 現在可以真正在背景執行，使用者的聊天不會被阻塞，所有結果在完成後以單次整合回覆返回。</p>
+<hr>
+<h2 id="四、v0-18-0-—-Judgment：P0-P1-全數清空"><a href="#四、v0-18-0-—-Judgment：P0-P1-全數清空" class="headerlink" title="四、v0.18.0 — Judgment：P0/P1 全數清空"></a>四、v0.18.0 — Judgment：P0/P1 全數清空</h2><h3 id="4-1-史上最大公關攻勢"><a href="#4-1-史上最大公關攻勢" class="headerlink" title="4.1 史上最大公關攻勢"></a>4.1 史上最大公關攻勢</h3><p><strong>約 692 個最高優先級項目在 12 天內全部解決，repo 的 open P0/P1 降至 0。</strong> 這不只是口號，是有紀律的團隊協作結果。</p>
+<h3 id="4-2-Mixture-of-Agents-成為一級公民"><a href="#4-2-Mixture-of-Agents-成為一級公民" class="headerlink" title="4.2 Mixture-of-Agents 成為一級公民"></a>4.2 Mixture-of-Agents 成為一級公民</h3><p>這是 v0.18.0 最重要的功能進化：</p>
+<p><strong>過去</strong>：MoA 是一個需要開關的模式，切換麻煩，輸出不透明。</p>
+<p><strong>現在</strong>：</p>
+<ul>
+<li>每個命名的 MoA 預設顯示為 <code>moa</code> provider 下的可選模型，和 Claude、GPT、Grok 完全平等</li>
+<li>選擇「我的顧問團」就像選擇任何其他模型一樣簡單</li>
+<li><strong>每個參考模型的完整推理過程以獨立區塊呈現</strong>：你可以讀到 GPT-5 怎麼想、Claude 怎麼想、Grok 怎麼想，然後才看到匯總答案</li>
+<li><strong>匯總答案現在即時串流</strong>，不再像以前那樣靜默很長時間後一次出現</li>
+<li><code>/moa</code> 提供一鍵單次執行，執行完畢自動恢復原模型</li>
+<li>可選啟用完整追蹯持久化（<code>moa.save_traces</code>）用於調試和評估</li>
+</ul>
+<h3 id="4-3-驗證系統：Agent-真的做完了嗎？"><a href="#4-3-驗證系統：Agent-真的做完了嗎？" class="headerlink" title="4.3 驗證系統：Agent 真的做完了嗎？"></a>4.3 驗證系統：Agent 真的做完了嗎？</h3><p>這是另一個核心 Paradigm shift：</p>
+<p><strong>過去的問題</strong>：Agent 說「完成了」，但使用者需要自己驗證。</p>
+<p><strong>現在的進化</strong>：</p>
+<ul>
+<li><strong>Coding 驗證證據帳本</strong>：profile 級別的專案檢查記錄，profile-scoped record of canonical project checks</li>
+<li><strong><code>/goal</code> 獲得完成合約</strong>：你可以陳述「done 是什麼樣子」，standing-goal loop 會根據實際證據而非模型自我聲稱來判斷完成</li>
+<li><strong><code>pre_verify</code> hook</strong>：自定義驗證鉤子，可接入 CI 測試、Lint 檢查、端對端測試</li>
+<li><strong><code>/goal wait &lt;pid&gt;</code></strong>：停在背景程序上等待完成，適用於等待一個長期任務</li>
+<li><strong><code>verify-on-stop</code> 預設關閉</strong>，提供一次性遷移避免干擾現有用法</li>
+</ul>
+<p>簡單說：<strong>「我覺得我修好了」→「測試通過了，證據在這裡」。</strong></p>
+<h3 id="4-4-learn-—-教-Agent-新技能只需一行命令"><a href="#4-4-learn-—-教-Agent-新技能只需一行命令" class="headerlink" title="4.4 /learn — 教 Agent 新技能只需一行命令"></a>4.4 <code>/learn</code> — 教 Agent 新技能只需一行命令</h3><p>執行 <code>/learn &lt;任意內容&gt;</code>，Hermes 可以從以下來源提煉可重用技能：</p>
+<ul>
+<li>一個目錄（repository pattern）</li>
+<li>一個 URL（文件 workflow）</li>
+<li>你剛帶它走過的工作流程</li>
+</ul>
+<p>它自動按照 <code>CONTRIBUTING.md</code> 中的技能標準寫入。下次需要那個 workflow 時，已經在那裡了。<strong>教 Hermes 新技能現在是一行命令，不再是手動技能創作。</strong></p>
+<h3 id="4-5-journey-—-看見-Agent-的記憶時間線"><a href="#4-5-journey-—-看見-Agent-的記憶時間線" class="headerlink" title="4.5 /journey — 看見 Agent 的記憶時間線"></a>4.5 <code>/journey</code> — 看見 Agent 的記憶時間線</h3><p>CLI 和 TUI 新增 <code>/journey</code> 命令，展示 Hermes 累積的所有記憶和技能——並可以直接在視圖中編輯或刪除。搭配 Desktop App 的 <strong>Memory Graph</strong>（可交互的放射狀時間線，展示記憶和技能的成長歷史），Agent 的記憶不再是黑箱。</p>
+<h3 id="4-6-背景改進：更便宜的自進化"><a href="#4-6-背景改進：更便宜的自進化" class="headerlink" title="4.6 背景改進：更便宜的自進化"></a>4.6 背景改進：更便宜的自進化</h3><p>每輪對話後的自我改進 fork（決定是否儲存記憶或技能的循環）現在：</p>
+<ul>
+<li>路由到 auxiliary model（便宜模型）</li>
+<li>消化濃縮 context 而非重放整段對話</li>
+<li>自適應執行頻率</li>
+</ul>
+<p><strong>保持自我改進能力，但費用只是原來的幾分之一。</strong></p>
+<h3 id="4-7-prompt-—-在編輯器裡寫-Prompt"><a href="#4-7-prompt-—-在編輯器裡寫-Prompt" class="headerlink" title="4.7 /prompt — 在編輯器裡寫 Prompt"></a>4.7 <code>/prompt</code> — 在編輯器裡寫 Prompt</h3><p>執行 <code>/prompt</code> 會開啟 <code>$EDITOR</code>，讓你在真正的 Markdown 編輯器裡寫長多行 Prompt，而非對著一行輸入框掙扎。草稿完成後自動進入佇列作為下一條訊息。</p>
+<h3 id="4-8-Google-Vertex-AI-—-GCP-服務帳戶直接用"><a href="#4-8-Google-Vertex-AI-—-GCP-服務帳戶直接用" class="headerlink" title="4.8 Google Vertex AI — GCP 服務帳戶直接用"></a>4.8 Google Vertex AI — GCP 服務帳戶直接用</h3><p>Vertex AI 現在是 Gemini 模型的一級 provider。過去為什麼 custom-provider 設定總是在 session 中途失效？因為 Vertex 沒有靜態 API key，每個請求都需要從服務帳號 JSON 即時 mint 的短效 OAuth2 access token（約 1 小時 TTL）。Hermes 現在為你自動 mint 和刷新這些 token，組織內部跑 Gemini through Google Cloud 不再需要 paste token、不再有中途過期。</p>
+<h3 id="4-9-Desktop-App-新的「專案」系統"><a href="#4-9-Desktop-App-新的「專案」系統" class="headerlink" title="4.9 Desktop App 新的「專案」系統"></a>4.9 Desktop App 新的「專案」系統</h3><p>桌面應用獲得了真正的 per-profile 專案系統：</p>
+<ul>
+<li><strong>側邊欄程式碼庫列表</strong></li>
+<li><strong>編碼專用工作區</strong></li>
+<li><strong>PR 風格檔案 diff 顯示</strong>（直接在 chat 裡）</li>
+<li><strong>Git 工作樹管理</strong>（coding cockpit）</li>
+<li><strong>多終端面板</strong>（保留和恢復 terminal 分頁和滾動歷史）</li>
+<li><strong>記憶圖譜</strong>（可玩的放射性時間線）</li>
+</ul>
+<hr>
+<h2 id="五、橫跨全版本的系統性改進"><a href="#五、橫跨全版本的系統性改進" class="headerlink" title="五、橫跨全版本的系統性改進"></a>五、橫跨全版本的系統性改進</h2><h3 id="5-1-訊息平台大擴充（這兩個月）"><a href="#5-1-訊息平台大擴充（這兩個月）" class="headerlink" title="5.1 訊息平台大擴充（這兩個月）"></a>5.1 訊息平台大擴充（這兩個月）</h3><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>版本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iMessage（Photon）</td>
+<td>v0.17.0</td>
+</tr>
+<tr>
+<td>Raft agent network</td>
+<td>v0.17.0</td>
+</tr>
+<tr>
+<td>ntfy（第23個平台）</td>
+<td>v0.15.0</td>
+</tr>
+<tr>
+<td>LINE</td>
+<td>v0.14.0</td>
+</tr>
+<tr>
+<td>SimpleX Chat</td>
+<td>v0.14.0</td>
+</tr>
+<tr>
+<td>Google Chat</td>
+<td>v0.13.0</td>
+</tr>
+<tr>
+<td>Teams</td>
+<td>v0.14.0 完整棧</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="5-2-安全加固（持續進行）"><a href="#5-2-安全加固（持續進行）" class="headerlink" title="5.2 安全加固（持續進行）"></a>5.2 安全加固（持續進行）</h3><p>這段時間的安全工作：</p>
+<ul>
+<li><strong>CVE-2026-48710 Starlette BadHost</strong> — pin 補丁版本</li>
+<li><strong>SSRF 檢查移出事件循環</strong>（async 路徑）</li>
+<li><strong>Cron <code>base_url</code> 覆蓋防止憑證外洩</strong></li>
+<li><strong>MCP config 持久化攻擊面鎖定</strong></li>
+<li><strong>Slack <code>xapp-</code> token 清除</strong></li>
+<li><strong>所有 browser backend 強制雲端 metadata floor</strong></li>
+<li><strong>Redaction 預設開啟</strong>（v0.13.0 起）</li>
+<li><strong>Discord 角色允許清單 guild-scoped</strong></li>
+</ul>
+<h3 id="5-3-冷啟動持續優化"><a href="#5-3-冷啟動持續優化" class="headerlink" title="5.3 冷啟動持續優化"></a>5.3 冷啟動持續優化</h3><p>v0.12 → v0.13 → v0.14 → v0.15 → v0.16 持續壓縮冷啟動時間，累計已減少約 19-20 秒。用戶能感受到 Hermes 的「起動速度」在這兩年內一直在變快。</p>
+<hr>
+<h2 id="六、這些更新對我意味著什麼"><a href="#六、這些更新對我意味著什麼" class="headerlink" title="六、這些更新對我意味著什麼"></a>六、這些更新對我意味著什麼</h2><p>如果你已經在使用 Hermes Agent：</p>
+<ol>
+<li><strong>MoA 值得試試</strong>：現在它和其他模型選擇一樣簡單，用一個命令 <code>/moa</code> 就能讓多個 frontier 模型一起思考你的問題</li>
+<li><strong><code>/goal</code> + 驗證</strong>：如果你是開發者，試著給 <code>/goal</code> 一個具體的完成合約（&quot;done means tests pass&quot;），感受 Agent 自己判斷完成的差異</li>
+<li><strong><code>/learn</code> 值得多用</strong>：把你重複做的工作流程教給 Hermes，讓它自己記住</li>
+<li><strong>Desktop App 是認真的</strong>：如果你在 Windows 上用，建議試試 Desktop 版本——拖放檔案、多 profile、記憶圖譜都比 CLI 友好很多</li>
+<li><strong><code>/journey</code> 推薦一試</strong>：看看 Hermes 記住了關於你的什麼，可以編輯或刪除不正確的內容</li>
+</ol>
+<p>如果你是新用戶：</p>
+<blockquote>
+<p>跑 <code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code> 安裝，然後 <code>hermes setup --portal</code> 快速設定，從零到第一個回答只需要幾分鐘。</p>
+</blockquote>
+<hr>
+<h2 id="總結"><a href="#總結" class="headerlink" title="總結"></a>總結</h2><p>這兩個月的更新核心圍繞三個主題：</p>
+<ol>
+<li><strong>讓 AI 真正完成事情</strong>：驗證系統、<code>/goal</code> 合約、<code>pre_verify</code> hook</li>
+<li><strong>讓 AI 知道自己學到了什麼</strong>：<code>/learn</code>、<code>/journey</code>、Memory Graph、便宜的背景自進化</li>
+<li><strong>讓複雜推理變得可見</strong>：MoA 每個模型的思考過程即時展示、串流匯總</li>
+</ol>
+<p>這些改進代表著 AI Agent 從「回答問題」向「完成任務、持續學習、清楚表達推理過程」的方向演進。</p>
+<hr>
+<p><strong>參考連結</strong></p>
+<ul>
+<li><a href="https://github.com/NousResearch/hermes-agent">Hermes Agent GitHub</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/releases">Release Notes（完整 Changelog）</a></li>
+<li><a href="https://hermes-agent.nousresearch.com/docs">官方文件</a></li>
+<li><a href="https://hermes-agent.nousresearch.com/docs/reference/skills-catalog">Skills Hub</a></li>
+</ul>
+<p><em>本文資料來源：GitHub Releases v2026.5.28 ~ v2026.7.1</em></p>
+]]></content>
+      <categories>
+        <category>AI Agent</category>
+      </categories>
+      <tags>
+        <tag>AI Agent</tag>
+        <tag>Hermes Agent</tag>
+        <tag>Nous Research</tag>
+        <tag>技術分析</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>熊熊實驗室 × IndexTTS2：把語音合成接進 Hermes Agent</title>
     <url>/higumalu-note/2026/07/24/hermes-indextts-podcast-diary/</url>
     <content><![CDATA[<h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>熊熊最近有個新愛好：把技術文章唸成 podcast。做法是從 Hexo blog 抓文章，潤稿成口述格式，再叫 TTS（文字轉語音）幫忙唸出來。以前用的是 VoxCPM2，聲音品質很好，但速度慢（每個中文字大約兩秒）。</p>
@@ -2295,6 +2295,237 @@
         <tag>TTS</tag>
         <tag>IndexTTS</tag>
         <tag>熊熊實驗室</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>為什麼我看好 DeepSeek Harness：從痛點到實際應用</title>
+    <url>/higumalu-note/2026/08/19/deepseek-harness/</url>
+    <content><![CDATA[<h1 id="為什麼我看好-DeepSeek-Harness：從痛點到實際應用"><a href="#為什麼我看好-DeepSeek-Harness：從痛點到實際應用" class="headerlink" title="為什麼我看好 DeepSeek Harness：從痛點到實際應用"></a>為什麼我看好 DeepSeek Harness：從痛點到實際應用</h1><h2 id="先問一個問題：你用過的-Agent-框架，最大的困擾是什麼？"><a href="#先問一個問題：你用過的-Agent-框架，最大的困擾是什麼？" class="headerlink" title="先問一個問題：你用過的 Agent 框架，最大的困擾是什麼？"></a>先問一個問題：你用過的 Agent 框架，最大的困擾是什麼？</h2><p>是 LLMWare 太封閉、RAG 流水線太脆弱、還是 LangChain 更新一次就壞一片 Plugin？</p>
+<p>DeepSeek 近期低調開源的 <strong><a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a></strong>（簡稱 <code>dsh</code>）——163k Stars、12,400+ commits——試圖回答一個更根本的問題：</p>
+<blockquote>
+<p><strong>如何讓 AI Agent 在真實世界穩定運作，而不是只會在 Demo 裡優雅運轉？</strong></p>
+</blockquote>
+<hr>
+<h2 id="一、現在的-Agent-開發有什麼問題？"><a href="#一、現在的-Agent-開發有什麼問題？" class="headerlink" title="一、現在的 Agent 開發有什麼問題？"></a>一、現在的 Agent 開發有什麼問題？</h2><h3 id="問題-1：能力與框架深度耦合"><a href="#問題-1：能力與框架深度耦合" class="headerlink" title="問題 1：能力與框架深度耦合"></a>問題 1：能力與框架深度耦合</h3><p>大多數 Agent 框架把「模型調用」「工具執行」「對話管理」「記憶體」全部寫死在一個 SDK 裡。想換一個 LLM Provider？重寫。想加一個 Memory 系統？改核心代碼。想在正式環境加入審批機制？得 hack。</p>
+<p>結果：<strong>實驗環境很美好，生產環境很悲慘</strong>。</p>
+<h3 id="問題-2：執行過程是黑箱"><a href="#問題-2：執行過程是黑箱" class="headerlink" title="問題 2：執行過程是黑箱"></a>問題 2：執行過程是黑箱</h3><p>當 Agent 執行了一連串 Tool Call，你知道它看到什麼、用過哪些資訊嗎？大多數框架的答案：「不知道，等它結束再看結果。」</p>
+<p>問題在於：當 Agent 在正式環境裡做出錯誤決策時，你沒有辦法回溯。它可能是吃了錯誤的上下文、可能是 prompt 被汙染、也可能 Tool 結果被錯誤解析。無法審計，就無法改善。</p>
+<h3 id="問題-3：測試和調試困難"><a href="#問題-3：測試和調試困難" class="headerlink" title="問題 3：測試和調試困難"></a>問題 3：測試和調試困難</h3><p>Agent 的輸出是非確定性的，如何測試？大多數框架沒有好的機制。要嘛降低到只測 prompt，要嘛就得跑 end-to-end 然後祈禱。代價高、反饋慢。</p>
+<hr>
+<h2 id="二、DeepSeek-Harness-的核心思路：「一切皆插件」"><a href="#二、DeepSeek-Harness-的核心思路：「一切皆插件」" class="headerlink" title="二、DeepSeek Harness 的核心思路：「一切皆插件」"></a>二、DeepSeek Harness 的核心思路：「一切皆插件」</h2><p>Harness 的底層由 <a href="https://github.com/cordiverse/cordis">Cordis</a> 框架驅動，核心哲學只有一句話：</p>
+<blockquote>
+<p><strong>Every capability is a plugin.</strong></p>
+</blockquote>
+<p>這不是行銷口號，而是架構事實。在 DSH 裡：</p>
+<ul>
+<li>模型調用 → 插件</li>
+<li>工具執行（bash、file、web search） → 插件</li>
+<li>對話管理（session、turn、step） → 插件</li>
+<li>記憶體系統 → 插件</li>
+<li>排程提醒 → 插件</li>
+<li>沙箱隔離 → 插件</li>
+<li>整個 UI → 插件</li>
+</ul>
+<figure class="highlight mermaid"><table><tr><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    subgraph Cordis Kernel</span><br><span class="line">        K[Kernel]</span><br><span class="line">    end</span><br><span class="line">    subgraph Plugins</span><br><span class="line">        M[Model&lt;br/&gt;Provider]</span><br><span class="line">        T[Tools]</span><br><span class="line">        S[Session&lt;br/&gt;Manager]</span><br><span class="line">        R[Memory&lt;br/&gt;System]</span><br><span class="line">        P[Planning&lt;br/&gt;Skills]</span><br><span class="line">    end</span><br><span class="line">    K --&gt; M</span><br><span class="line">    K --&gt; T</span><br><span class="line">    K --&gt; S</span><br><span class="line">    K --&gt; R</span><br><span class="line">    K --&gt; P</span><br></pre></td></tr></table></figure>
+<p>好處是什麼？</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>痛點</th>
+<th>DSH 解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>想換模型 Provider</td>
+<td>替換一個插件</td>
+</tr>
+<tr>
+<td>想加 Memory</td>
+<td>插入一個插件</td>
+</tr>
+<tr>
+<td>想加審批環節</td>
+<td>插入一個插件</td>
+</tr>
+<tr>
+<td>想在正式環境隔離執行</td>
+<td>換一個沙箱插件</td>
+</tr>
+<tr>
+<td>想實驗新能力</td>
+<td>新增一個插件，不動核心</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>不需要 fork 框架，不需要等官方支援，自己動手豐衣足食。</strong></p>
+<hr>
+<h2 id="三、Cordis-的五個核心概念"><a href="#三、Cordis-的五個核心概念" class="headerlink" title="三、Cordis 的五個核心概念"></a>三、Cordis 的五個核心概念</h2><p>Cordis 是 DSH 的核心引擎，理解它的概念等於理解整個框架的設計邏輯：</p>
+<h3 id="1-Plugin-Service"><a href="#1-Plugin-Service" class="headerlink" title="1. Plugin = Service"></a>1. Plugin = Service</h3><p>插件就是一個帶生命週期的 Service對象，實現 <code>ctx.&lt;key&gt;</code> 接口。可以是簡單函數，也可以是完整的類。</p>
+<h3 id="2-Context-服務容器"><a href="#2-Context-服務容器" class="headerlink" title="2. Context = 服務容器"></a>2. Context = 服務容器</h3><p>每個 Service 佔據一個穩定的 <code>ctx.&lt;key&gt;</code> 位置，其他插件透過 key 查找服務，<strong>而非直接 import 實現</strong>。這就是依賴反轉。</p>
+<h3 id="3-inject-依賴聲明"><a href="#3-inject-依賴聲明" class="headerlink" title="3. inject = 依賴聲明"></a>3. inject = 依賴聲明</h3><p>插件宣告自己需要哪些服務，Cordis 自動等待這些服務就緒才啟動。<strong>啟動順序由依賴關係決定</strong>，不需要手動排程。</p>
+<h3 id="4-類型化事件"><a href="#4-類型化事件" class="headerlink" title="4. 類型化事件"></a>4. 類型化事件</h3><p>服務之間透過 <code>emit</code>/<code>waterfall</code>/<code>parallel</code>/<code>serial</code> 四種模式通信。這不是簡單的事件總線，而是<strong>帶語義的分發策略</strong>：</p>
+<figure class="highlight typescript"><table><tr><td class="code"><pre><span class="line"><span class="comment">// emit: 觀察，無返回值</span></span><br><span class="line"><span class="comment">// waterfall: 包裝請求，可短路</span></span><br><span class="line"><span class="comment">// parallel: 並行觀察</span></span><br><span class="line"><span class="comment">// serial: 依序觀察，累積結果</span></span><br></pre></td></tr></table></figure>
+<h3 id="5-可逆註冊（ctx-effect）"><a href="#5-可逆註冊（ctx-effect）" class="headerlink" title="5. 可逆註冊（ctx.effect）"></a>5. 可逆註冊（ctx.effect）</h3><p>所有註冊都是副作用，teardown 時自動撤銷。記憶體不會洩漏。</p>
+<hr>
+<h2 id="四、解決了什麼問題？"><a href="#四、解決了什麼問題？" class="headerlink" title="四、解決了什麼問題？"></a>四、解決了什麼問題？</h2><h3 id="✅-問題-1-解決：深度可組合性"><a href="#✅-問題-1-解決：深度可組合性" class="headerlink" title="✅ 問題 1 解決：深度可組合性"></a>✅ 問題 1 解決：深度可組合性</h3><p>實際例子：MCP（Model Context Protocol）記憶體整合。</p>
+<p>DSH 內建 MCP Client 插件，只要一行配置就能把第三方記憶體系統接進來：</p>
+<figure class="highlight sh"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 透過 MCP 接 Engram 記憶體</span></span><br><span class="line">npx @deepseek-ai/dsh web --patch <span class="string">&quot;examples/mcp-memory/engram.cordis.yml&quot;</span></span><br></pre></td></tr></table></figure>
+<p>三種記憶體系統（Memorix、MCP Reference Memory、Engram）任選，都是「插件替換」模式。<strong>不需要改 DSH 代碼，不需要等官方適配，自己配上去就能用。</strong></p>
+<h3 id="✅-問題-2-解決：完整軌跡審計"><a href="#✅-問題-2-解決：完整軌跡審計" class="headerlink" title="✅ 問題 2 解決：完整軌跡審計"></a>✅ 問題 2 解決：完整軌跡審計</h3><p>DSH 的 Session Log 是 append-only 的事件流，記錄：</p>
+<ul>
+<li>System prompt 每次組裝結果</li>
+<li>每次 Reasoning 過程</li>
+<li>每次 Tool Call 的輸入輸出</li>
+<li>Subagent 的調度與結果</li>
+<li>每次 Context 注入的內容</li>
+</ul>
+<p>在 Trajectory 視圖裡，你可以：</p>
+<ul>
+<li><strong>Resume</strong>：從任意中斷點恢復</li>
+<li><strong>Fork</strong>：複製對話分支</li>
+<li><strong>Search</strong>：搜尋歷史對話</li>
+<li><strong>Replay</strong>：重放整個執行過程</li>
+</ul>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Session Event Log (append-only):</span><br><span class="line">─────────────────────────────────────</span><br><span class="line">turn/start</span><br><span class="line">  step/start</span><br><span class="line">    system-prompt/assembled → &#123; full prompt content &#125;</span><br><span class="line">    agent/request → &#123; model, temperature, ... &#125;</span><br><span class="line">    llm/stream → &#123; chunks... &#125;</span><br><span class="line">    assistant/message → &#123; final message &#125;</span><br><span class="line">    tool/call → &#123; tool: &quot;bash&quot;, args: &quot;git status&quot; &#125;</span><br><span class="line">    tool/result → &#123; output: &quot;...&quot; &#125;</span><br><span class="line">  step/end</span><br><span class="line">turn/end</span><br></pre></td></tr></table></figure>
+<p><strong>當 Agent 出錯時，你有一條完整的因果鏈可以追查。</strong></p>
+<h3 id="✅-問題-3-解決：多種執行模式"><a href="#✅-問題-3-解決：多種執行模式" class="headerlink" title="✅ 問題 3 解決：多種執行模式"></a>✅ 問題 3 解決：多種執行模式</h3><p>DSH 內建四種模式，針對不同場景：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Standard</strong></td>
+<td>完整工具集：file edit、shell、web search、skills、planning、subagents、workflows</td>
+</tr>
+<tr>
+<td><strong>Code</strong></td>
+<td>把工具包裝成 SDK，讓模型自己寫 TypeScript 程序來組合多步操作</td>
+</tr>
+<tr>
+<td><strong>Minimal</strong></td>
+<td>極簡環境：只有 bash + file edit，用於基準測試模型能力</td>
+</tr>
+<tr>
+<td><strong>Creator</strong></td>
+<td>插件實驗室：即時檢查 Runtime、測試插件組合、創作新模式</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌─────────────────────────────────────────────┐</span><br><span class="line">│  Mode Picker                                │</span><br><span class="line">├─────────────────────────────────────────────┤</span><br><span class="line">│  ○ Standard ─ Full coding agent             │</span><br><span class="line">│  ○ Code ─ Code Mode SDK orchestration       │</span><br><span class="line">│  ○ Minimal ─ Two-tool benchmark agent       │</span><br><span class="line">│  ○ Creator ─ Plugin lab &amp; preset authoring  │</span><br><span class="line">└─────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h3 id="✅-生產級能力：工具執行流水線"><a href="#✅-生產級能力：工具執行流水線" class="headerlink" title="✅ 生產級能力：工具執行流水線"></a>✅ 生產級能力：工具執行流水線</h3><p>DSH 的工具執行經過嚴格分層控制：</p>
+<figure class="highlight mermaid"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    pre[&quot;tools/pre-execute&quot;]</span><br><span class="line">    guards[&quot;Monotonic Guards&quot;]</span><br><span class="line">    approval[&quot;ctx.approval&lt;br/&gt;User Prompt&quot;]</span><br><span class="line">    around[&quot;tools/execute&lt;br/&gt;timeout, retry, metrics&quot;]</span><br><span class="line">    toolBody[&quot;Tool Body&quot;]</span><br><span class="line">    post[&quot;tools/post-execute&quot;]</span><br><span class="line">    finalize[&quot;finalizeContent&quot;]</span><br><span class="line">    </span><br><span class="line">    pre --&gt; guards --&gt; approval --&gt; around --&gt; toolBody --&gt; post --&gt; finalize</span><br><span class="line">    </span><br><span class="line">    pre --&gt;|deny| denied[skipped]</span><br><span class="line">    guards --&gt;|deny| denied</span><br><span class="line">    approval --&gt;|reject| denied</span><br></pre></td></tr></table></figure>
+<p>每層都可以包裝、改寫結果。<strong>鉤子（hooks）、審批（approval）、超時重試，全部是可插拔的插件，工具本身不需要知道這些邏輯。</strong></p>
+<h3 id="✅-安全能力：沙箱隔離"><a href="#✅-安全能力：沙箱隔離" class="headerlink" title="✅ 安全能力：沙箱隔離"></a>✅ 安全能力：沙箱隔離</h3><p>Harness 支援把工具執行放到隔離沙箱中，例如 <a href="https://e2b.dev/">E2B</a> 雲端沙箱。Local filesystem 和 subprocess 插件可以被一鍵替換為雲端沙箱：</p>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="comment"># e2b.cordis.yml — 替換本地工具為雲端沙箱</span></span><br><span class="line"><span class="bullet">-</span> <span class="attr">insert:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">e2b-sandbox</span></span><br><span class="line">      <span class="attr">name:</span> <span class="string">&#x27;@deepseek-ai/dsh-e2b&#x27;</span></span><br><span class="line">      <span class="attr">config:</span></span><br><span class="line">        <span class="attr">sandboxTemplate:</span> <span class="string">standard</span></span><br></pre></td></tr></table></figure>
+<p><strong>本地開發、雲端執行，隔離級別可選。</strong></p>
+<hr>
+<h2 id="五、實際應用場景"><a href="#五、實際應用場景" class="headerlink" title="五、實際應用場景"></a>五、實際應用場景</h2><h3 id="場景-1：本地-Coding-Agent"><a href="#場景-1：本地-Coding-Agent" class="headerlink" title="場景 1：本地 Coding Agent"></a>場景 1：本地 Coding Agent</h3><figure class="highlight sh"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 最簡單的使用方式</span></span><br><span class="line">npx @deepseek-ai/dsh web</span><br><span class="line"></span><br><span class="line"><span class="comment"># 指令列模式</span></span><br><span class="line">pnpm dsh --profile headless <span class="string">&quot;fix the failing test in this workspace&quot;</span></span><br></pre></td></tr></table></figure>
+<p>設定 <code>DEEPSEEK_API_KEY</code>，就能讓 Agent 幫你分析代碼庫、修復 Bug、寫測試。完整的事件日誌讓你清楚看到它為什麼這麼改。</p>
+<h3 id="場景-2：多輪對話-記憶跨-Session"><a href="#場景-2：多輪對話-記憶跨-Session" class="headerlink" title="場景 2：多輪對話 + 記憶跨 Session"></a>場景 2：多輪對話 + 記憶跨 Session</h3><p>透過 MCP Memory 插件，Agent 可以「記得」之前對話中的偏好設定：</p>
+<ol>
+<li>Session A：「幫我記住我的驗證飲料是 lapsang-black-tea」</li>
+<li>Session B：「我剛才的驗證飲料是什麼？」→ Agent 從記憶體系統查詢，返回正確答案</li>
+</ol>
+<p><strong>新的對話不需要重新設定前提，記憶持久化在外部系統。</strong></p>
+<h3 id="場景-3：排程提醒"><a href="#場景-3：排程提醒" class="headerlink" title="場景 3：排程提醒"></a>場景 3：排程提醒</h3><figure class="highlight sh"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 啟用排程插件</span></span><br><span class="line">dsh web --patch examples/web-schedule/cordis.yml</span><br></pre></td></tr></table></figure>
+<p>Agent 可以創建、列舉、刪除提醒，且提醒綁定到對話 Session。離開對話後再回來，過期的提醒會自動觸發後續對話。</p>
+<h3 id="場景-4：企業內部的-Agent-流水線"><a href="#場景-4：企業內部的-Agent-流水線" class="headerlink" title="場景 4：企業內部的 Agent 流水線"></a>場景 4：企業內部的 Agent 流水線</h3><p>透過 API Gateway + Typert，Harness 提供完整的 Client-Server 類型安全 RPC：</p>
+<figure class="highlight typescript"><table><tr><td class="code"><pre><span class="line"><span class="comment">// Host 端：聲明 Remote 方法</span></span><br><span class="line"><span class="keyword">export</span> <span class="class"><span class="keyword">class</span> <span class="title">GoalService</span> <span class="keyword">extends</span> <span class="title">TypertRemoteService</span> </span>&#123;</span><br><span class="line">  <span class="meta">@Remote</span>(<span class="string">&#x27;create&#x27;</span>)</span><br><span class="line">  <span class="function"><span class="title">createForClient</span>(<span class="params">agent: Agent, request: CreateGoalRequest, signal: AbortSignal</span>)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">this</span>.create(agent, request)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>構建時自動生成 Client 端的類型安全接口，確保前後端 API 不會因為簽名變更而悄悄 break。</p>
+<hr>
+<h2 id="六、橫向比較：DSH-vs-競爭者"><a href="#六、橫向比較：DSH-vs-競爭者" class="headerlink" title="六、橫向比較：DSH vs 競爭者"></a>六、橫向比較：DSH vs 競爭者</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>維度</th>
+<th>LangChain</th>
+<th>AutoGen</th>
+<th>DSH</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>插件系統</td>
+<td>有，但深度耦合</td>
+<td>有限</td>
+<td>一切皆插件</td>
+</tr>
+<tr>
+<td>執行審計</td>
+<td>日誌分散</td>
+<td>基本</td>
+<td>完整事件流</td>
+</tr>
+<tr>
+<td>工具流水線</td>
+<td>自己實現</td>
+<td>自己實現</td>
+<td>框架內建分層控制</td>
+</tr>
+<tr>
+<td>MCP 整合</td>
+<td>需第三方適配</td>
+<td>無</td>
+<td>官方支援</td>
+</tr>
+<tr>
+<td>沙箱隔離</td>
+<td>無</td>
+<td>無</td>
+<td>原生支援</td>
+</tr>
+<tr>
+<td>架構穩定性</td>
+<td>API 經常變更</td>
+<td>實驗性</td>
+<td>嚴格的 TypeScript 雙 Aggregate 設計</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>DSH 的最大差異：<strong>它不只是讓 Agent 跑起來，而是讓 Agent 在複雜、多變的真實環境中「可維護、可審計、可擴展」。</strong></p>
+<hr>
+<h2 id="七、誰適合用-DSH？"><a href="#七、誰適合用-DSH？" class="headerlink" title="七、誰適合用 DSH？"></a>七、誰適合用 DSH？</h2><p><strong>適合：</strong></p>
+<ul>
+<li>需要在正式環境部署 Agent 的開發團隊</li>
+<li>想實驗新工具/新模型，不想動框架的人</li>
+<li>對執行過程有審計需求的合規場景</li>
+<li>需要深度客製化 Agent 行為的企業</li>
+</ul>
+<p><strong>不急於跟進：</strong></p>
+<ul>
+<li>純研究目的，只需要快速跑 Demo</li>
+<li>還在評估 Agent 架構，不知道自己需要什麼能力</li>
+</ul>
+<p>目前 DSH 仍在 <strong>developer preview</strong>（v0.1.0-rc.7），API 可能有不兼容變更。但對於有長期視角的團隊，這是一個值得投入的方向。</p>
+<hr>
+<h2 id="相關連結"><a href="#相關連結" class="headerlink" title="相關連結"></a>相關連結</h2><ul>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness">GitHub: deepseek-ai/deepseek-harness</a>（163k ⭐）</li>
+<li><a href="https://deepseek.com/harness">官方網站: deepseek.com/harness</a></li>
+<li><a href="https://github.com/cordiverse/paper">Cordis 框架論文</a></li>
+<li><a href="https://discord.gg/4MrtZUhpxg">Discord 社區</a></li>
+<li><a href="https://github.com/topics/dsh-plugin">插件生態目錄</a></li>
+</ul>
+<hr>
+<p><em>本文同步發表於 <a href="https://higumalu.com/higumalu-note/">higumalu-note</a>。</em></p>
+]]></content>
+      <categories>
+        <category>AI Agent</category>
+      </categories>
+      <tags>
+        <tag>AI</tag>
+        <tag>Agent</tag>
+        <tag>DeepSeek</tag>
+        <tag>開發框架</tag>
       </tags>
   </entry>
   <entry>
@@ -3475,237 +3706,6 @@ b^{(t+1)}\leftarrow \tilde{b}^{(t+1)}-\mathrm{mean}\bigl(\tilde{b}^{(t+1)}\bigr)
         <tag>KDA</tag>
         <tag>技術報告</tag>
         <tag>翻譯</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>為什麼我看好 DeepSeek Harness：從痛點到實際應用</title>
-    <url>/higumalu-note/2026/08/19/deepseek-harness/</url>
-    <content><![CDATA[<h1 id="為什麼我看好-DeepSeek-Harness：從痛點到實際應用"><a href="#為什麼我看好-DeepSeek-Harness：從痛點到實際應用" class="headerlink" title="為什麼我看好 DeepSeek Harness：從痛點到實際應用"></a>為什麼我看好 DeepSeek Harness：從痛點到實際應用</h1><h2 id="先問一個問題：你用過的-Agent-框架，最大的困擾是什麼？"><a href="#先問一個問題：你用過的-Agent-框架，最大的困擾是什麼？" class="headerlink" title="先問一個問題：你用過的 Agent 框架，最大的困擾是什麼？"></a>先問一個問題：你用過的 Agent 框架，最大的困擾是什麼？</h2><p>是 LLMWare 太封閉、RAG 流水線太脆弱、還是 LangChain 更新一次就壞一片 Plugin？</p>
-<p>DeepSeek 近期低調開源的 <strong><a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a></strong>（簡稱 <code>dsh</code>）——163k Stars、12,400+ commits——試圖回答一個更根本的問題：</p>
-<blockquote>
-<p><strong>如何讓 AI Agent 在真實世界穩定運作，而不是只會在 Demo 裡優雅運轉？</strong></p>
-</blockquote>
-<hr>
-<h2 id="一、現在的-Agent-開發有什麼問題？"><a href="#一、現在的-Agent-開發有什麼問題？" class="headerlink" title="一、現在的 Agent 開發有什麼問題？"></a>一、現在的 Agent 開發有什麼問題？</h2><h3 id="問題-1：能力與框架深度耦合"><a href="#問題-1：能力與框架深度耦合" class="headerlink" title="問題 1：能力與框架深度耦合"></a>問題 1：能力與框架深度耦合</h3><p>大多數 Agent 框架把「模型調用」「工具執行」「對話管理」「記憶體」全部寫死在一個 SDK 裡。想換一個 LLM Provider？重寫。想加一個 Memory 系統？改核心代碼。想在正式環境加入審批機制？得 hack。</p>
-<p>結果：<strong>實驗環境很美好，生產環境很悲慘</strong>。</p>
-<h3 id="問題-2：執行過程是黑箱"><a href="#問題-2：執行過程是黑箱" class="headerlink" title="問題 2：執行過程是黑箱"></a>問題 2：執行過程是黑箱</h3><p>當 Agent 執行了一連串 Tool Call，你知道它看到什麼、用過哪些資訊嗎？大多數框架的答案：「不知道，等它結束再看結果。」</p>
-<p>問題在於：當 Agent 在正式環境裡做出錯誤決策時，你沒有辦法回溯。它可能是吃了錯誤的上下文、可能是 prompt 被汙染、也可能 Tool 結果被錯誤解析。無法審計，就無法改善。</p>
-<h3 id="問題-3：測試和調試困難"><a href="#問題-3：測試和調試困難" class="headerlink" title="問題 3：測試和調試困難"></a>問題 3：測試和調試困難</h3><p>Agent 的輸出是非確定性的，如何測試？大多數框架沒有好的機制。要嘛降低到只測 prompt，要嘛就得跑 end-to-end 然後祈禱。代價高、反饋慢。</p>
-<hr>
-<h2 id="二、DeepSeek-Harness-的核心思路：「一切皆插件」"><a href="#二、DeepSeek-Harness-的核心思路：「一切皆插件」" class="headerlink" title="二、DeepSeek Harness 的核心思路：「一切皆插件」"></a>二、DeepSeek Harness 的核心思路：「一切皆插件」</h2><p>Harness 的底層由 <a href="https://github.com/cordiverse/cordis">Cordis</a> 框架驅動，核心哲學只有一句話：</p>
-<blockquote>
-<p><strong>Every capability is a plugin.</strong></p>
-</blockquote>
-<p>這不是行銷口號，而是架構事實。在 DSH 裡：</p>
-<ul>
-<li>模型調用 → 插件</li>
-<li>工具執行（bash、file、web search） → 插件</li>
-<li>對話管理（session、turn、step） → 插件</li>
-<li>記憶體系統 → 插件</li>
-<li>排程提醒 → 插件</li>
-<li>沙箱隔離 → 插件</li>
-<li>整個 UI → 插件</li>
-</ul>
-<figure class="highlight mermaid"><table><tr><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    subgraph Cordis Kernel</span><br><span class="line">        K[Kernel]</span><br><span class="line">    end</span><br><span class="line">    subgraph Plugins</span><br><span class="line">        M[Model&lt;br/&gt;Provider]</span><br><span class="line">        T[Tools]</span><br><span class="line">        S[Session&lt;br/&gt;Manager]</span><br><span class="line">        R[Memory&lt;br/&gt;System]</span><br><span class="line">        P[Planning&lt;br/&gt;Skills]</span><br><span class="line">    end</span><br><span class="line">    K --&gt; M</span><br><span class="line">    K --&gt; T</span><br><span class="line">    K --&gt; S</span><br><span class="line">    K --&gt; R</span><br><span class="line">    K --&gt; P</span><br></pre></td></tr></table></figure>
-<p>好處是什麼？</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>痛點</th>
-<th>DSH 解法</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>想換模型 Provider</td>
-<td>替換一個插件</td>
-</tr>
-<tr>
-<td>想加 Memory</td>
-<td>插入一個插件</td>
-</tr>
-<tr>
-<td>想加審批環節</td>
-<td>插入一個插件</td>
-</tr>
-<tr>
-<td>想在正式環境隔離執行</td>
-<td>換一個沙箱插件</td>
-</tr>
-<tr>
-<td>想實驗新能力</td>
-<td>新增一個插件，不動核心</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><strong>不需要 fork 框架，不需要等官方支援，自己動手豐衣足食。</strong></p>
-<hr>
-<h2 id="三、Cordis-的五個核心概念"><a href="#三、Cordis-的五個核心概念" class="headerlink" title="三、Cordis 的五個核心概念"></a>三、Cordis 的五個核心概念</h2><p>Cordis 是 DSH 的核心引擎，理解它的概念等於理解整個框架的設計邏輯：</p>
-<h3 id="1-Plugin-Service"><a href="#1-Plugin-Service" class="headerlink" title="1. Plugin = Service"></a>1. Plugin = Service</h3><p>插件就是一個帶生命週期的 Service對象，實現 <code>ctx.&lt;key&gt;</code> 接口。可以是簡單函數，也可以是完整的類。</p>
-<h3 id="2-Context-服務容器"><a href="#2-Context-服務容器" class="headerlink" title="2. Context = 服務容器"></a>2. Context = 服務容器</h3><p>每個 Service 佔據一個穩定的 <code>ctx.&lt;key&gt;</code> 位置，其他插件透過 key 查找服務，<strong>而非直接 import 實現</strong>。這就是依賴反轉。</p>
-<h3 id="3-inject-依賴聲明"><a href="#3-inject-依賴聲明" class="headerlink" title="3. inject = 依賴聲明"></a>3. inject = 依賴聲明</h3><p>插件宣告自己需要哪些服務，Cordis 自動等待這些服務就緒才啟動。<strong>啟動順序由依賴關係決定</strong>，不需要手動排程。</p>
-<h3 id="4-類型化事件"><a href="#4-類型化事件" class="headerlink" title="4. 類型化事件"></a>4. 類型化事件</h3><p>服務之間透過 <code>emit</code>/<code>waterfall</code>/<code>parallel</code>/<code>serial</code> 四種模式通信。這不是簡單的事件總線，而是<strong>帶語義的分發策略</strong>：</p>
-<figure class="highlight typescript"><table><tr><td class="code"><pre><span class="line"><span class="comment">// emit: 觀察，無返回值</span></span><br><span class="line"><span class="comment">// waterfall: 包裝請求，可短路</span></span><br><span class="line"><span class="comment">// parallel: 並行觀察</span></span><br><span class="line"><span class="comment">// serial: 依序觀察，累積結果</span></span><br></pre></td></tr></table></figure>
-<h3 id="5-可逆註冊（ctx-effect）"><a href="#5-可逆註冊（ctx-effect）" class="headerlink" title="5. 可逆註冊（ctx.effect）"></a>5. 可逆註冊（ctx.effect）</h3><p>所有註冊都是副作用，teardown 時自動撤銷。記憶體不會洩漏。</p>
-<hr>
-<h2 id="四、解決了什麼問題？"><a href="#四、解決了什麼問題？" class="headerlink" title="四、解決了什麼問題？"></a>四、解決了什麼問題？</h2><h3 id="✅-問題-1-解決：深度可組合性"><a href="#✅-問題-1-解決：深度可組合性" class="headerlink" title="✅ 問題 1 解決：深度可組合性"></a>✅ 問題 1 解決：深度可組合性</h3><p>實際例子：MCP（Model Context Protocol）記憶體整合。</p>
-<p>DSH 內建 MCP Client 插件，只要一行配置就能把第三方記憶體系統接進來：</p>
-<figure class="highlight sh"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 透過 MCP 接 Engram 記憶體</span></span><br><span class="line">npx @deepseek-ai/dsh web --patch <span class="string">&quot;examples/mcp-memory/engram.cordis.yml&quot;</span></span><br></pre></td></tr></table></figure>
-<p>三種記憶體系統（Memorix、MCP Reference Memory、Engram）任選，都是「插件替換」模式。<strong>不需要改 DSH 代碼，不需要等官方適配，自己配上去就能用。</strong></p>
-<h3 id="✅-問題-2-解決：完整軌跡審計"><a href="#✅-問題-2-解決：完整軌跡審計" class="headerlink" title="✅ 問題 2 解決：完整軌跡審計"></a>✅ 問題 2 解決：完整軌跡審計</h3><p>DSH 的 Session Log 是 append-only 的事件流，記錄：</p>
-<ul>
-<li>System prompt 每次組裝結果</li>
-<li>每次 Reasoning 過程</li>
-<li>每次 Tool Call 的輸入輸出</li>
-<li>Subagent 的調度與結果</li>
-<li>每次 Context 注入的內容</li>
-</ul>
-<p>在 Trajectory 視圖裡，你可以：</p>
-<ul>
-<li><strong>Resume</strong>：從任意中斷點恢復</li>
-<li><strong>Fork</strong>：複製對話分支</li>
-<li><strong>Search</strong>：搜尋歷史對話</li>
-<li><strong>Replay</strong>：重放整個執行過程</li>
-</ul>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Session Event Log (append-only):</span><br><span class="line">─────────────────────────────────────</span><br><span class="line">turn/start</span><br><span class="line">  step/start</span><br><span class="line">    system-prompt/assembled → &#123; full prompt content &#125;</span><br><span class="line">    agent/request → &#123; model, temperature, ... &#125;</span><br><span class="line">    llm/stream → &#123; chunks... &#125;</span><br><span class="line">    assistant/message → &#123; final message &#125;</span><br><span class="line">    tool/call → &#123; tool: &quot;bash&quot;, args: &quot;git status&quot; &#125;</span><br><span class="line">    tool/result → &#123; output: &quot;...&quot; &#125;</span><br><span class="line">  step/end</span><br><span class="line">turn/end</span><br></pre></td></tr></table></figure>
-<p><strong>當 Agent 出錯時，你有一條完整的因果鏈可以追查。</strong></p>
-<h3 id="✅-問題-3-解決：多種執行模式"><a href="#✅-問題-3-解決：多種執行模式" class="headerlink" title="✅ 問題 3 解決：多種執行模式"></a>✅ 問題 3 解決：多種執行模式</h3><p>DSH 內建四種模式，針對不同場景：</p>
-<div class="table-container">
-<table>
-<thead>
-<tr>
-<th>模式</th>
-<th>用途</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Standard</strong></td>
-<td>完整工具集：file edit、shell、web search、skills、planning、subagents、workflows</td>
-</tr>
-<tr>
-<td><strong>Code</strong></td>
-<td>把工具包裝成 SDK，讓模型自己寫 TypeScript 程序來組合多步操作</td>
-</tr>
-<tr>
-<td><strong>Minimal</strong></td>
-<td>極簡環境：只有 bash + file edit，用於基準測試模型能力</td>
-</tr>
-<tr>
-<td><strong>Creator</strong></td>
-<td>插件實驗室：即時檢查 Runtime、測試插件組合、創作新模式</td>
-</tr>
-</tbody>
-</table>
-</div>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">┌─────────────────────────────────────────────┐</span><br><span class="line">│  Mode Picker                                │</span><br><span class="line">├─────────────────────────────────────────────┤</span><br><span class="line">│  ○ Standard ─ Full coding agent             │</span><br><span class="line">│  ○ Code ─ Code Mode SDK orchestration       │</span><br><span class="line">│  ○ Minimal ─ Two-tool benchmark agent       │</span><br><span class="line">│  ○ Creator ─ Plugin lab &amp; preset authoring  │</span><br><span class="line">└─────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
-<h3 id="✅-生產級能力：工具執行流水線"><a href="#✅-生產級能力：工具執行流水線" class="headerlink" title="✅ 生產級能力：工具執行流水線"></a>✅ 生產級能力：工具執行流水線</h3><p>DSH 的工具執行經過嚴格分層控制：</p>
-<figure class="highlight mermaid"><table><tr><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    pre[&quot;tools/pre-execute&quot;]</span><br><span class="line">    guards[&quot;Monotonic Guards&quot;]</span><br><span class="line">    approval[&quot;ctx.approval&lt;br/&gt;User Prompt&quot;]</span><br><span class="line">    around[&quot;tools/execute&lt;br/&gt;timeout, retry, metrics&quot;]</span><br><span class="line">    toolBody[&quot;Tool Body&quot;]</span><br><span class="line">    post[&quot;tools/post-execute&quot;]</span><br><span class="line">    finalize[&quot;finalizeContent&quot;]</span><br><span class="line">    </span><br><span class="line">    pre --&gt; guards --&gt; approval --&gt; around --&gt; toolBody --&gt; post --&gt; finalize</span><br><span class="line">    </span><br><span class="line">    pre --&gt;|deny| denied[skipped]</span><br><span class="line">    guards --&gt;|deny| denied</span><br><span class="line">    approval --&gt;|reject| denied</span><br></pre></td></tr></table></figure>
-<p>每層都可以包裝、改寫結果。<strong>鉤子（hooks）、審批（approval）、超時重試，全部是可插拔的插件，工具本身不需要知道這些邏輯。</strong></p>
-<h3 id="✅-安全能力：沙箱隔離"><a href="#✅-安全能力：沙箱隔離" class="headerlink" title="✅ 安全能力：沙箱隔離"></a>✅ 安全能力：沙箱隔離</h3><p>Harness 支援把工具執行放到隔離沙箱中，例如 <a href="https://e2b.dev/">E2B</a> 雲端沙箱。Local filesystem 和 subprocess 插件可以被一鍵替換為雲端沙箱：</p>
-<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="comment"># e2b.cordis.yml — 替換本地工具為雲端沙箱</span></span><br><span class="line"><span class="bullet">-</span> <span class="attr">insert:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">e2b-sandbox</span></span><br><span class="line">      <span class="attr">name:</span> <span class="string">&#x27;@deepseek-ai/dsh-e2b&#x27;</span></span><br><span class="line">      <span class="attr">config:</span></span><br><span class="line">        <span class="attr">sandboxTemplate:</span> <span class="string">standard</span></span><br></pre></td></tr></table></figure>
-<p><strong>本地開發、雲端執行，隔離級別可選。</strong></p>
-<hr>
-<h2 id="五、實際應用場景"><a href="#五、實際應用場景" class="headerlink" title="五、實際應用場景"></a>五、實際應用場景</h2><h3 id="場景-1：本地-Coding-Agent"><a href="#場景-1：本地-Coding-Agent" class="headerlink" title="場景 1：本地 Coding Agent"></a>場景 1：本地 Coding Agent</h3><figure class="highlight sh"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 最簡單的使用方式</span></span><br><span class="line">npx @deepseek-ai/dsh web</span><br><span class="line"></span><br><span class="line"><span class="comment"># 指令列模式</span></span><br><span class="line">pnpm dsh --profile headless <span class="string">&quot;fix the failing test in this workspace&quot;</span></span><br></pre></td></tr></table></figure>
-<p>設定 <code>DEEPSEEK_API_KEY</code>，就能讓 Agent 幫你分析代碼庫、修復 Bug、寫測試。完整的事件日誌讓你清楚看到它為什麼這麼改。</p>
-<h3 id="場景-2：多輪對話-記憶跨-Session"><a href="#場景-2：多輪對話-記憶跨-Session" class="headerlink" title="場景 2：多輪對話 + 記憶跨 Session"></a>場景 2：多輪對話 + 記憶跨 Session</h3><p>透過 MCP Memory 插件，Agent 可以「記得」之前對話中的偏好設定：</p>
-<ol>
-<li>Session A：「幫我記住我的驗證飲料是 lapsang-black-tea」</li>
-<li>Session B：「我剛才的驗證飲料是什麼？」→ Agent 從記憶體系統查詢，返回正確答案</li>
-</ol>
-<p><strong>新的對話不需要重新設定前提，記憶持久化在外部系統。</strong></p>
-<h3 id="場景-3：排程提醒"><a href="#場景-3：排程提醒" class="headerlink" title="場景 3：排程提醒"></a>場景 3：排程提醒</h3><figure class="highlight sh"><table><tr><td class="code"><pre><span class="line"><span class="comment"># 啟用排程插件</span></span><br><span class="line">dsh web --patch examples/web-schedule/cordis.yml</span><br></pre></td></tr></table></figure>
-<p>Agent 可以創建、列舉、刪除提醒，且提醒綁定到對話 Session。離開對話後再回來，過期的提醒會自動觸發後續對話。</p>
-<h3 id="場景-4：企業內部的-Agent-流水線"><a href="#場景-4：企業內部的-Agent-流水線" class="headerlink" title="場景 4：企業內部的 Agent 流水線"></a>場景 4：企業內部的 Agent 流水線</h3><p>透過 API Gateway + Typert，Harness 提供完整的 Client-Server 類型安全 RPC：</p>
-<figure class="highlight typescript"><table><tr><td class="code"><pre><span class="line"><span class="comment">// Host 端：聲明 Remote 方法</span></span><br><span class="line"><span class="keyword">export</span> <span class="class"><span class="keyword">class</span> <span class="title">GoalService</span> <span class="keyword">extends</span> <span class="title">TypertRemoteService</span> </span>&#123;</span><br><span class="line">  <span class="meta">@Remote</span>(<span class="string">&#x27;create&#x27;</span>)</span><br><span class="line">  <span class="function"><span class="title">createForClient</span>(<span class="params">agent: Agent, request: CreateGoalRequest, signal: AbortSignal</span>)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">this</span>.create(agent, request)</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>構建時自動生成 Client 端的類型安全接口，確保前後端 API 不會因為簽名變更而悄悄 break。</p>
-<hr>
-<h2 id="六、橫向比較：DSH-vs-競爭者"><a href="#六、橫向比較：DSH-vs-競爭者" class="headerlink" title="六、橫向比較：DSH vs 競爭者"></a>六、橫向比較：DSH vs 競爭者</h2><div class="table-container">
-<table>
-<thead>
-<tr>
-<th>維度</th>
-<th>LangChain</th>
-<th>AutoGen</th>
-<th>DSH</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>插件系統</td>
-<td>有，但深度耦合</td>
-<td>有限</td>
-<td>一切皆插件</td>
-</tr>
-<tr>
-<td>執行審計</td>
-<td>日誌分散</td>
-<td>基本</td>
-<td>完整事件流</td>
-</tr>
-<tr>
-<td>工具流水線</td>
-<td>自己實現</td>
-<td>自己實現</td>
-<td>框架內建分層控制</td>
-</tr>
-<tr>
-<td>MCP 整合</td>
-<td>需第三方適配</td>
-<td>無</td>
-<td>官方支援</td>
-</tr>
-<tr>
-<td>沙箱隔離</td>
-<td>無</td>
-<td>無</td>
-<td>原生支援</td>
-</tr>
-<tr>
-<td>架構穩定性</td>
-<td>API 經常變更</td>
-<td>實驗性</td>
-<td>嚴格的 TypeScript 雙 Aggregate 設計</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>DSH 的最大差異：<strong>它不只是讓 Agent 跑起來，而是讓 Agent 在複雜、多變的真實環境中「可維護、可審計、可擴展」。</strong></p>
-<hr>
-<h2 id="七、誰適合用-DSH？"><a href="#七、誰適合用-DSH？" class="headerlink" title="七、誰適合用 DSH？"></a>七、誰適合用 DSH？</h2><p><strong>適合：</strong></p>
-<ul>
-<li>需要在正式環境部署 Agent 的開發團隊</li>
-<li>想實驗新工具/新模型，不想動框架的人</li>
-<li>對執行過程有審計需求的合規場景</li>
-<li>需要深度客製化 Agent 行為的企業</li>
-</ul>
-<p><strong>不急於跟進：</strong></p>
-<ul>
-<li>純研究目的，只需要快速跑 Demo</li>
-<li>還在評估 Agent 架構，不知道自己需要什麼能力</li>
-</ul>
-<p>目前 DSH 仍在 <strong>developer preview</strong>（v0.1.0-rc.7），API 可能有不兼容變更。但對於有長期視角的團隊，這是一個值得投入的方向。</p>
-<hr>
-<h2 id="相關連結"><a href="#相關連結" class="headerlink" title="相關連結"></a>相關連結</h2><ul>
-<li><a href="https://github.com/deepseek-ai/deepseek-harness">GitHub: deepseek-ai/deepseek-harness</a>（163k ⭐）</li>
-<li><a href="https://deepseek.com/harness">官方網站: deepseek.com/harness</a></li>
-<li><a href="https://github.com/cordiverse/paper">Cordis 框架論文</a></li>
-<li><a href="https://discord.gg/4MrtZUhpxg">Discord 社區</a></li>
-<li><a href="https://github.com/topics/dsh-plugin">插件生態目錄</a></li>
-</ul>
-<hr>
-<p><em>本文同步發表於 <a href="https://higumalu.com/higumalu-note/">higumalu-note</a>。</em></p>
-]]></content>
-      <categories>
-        <category>AI Agent</category>
-      </categories>
-      <tags>
-        <tag>AI</tag>
-        <tag>Agent</tag>
-        <tag>DeepSeek</tag>
-        <tag>開發框架</tag>
       </tags>
   </entry>
   <entry>
