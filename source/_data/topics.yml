@@ -102,12 +102,12 @@ pictures:
   scaling-embeddings-outperforms-scaling-experts: welcome
   deepseek-harness: '05'
   kimi-k3-technical-report-full-translation: g-winter
-  hermes-indextts-podcast-diary: b-summer
+  hermes-indextts-podcast-diary: g-sunset
   volume-transformer-volt-research-report: '04'
   hermes-agent-v015-v018-release-highlights: '02'
   hermes-desktop-windows-install: '07'
-  claude-blog-workflows-1-dynamic-patterns: b-winter
-  hermesbear-retrospective: g-summer
+  claude-blog-workflows-1-dynamic-patterns: g-team
+  hermesbear-retrospective: g-robot
   hermes-search-system-searxng: '03'
 
 # ───────── 顯示用的文字修正（不改文章檔）─────────

@@ -259,7 +259,7 @@ h1,h2,h3,.bar,.hero,.meta,.tags,summary,.colophon,.row ol,.go{font-family:var(--
   .pic{position:relative;inset:auto;flex:1 0 210px;overflow:visible;background:none}
   .pic::before{content:"";position:absolute;inset:0 0 auto;height:max(130svh,1300px);background:var(--wash) 0 0/100% 100%}
   .pic img,.is-short .pic img{--w:clamp(100vw,(100cqh - 124px + 20vw)/var(--fit),146vw);width:var(--w);height:auto;top:min(0px,52px - var(--w)*.1417);right:auto;left:calc(50vw - var(--w)/2);-webkit-mask-image:none;mask-image:none}
-  [data-ink=light] .wedge::after,[data-ink=light] .hero.is-short .wedge::after{--d:37.14vw;background:linear-gradient(201.8deg,transparent var(--d),var(--shade) calc(var(--d) + 58px))} /* starts along the film's own edge */
+  [data-ink=light] .wedge::after,[data-ink=light] .hero.is-short .wedge::after{--d:37.14vw;background:linear-gradient(201.8deg,transparent var(--d),var(--shade-tall,var(--shade)) calc(var(--d) + 58px))} /* starts along the film's own edge */
   /* dark words over a painting: the film stays thin, a faint veil of its own colour lies just under the lines. Night has its own shade. */
   html:not([data-theme=dark])[data-ink=dark] .wedge::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;--d:37.14vw;background:linear-gradient(201.8deg,transparent var(--d),var(--veil,transparent) calc(var(--d) + 58px))}
   .wedge{position:relative;inset:auto;width:auto}
