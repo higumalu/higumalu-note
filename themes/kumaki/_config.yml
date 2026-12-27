@@ -22,9 +22,8 @@ about:
   avatar: /img/avatar.png
   avatar_alt: HigumaLu 的頭像：戴著棕熊帽的角色
   title: 關於 HigumaLu
-  text: 我是 AI 工程師，專注於 3D 醫學影像。這裡放我的論文筆記和實作心得。
+  text: "我是 AI 工程師，專注於 AI 系統架構、3D 電腦視覺與 LLM\u00a0/\u00a0Agent 實作。這裡放我的論文筆記和實作心得。" # \u00a0 是不換行的空格
   links:
-    合作接案: https://work.higumalu.com
     名片: https://higumalu.com
     關於這個 Blog: /2026/05/29/about/
   github: https://github.com/higumalu

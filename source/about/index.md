@@ -1,10 +1,10 @@
 ---
 title: about
 date: 2021-10-02 04:37:51
-description: 我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。這裡放我讀論文的筆記，和自己動手做的筆記。
+description: 我是 HigumaLu，AI 工程師，專注於 AI 系統架構、3D 電腦視覺與 LLM / Agent 實作。這裡放我讀論文的筆記，和自己動手做的筆記。
 ---
 
-我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。
+我是 HigumaLu，AI 工程師，專注於 AI 系統架構、3D 電腦視覺與 LLM / Agent 實作。
 
 這個網站放我讀論文的筆記，和自己動手做的筆記。
 
@@ -18,7 +18,6 @@ description: 我是 HigumaLu，AI 工程師，專注於 3D 醫學影像。這裡
 ## 聯絡我
 
 - 信箱：[hello@higumalu.com](mailto:hello@higumalu.com)
-- 合作接案：[work.higumalu.com](https://work.higumalu.com)
 - 名片：[higumalu.com](https://higumalu.com)
 - 程式碼：[github.com/higumalu](https://github.com/higumalu)
 
