@@ -31,5 +31,13 @@
   "g-robot": {"face": [1185, 240, 345], "blur": 0.163},
   "g-orchard": {"face": [1205, 195, 285], "blur": 0.105},
   "g-forest": {"face": [1115, 235, 310], "blur": 0.067},
-  "g-veranda": {"face": [1118, 260, 345], "blur": 0.115}
+  "g-veranda": {"face": [1118, 260, 345], "blur": 0.115},
+  "g-meadow": {"face": [1000, 185, 420], "blur": 0.117},
+  "g-canopy": {"face": [1143, 416, 470], "blur": 0.233},
+  "g-ridge": {"face": [1263, 507, 260], "blur": 0.12},
+  "g-profile": {"face": [1285, 396, 470], "blur": 0.307},
+  "g-steps": {"face": [1205, 127, 260], "blur": 0.066},
+  "g-mirror": {"face": [1207, 126, 220], "blur": 0},
+  "g-window": {"face": [1495, 304, 240], "blur": 0.325},
+  "g-float": {"face": [1272, 172, 300], "blur": 0.18}
 }
