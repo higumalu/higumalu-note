@@ -52,7 +52,7 @@
   "g-popup": {"face": [1211, 254, 240], "blur": 0.034},
   "g-agents": {"face": [1143, 155, 240], "blur": 0},
   "g-slices": {"face": [1448, 168, 240], "blur": 0.277},
-  "g-sonar": {"face": [1174, 431, 240], "blur": 0},
+  "g-sonar": {"face": [1111, 214, 240], "blur": 0},
   "g-maze": {"face": [1246, 261, 240], "blur": 0.07},
   "g-corner": {"face": [1205, 312, 240], "blur": 0.028},
   "g-spiral": {"face": [1320, 223, 260], "blur": 0.174},
